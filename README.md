@@ -1,5 +1,7 @@
 # 🌲 Cardinal Compass: AI Degree Planner for Stanford Undergrads
 
+🔗 **Live app:** https://cardinal-compass.vercel.app · **Repo:** https://github.com/ZacharyRyan2105/cardinal-compass (private; shared with `henryrobbins`)
+
 An AI degree planner built as an **MS&E 203 individual prototype**. A student creates a profile, uploads the courses they've taken, and lists their must-take classes. **Google Gemini** then builds a quarter-by-quarter 4- or 5-year plan that:
 
 - satisfies major, WAYS, PWR, COLLEGE, and Language requirements,
@@ -371,3 +373,4 @@ Updated after each build step.
 | 2026-10-11 | 12. Stanford AI Gateway | Added an OpenAI-compatible adapter (`lib/stanfordGateway.ts`) so the app can run on a Stanford AI API Gateway key (`STANFORD_AI_API_KEY`, `STANFORD_AI_MODEL`) instead of a Gemini key; translates system prompts, JSON-schema output (with json_object fallback), tool calls and token usage; tested against a local mock gateway; user-facing text made provider-neutral |
 | 2026-10-11 | 13. First live AI run | Real plan build on gemini-2.5-flash-lite via the gateway: 7.1k in / 2.0k out tokens, $0.0015, 41 courses with rationales. Chat reply looped narrating its reasoning, so I added a "talk to the student, no narration" prompt rule, `lib/replyClean.ts` (drops repeated sentences / meta-narration), a 600-token chat cap, and optional `STANFORD_AI_CHAT_MODEL` |
 | 2026-10-11 | 14. Chat reliability | Live test: 11 chat messages for $0.0097 total (~$0.0009 each; plan build $0.0015). Added: one corrective round when the model claims an edit without calling a tool; action summaries instead of a bare "Done!"; auto-adding missing curated prerequisites in plan generation (Gemini had picked CS 106B without CS 106A); a prerequisite warning on `add_course` |
+| 2026-10-11 | 15. Deploy | Private GitHub repo (collaborator: henryrobbins); Vercel production deploy at https://cardinal-compass.vercel.app with all env vars; GitHub ↔ Vercel auto-deploy on push |
