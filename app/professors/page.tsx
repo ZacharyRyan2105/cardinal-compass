@@ -4,6 +4,7 @@ import { requireOnboardedProfile } from "@/lib/auth";
 import { getCourse } from "@/lib/catalog";
 import { getPlan } from "@/lib/db";
 import { getProfessor } from "@/lib/professors";
+import { courseStates } from "@/lib/progress";
 
 export default async function ProfessorsPage() {
   const profile = await requireOnboardedProfile();
@@ -18,6 +19,7 @@ export default async function ProfessorsPage() {
         starred={profile.starredProfessors.map((n) => getProfessor(n) ?? { name: n, courses: [] })}
         inPlan={[...inPlan.entries()].map(([name, codes]) => ({ name, codes })).sort((a, b) => a.name.localeCompare(b.name))}
         planCodes={items.map((i) => i.courseCode)}
+        states={courseStates(profile, items)}
       />
     </div>
   );

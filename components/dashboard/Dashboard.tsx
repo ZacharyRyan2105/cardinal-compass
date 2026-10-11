@@ -6,6 +6,7 @@ import { useCallback, useRef, useState } from "react";
 import type { ViewModel } from "@/lib/planTools";
 import type { Quarter } from "@/lib/types";
 import { DownloadIcon, RefreshIcon } from "../Icons";
+import { ProgressTracker, StateLegend } from "../Progress";
 import ChatPanel from "./ChatPanel";
 import CourseHoverCard from "./CourseHoverCard";
 import PlanGrid from "./PlanGrid";
@@ -113,12 +114,18 @@ export default function Dashboard({ initial, greeting, subtitle, careerTitle, in
               </a>
             </div>
           </div>
-          <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-4">
-            <Stat label="Career" value={careerTitle ?? "—"} />
-            <Stat label="Requirements" value={`${vm.report.satisfiedCount} of ${vm.report.totalCount}`} href="/requirements" />
-            <Stat label="Units" value={`${vm.report.units.planned} / ${vm.report.units.required}`} />
-            <Stat label="Max load" value={`${p.targetHours} h/wk`} warn={heavy > 0 ? `${heavy} quarter${heavy > 1 ? "s" : ""} over` : undefined} />
-          </dl>
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+            <span>
+              Career: <span className="font-medium text-foreground">{careerTitle ?? "—"}</span>
+            </span>
+            <span>
+              Max load: <span className="font-medium text-foreground">{p.targetHours} h/wk</span>
+              {heavy > 0 && <span className="ml-1.5 font-medium text-bad">{heavy} quarter{heavy > 1 ? "s" : ""} over</span>}
+            </span>
+          </div>
+          <div className="mt-4">
+            <ProgressTracker p={vm.progress} />
+          </div>
           {p.planSummary && <p className="mt-3 max-w-4xl text-sm leading-relaxed text-muted">{p.planSummary}</p>}
         </section>
 
@@ -132,9 +139,13 @@ export default function Dashboard({ initial, greeting, subtitle, careerTitle, in
             priority={p.priorityCourses}
             openSlots={vm.openSlots}
             handlers={handlers}
+            states={vm.states}
           />
         </DndContext>
-        <p className="px-1 text-xs text-muted">Drag courses between quarters. Hover a course for details; click to pin it and swap or remove.</p>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+          <StateLegend />
+          <p className="text-xs text-muted">Drag planned courses between quarters. Hover for details; click to pin.</p>
+        </div>
       </main>
 
       <aside className="card flex h-[calc(100vh-88px)] flex-col overflow-hidden lg:sticky lg:top-[72px]">
@@ -152,6 +163,7 @@ export default function Dashboard({ initial, greeting, subtitle, careerTitle, in
           key={hover.code}
           course={hoverCourse}
           item={hoverItem}
+          state={vm.states[hover.code] ?? "planned"}
           rect={hover.rect}
           pinned={hover.pinned}
           starred={p.starredProfessors}
@@ -180,24 +192,5 @@ export default function Dashboard({ initial, greeting, subtitle, careerTitle, in
         </div>
       )}
     </div>
-  );
-}
-
-function Stat({ label, value, warn, href }: { label: string; value: string; warn?: string; href?: string }) {
-  const body = (
-    <>
-      <dt className="label">{label}</dt>
-      <dd className="mt-0.5 truncate text-sm font-semibold">
-        {value}
-        {warn && <span className="ml-2 text-xs font-medium text-bad">{warn}</span>}
-      </dd>
-    </>
-  );
-  return href ? (
-    <Link href={href} className="bg-surface px-3 py-2 hover:bg-surface-2">
-      {body}
-    </Link>
-  ) : (
-    <div className="bg-surface px-3 py-2">{body}</div>
   );
 }

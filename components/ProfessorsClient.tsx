@@ -3,13 +3,17 @@
 import { useEffect, useState } from "react";
 import AddCourseButton from "./AddCourseButton";
 import { StarIcon } from "./Icons";
+import type { CourseState } from "@/lib/progress";
+import { STATE_LABEL, StateIcon } from "./Progress";
 import type { ProfessorInfo } from "@/lib/professors";
 
 export default function ProfessorsClient({
   starred: initialStarred,
   inPlan,
   planCodes,
+  states,
 }: {
+  states: Record<string, CourseState>;
   starred: ProfessorInfo[];
   inPlan: { name: string; codes: string[] }[];
   planCodes: string[];
@@ -40,7 +44,7 @@ export default function ProfessorsClient({
         {q.trim() && (
           <div className="mt-3 space-y-2">
             {results.map((p) => (
-              <ProfCard key={p.name} p={p} on={isStarred(p.name)} onToggle={() => toggle(p)} planCodes={planCodes} />
+              <ProfCard key={p.name} p={p} on={isStarred(p.name)} onToggle={() => toggle(p)} planCodes={planCodes} states={states} />
             ))}
             {results.length === 0 && <p className="text-sm text-muted">No matches.</p>}
           </div>
@@ -51,7 +55,7 @@ export default function ProfessorsClient({
         <h2 className="font-semibold">Saved ({starred.length})</h2>
         <div className="mt-3 space-y-2">
           {starred.map((p) => (
-            <ProfCard key={p.name} p={p} on onToggle={() => toggle(p)} planCodes={planCodes} />
+            <ProfCard key={p.name} p={p} on onToggle={() => toggle(p)} planCodes={planCodes} states={states} />
           ))}
           {starred.length === 0 && <p className="text-sm text-muted">No saved professors yet. Search above, or save one from a course&apos;s details panel on your plan.</p>}
         </div>
@@ -78,7 +82,7 @@ export default function ProfessorsClient({
   );
 }
 
-function ProfCard({ p, on, onToggle, planCodes }: { p: ProfessorInfo; on: boolean; onToggle: () => void; planCodes: string[] }) {
+function ProfCard({ p, on, onToggle, planCodes, states }: { p: ProfessorInfo; on: boolean; onToggle: () => void; planCodes: string[]; states: Record<string, CourseState> }) {
   return (
     <div className="rounded-md border border-line p-3">
       <div className="flex items-center gap-2">
@@ -92,13 +96,19 @@ function ProfCard({ p, on, onToggle, planCodes }: { p: ProfessorInfo; on: boolea
       </div>
       <ul className="mt-1.5 space-y-1 pl-6">
         {p.courses.slice(0, 6).map((c) => (
-          <li key={c.code} className="flex items-center gap-2 text-sm">
+          <li key={c.code} className={`flex items-center gap-2 text-sm ${states[c.code] === "completed" ? "opacity-55" : ""}`}>
             <span className="w-20 shrink-0 font-medium">{c.code}</span>
             <span className="flex-1 truncate text-muted">{c.title}</span>
             <span className="text-xs text-muted">
               {c.hrsWeek}h · {c.terms.join("/")}
             </span>
-            {planCodes.includes(c.code) ? <span className="chip">In plan</span> : <AddCourseButton code={c.code} />}
+            {planCodes.includes(c.code) ? (
+              <span className="chip">
+                <StateIcon state={states[c.code] ?? "planned"} /> {STATE_LABEL[states[c.code] ?? "planned"]}
+              </span>
+            ) : (
+              <AddCourseButton code={c.code} />
+            )}
           </li>
         ))}
       </ul>

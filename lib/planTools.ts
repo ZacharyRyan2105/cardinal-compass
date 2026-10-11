@@ -3,6 +3,7 @@ import { getCourse, normalizeCode } from "./catalog";
 import { getPlan, getProfile, replacePlan, saveProfile } from "./db";
 import { canPlace, findSlot, missingPrereqs, newId, plannableSlots, sameSlot, slotIndex, type Slot } from "./planner";
 import { checkRequirements, requirementsFor } from "./requirements";
+import { courseStates, degreeProgress } from "./progress";
 import { ELECTIVE_BUCKET, UNAPPLIED_BUCKET, type Assignment, type Course, type PlanItem, type Profile, type Quarter } from "./types";
 import { similarCourses } from "./similar";
 
@@ -204,12 +205,15 @@ export function viewModel(state: PlanState) {
     const c = getCourse(i.courseCode);
     if (c) courses[c.code] = c;
   }
+  const states = courseStates(state.profile, state.items);
   return {
     profile: state.profile,
     items: state.items,
     courses,
     report: checkRequirements(state.profile.major, state.items, state.profile.assignments),
     openSlots: plannableSlots(state.profile, state.items),
+    states,
+    progress: degreeProgress(state.profile, state.items, states),
   };
 }
 export type ViewModel = ReturnType<typeof viewModel>;

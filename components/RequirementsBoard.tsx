@@ -6,7 +6,9 @@ import { useState } from "react";
 import { deptVars, subjectOf } from "@/lib/colors";
 import type { ViewModel } from "@/lib/planTools";
 import { ELECTIVE_BUCKET, UNAPPLIED_BUCKET, type RequirementStatus } from "@/lib/types";
-import { CheckIcon, CircleIcon, RefreshIcon, XIcon } from "./Icons";
+import { CheckIcon, CircleIcon, HalfCircleIcon, RefreshIcon, XIcon } from "./Icons";
+import type { CourseState } from "@/lib/progress";
+import { ProgressTracker, STATE_CLASS, STATE_LABEL, StateIcon, StateLegend } from "./Progress";
 
 interface Toast {
   text: string;
@@ -56,7 +58,15 @@ export default function RequirementsBoard({ initial }: { initial: ViewModel }) {
     return a.req === bucket || Boolean(a.ways?.includes(bucket));
   };
   const chip = (code: string, bucket: string) => (
-    <Chip key={`${bucket}::${code}`} code={code} bucket={bucket} title={vm.courses[code]?.title} manual={isManual(code, bucket)} onReset={() => post({ op: "reset", code })} />
+    <Chip
+      key={`${bucket}::${code}`}
+      code={code}
+      bucket={bucket}
+      title={vm.courses[code]?.title}
+      state={vm.states[code] ?? "planned"}
+      manual={isManual(code, bucket)}
+      onReset={() => post({ op: "reset", code })}
+    />
   );
 
   const groups = new Map<string, RequirementStatus[]>();
@@ -73,23 +83,14 @@ export default function RequirementsBoard({ initial }: { initial: ViewModel }) {
               Drag a course to change what it counts toward. Courses can only be moved to requirements they qualify for, and to at most two WAYS.
             </p>
           </div>
-          <dl className="flex gap-6 text-sm">
-            <div>
-              <dt className="label">Requirements</dt>
-              <dd className="mt-0.5 font-semibold">
-                {r.satisfiedCount} of {r.totalCount}
-              </dd>
-            </div>
-            <div>
-              <dt className="label">Units applied</dt>
-              <dd className="mt-0.5 font-semibold">
-                {r.units.planned} / {r.units.required}
-              </dd>
-            </div>
-          </dl>
+
           <button className="btn btn-ghost" disabled={manualCount === 0} onClick={() => post({ op: "reset" })} title="Discard all manual assignments">
             <RefreshIcon className="h-3.5 w-3.5" /> Reset to automatic{manualCount ? ` (${manualCount})` : ""}
           </button>
+          <div className="w-full">
+            <ProgressTracker p={vm.progress} />
+          </div>
+          <StateLegend />
         </section>
 
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -104,13 +105,7 @@ export default function RequirementsBoard({ initial }: { initial: ViewModel }) {
                       id={s.requirement.id}
                       enabled={canDrop(s.requirement.id)}
                       dragging={Boolean(drag)}
-                      header={
-                        <>
-                          {s.satisfied ? <CheckIcon className="h-3.5 w-3.5 shrink-0 text-ok" /> : <CircleIcon className="h-3.5 w-3.5 shrink-0 text-muted" />}
-                          <span className="flex-1 text-[13px] font-medium">{s.requirement.label}</span>
-                          <span className="text-xs text-muted">{s.detail}</span>
-                        </>
-                      }
+                      header={<ReqHeader s={s} done={vm.progress.doneReqIds.includes(s.requirement.id)} states={vm.states} />}
                     >
                       {s.matched.map((c) => chip(c, s.requirement.id))}
                       {!s.satisfied && (
@@ -186,6 +181,30 @@ export default function RequirementsBoard({ initial }: { initial: ViewModel }) {
   );
 }
 
+function ReqHeader({ s, done, states }: { s: RequirementStatus; done: boolean; states: Record<string, CourseState> }) {
+  const need = s.requirement.count ?? 1;
+  const nDone = s.matched.filter((c) => states[c] === "completed").length;
+  const counted = s.matched.slice(0, need);
+  const status = done ? "Done" : s.satisfied && counted.every((c) => states[c] !== "planned") ? "In progress" : s.satisfied ? "Planned" : "Incomplete";
+  return (
+    <>
+      {done ? (
+        <CheckIcon className="h-3.5 w-3.5 shrink-0 text-ok" />
+      ) : status === "In progress" ? (
+        <HalfCircleIcon className="h-3.5 w-3.5 shrink-0 text-accent-text" />
+      ) : s.satisfied ? (
+        <CheckIcon className="h-3.5 w-3.5 shrink-0 text-muted" />
+      ) : (
+        <CircleIcon className="h-3.5 w-3.5 shrink-0 text-muted" />
+      )}
+      <span className="flex-1 text-[13px] font-medium">{s.requirement.label}</span>
+      <span className={`text-[11px] ${done ? "text-ok" : "text-muted"}`} title={`${nDone} of ${need} completed; ${Math.min(s.matched.length, need)} of ${need} including planned`}>
+        {status} · {Math.min(nDone, need)}/{need} done
+      </span>
+    </>
+  );
+}
+
 function Bucket({
   id,
   enabled,
@@ -214,19 +233,34 @@ function Bucket({
   );
 }
 
-function Chip({ code, bucket, title, manual, onReset }: { code: string; bucket: string; title?: string; manual: boolean; onReset: () => void }) {
+function Chip({
+  code,
+  bucket,
+  title,
+  state,
+  manual,
+  onReset,
+}: {
+  code: string;
+  bucket: string;
+  title?: string;
+  state: CourseState;
+  manual: boolean;
+  onReset: () => void;
+}) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: `${bucket}::${code}` });
   return (
     <span
       ref={setNodeRef}
       {...listeners}
       {...attributes}
-      title={title}
-      className={`dept inline-flex cursor-grab items-center gap-1 rounded-md py-0.5 pl-2 text-xs font-semibold active:cursor-grabbing ${manual ? "pr-1" : "pr-2"} ${isDragging ? "opacity-30" : ""}`}
+      title={`${title ?? code} · ${STATE_LABEL[state]}`}
+      className={`dept inline-flex cursor-grab items-center gap-1 rounded-md py-0.5 pl-2 text-xs font-semibold active:cursor-grabbing ${manual ? "pr-1" : "pr-2"} ${isDragging ? "opacity-30" : STATE_CLASS[state]}`}
       style={deptVars(subjectOf(code))}
     >
       {manual && <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-label="Moved by hand" />}
       <span className="dept-code">{code}</span>
+      <StateIcon state={state} className="h-2.5 w-2.5" />
       {manual && (
         <button
           className="rounded p-0.5 text-muted hover:bg-surface-2 hover:text-foreground"

@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { deptVars } from "@/lib/colors";
 import { StarIcon, SwapIcon, TrashIcon, XIcon } from "../Icons";
+import type { CourseState } from "@/lib/progress";
+import { STATE_LABEL, StateIcon } from "../Progress";
 import type { Course, PlanItem } from "@/lib/types";
 import Difficulty from "./Difficulty";
 
@@ -17,6 +19,7 @@ const SOURCE_LABEL: Record<Course["hoursSource"], { text: string; cls: string; t
 export default function CourseHoverCard({
   course,
   item,
+  state,
   rect,
   pinned,
   starred,
@@ -29,6 +32,7 @@ export default function CourseHoverCard({
 }: {
   course: Course;
   item: PlanItem;
+  state: CourseState;
   rect: DOMRect;
   pinned: boolean;
   starred: string[];
@@ -68,8 +72,13 @@ export default function CourseHoverCard({
     >
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <div className="dept-code text-xs font-semibold" style={deptVars(course.subject)}>
-            {course.code}
+          <div className="flex items-center gap-2">
+            <span className="dept-code text-xs font-semibold" style={deptVars(course.subject)}>
+              {course.code}
+            </span>
+            <span className={`chip ${state === "completed" ? "bg-ok-soft text-ok" : state === "inProgress" ? "bg-accent-soft text-accent-text" : ""}`}>
+              <StateIcon state={state} /> {STATE_LABEL[state]}
+            </span>
           </div>
           <h3 className="mt-0.5 font-semibold leading-snug">{course.title}</h3>
         </div>

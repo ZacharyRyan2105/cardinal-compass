@@ -4,6 +4,8 @@ import { requireOnboardedProfile } from "@/lib/auth";
 import { careerPageData } from "@/lib/careerFit";
 import { deptVars, subjectOf } from "@/lib/colors";
 import { CheckIcon, CircleIcon } from "@/components/Icons";
+import { STATE_CLASS, StateIcon, StateLegend } from "@/components/Progress";
+import { courseStates } from "@/lib/progress";
 import { getPlan } from "@/lib/db";
 import { QUARTER_NAMES, YEAR_NAMES } from "@/lib/types";
 
@@ -19,6 +21,7 @@ export default async function CareerPage() {
   const profile = await requireOnboardedProfile();
   const items = await getPlan(profile.userId);
   const d = careerPageData(profile, items);
+  const states = courseStates(profile, items);
   const fit = d.fit;
 
   return (
@@ -51,7 +54,10 @@ export default async function CareerPage() {
             <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
               <section className="card p-5">
                 <h2 className="font-semibold">Employer skills and the courses that build them</h2>
-                <p className="mb-3 text-xs text-muted">Key skills from O*NET and Lightcast taxonomies, matched to the skills each course builds.</p>
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs text-muted">Key skills from O*NET and Lightcast taxonomies, matched to the skills each course builds.</p>
+                  <StateLegend />
+                </div>
                 <ul className="divide-y divide-line rounded-md border border-line">
                   {fit.skills.map((s) => (
                     <li key={s.skill} className="p-3">
@@ -62,9 +68,17 @@ export default async function CareerPage() {
                       {s.courses.length > 0 && (
                         <div className="ml-5.5 mt-1 flex flex-wrap gap-1 pl-0.5">
                           {s.courses.map((c) => (
-                            <span key={c.code} className="dept rounded px-1.5 py-0.5 text-xs" style={deptVars(subjectOf(c.code))} title={c.title}>
-                              <span className="dept-code font-semibold">{c.code}</span>{" "}
-                              <span className="text-muted">{c.status === "taken" ? "completed" : YEAR_NAMES[c.year - 1]}</span>
+                            <span
+                              key={c.code}
+                              className={`dept inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs ${STATE_CLASS[states[c.code] ?? "planned"]}`}
+                              style={deptVars(subjectOf(c.code))}
+                              title={c.title}
+                            >
+                              <span className="dept-code font-semibold">{c.code}</span>
+                              <span className="text-muted">
+                                {states[c.code] === "completed" ? "completed" : states[c.code] === "inProgress" ? "in progress" : YEAR_NAMES[c.year - 1]}
+                              </span>
+                              <StateIcon state={states[c.code] ?? "planned"} className="h-2.5 w-2.5" />
                             </span>
                           ))}
                         </div>
@@ -105,11 +119,14 @@ export default async function CareerPage() {
                   <h2 className="font-semibold">Core courses for this path</h2>
                   <ul className="mt-2 divide-y divide-line">
                     {d.keyCourses.map((k) => (
-                      <li key={k.code} className="flex items-center gap-2 py-1.5 text-sm">
+                      <li key={k.code} className={`flex items-center gap-2 py-1.5 text-sm ${k.item && states[k.code] === "completed" ? "opacity-55" : ""}`}>
                         <span className="w-20 shrink-0 font-medium">{k.code}</span>
                         <span className="flex-1 truncate text-muted">{k.title}</span>
                         {k.item ? (
-                          <span className="text-xs text-muted">{k.item.status === "taken" ? "Completed" : `${YEAR_NAMES[k.item.year - 1]} ${QUARTER_NAMES[k.item.quarter]}`}</span>
+                          <span className="inline-flex items-center gap-1 text-xs text-muted">
+                            {states[k.code] === "completed" ? "Completed" : states[k.code] === "inProgress" ? "In progress" : `${YEAR_NAMES[k.item.year - 1]} ${QUARTER_NAMES[k.item.quarter]}`}
+                            <StateIcon state={states[k.code] ?? "planned"} />
+                          </span>
                         ) : (
                           <AddCourseButton code={k.code} />
                         )}

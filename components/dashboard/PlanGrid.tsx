@@ -4,6 +4,7 @@ import { useDroppable } from "@dnd-kit/core";
 import { useState } from "react";
 import CourseSearch from "../CourseSearch";
 import { PlusIcon } from "../Icons";
+import type { CourseState } from "@/lib/progress";
 import CourseCard from "./CourseCard";
 import WorkloadBar from "./WorkloadBar";
 import { typicalUnits } from "@/lib/hours";
@@ -25,7 +26,9 @@ export default function PlanGrid({
   priority,
   openSlots,
   handlers,
+  states,
 }: {
+  states: Record<string, CourseState>;
   items: PlanItem[];
   courses: Record<string, Course>;
   years: number;
@@ -60,6 +63,7 @@ export default function PlanGrid({
                   priority={priority}
                   open={openSlots.some((s) => s.year === year && s.quarter === q)}
                   handlers={handlers}
+                  states={states}
                   exclude={items.map((i) => i.courseCode)}
                 />
               ))}
@@ -81,7 +85,9 @@ function QuarterCell({
   open,
   handlers,
   exclude,
+  states,
 }: {
+  states: Record<string, CourseState>;
   year: number;
   quarter: Quarter;
   items: PlanItem[];
@@ -103,7 +109,11 @@ function QuarterCell({
     >
       <div className="mb-1 flex items-center justify-between px-0.5 text-[11px] font-medium text-muted">
         <span>{QUARTER_NAMES[quarter]}</span>
-        {!open && <span>Completed</span>}
+        {items.some((i) => states[i.courseCode] === "inProgress") ? (
+          <span className="font-medium text-accent-text">In progress</span>
+        ) : (
+          !open && items.length > 0 && <span>Completed</span>
+        )}
       </div>
       <div className="flex flex-1 flex-col gap-1">
         {items.map((i) => (
@@ -112,6 +122,7 @@ function QuarterCell({
             item={i}
             course={courses[i.courseCode]}
             priority={priority.includes(i.courseCode)}
+            state={states[i.courseCode] ?? "planned"}
             onHover={handlers.onHover}
             onLeave={handlers.onLeave}
             onClick={handlers.onClick}
