@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { apiUser } from "@/lib/auth";
 import { runChat } from "@/lib/chat";
-import { addMessages, clearMessages, getMessages } from "@/lib/db";
+import { addMessages, clearMessages, getMessages, hasSnapshot, popSnapshot, saveSnapshot } from "@/lib/db";
 import { newId } from "@/lib/planner";
 import { loadState, saveState, viewModel } from "@/lib/planTools";
 
@@ -12,7 +12,8 @@ const Body = z.object({ message: z.string().min(1).max(2000) });
 export async function GET() {
   const u = await apiUser();
   if ("error" in u) return u.error;
-  return Response.json({ messages: await getMessages(u.userId) });
+  const [messages, canUndo] = await Promise.all([getMessages(u.userId), hasSnapshot(u.userId)]);
+  return Response.json({ messages, canUndo });
 }
 
 /** One chat turn: Gemini may call plan-editing tools; changes are saved before replying. */
@@ -25,15 +26,20 @@ export async function POST(req: Request) {
   if (!state) return Response.json({ error: "Finish onboarding first" }, { status: 400 });
 
   const history = await getMessages(u.userId, 16);
+  // snapshot before this turn so any change can be undone (button or "undo" in chat)
+  const before = { items: structuredClone(state.items), assignments: structuredClone(state.profile.assignments ?? {}) };
   try {
-    const out = await runChat(state, history, parsed.data.message);
-    if (out.changed) await saveState(state, out.profileChanged);
+    const out = await runChat(state, history, parsed.data.message, { popSnapshot: () => popSnapshot(u.userId) });
+    if (out.changed) {
+      await saveSnapshot(u.userId, { ...before, label: `"${parsed.data.message.slice(0, 80)}"` });
+      await saveState(state, out.profileChanged);
+    }
     const now = Date.now();
     await addMessages(u.userId, [
       { id: newId(), role: "user", content: parsed.data.message, createdAt: new Date(now).toISOString() },
       { id: newId(), role: "model", content: out.reply, createdAt: new Date(now + 1).toISOString() },
     ]);
-    return Response.json({ reply: out.reply, actions: out.actions, view: out.changed ? viewModel(state) : null });
+    return Response.json({ reply: out.reply, actions: out.actions, view: out.changed ? viewModel(state) : null, canUndo: out.changed || (await hasSnapshot(u.userId)) });
   } catch (e) {
     console.error("chat failed", e);
     return Response.json({ error: "The AI had trouble responding. Try again in a moment." }, { status: 502 });

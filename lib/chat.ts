@@ -1,10 +1,11 @@
 import "server-only";
-import type { Content, FunctionDeclaration, Part } from "@google/genai";
+import type { Content, FunctionCall, FunctionDeclaration, Part } from "@google/genai";
 import { getCourse, normalizeCode, searchCourses } from "./catalog";
 import { AiLimitError, startAiAction } from "./aiBudget";
 import { geminiEnabled } from "./gemini";
 import { cleanReply } from "./replyClean";
-import { addCourse, moveCourse, removeCourse, setTargetHours, similarCourses, swapCourse, type OpResult, type PlanState } from "./planTools";
+import { addCourse, clearCourses, moveCourse, removeCourse, setTargetHours, similarCourses, swapCourse, type OpResult, type PlanState } from "./planTools";
+import type { PlanSnapshot } from "./db";
 import { slotLoad } from "./planner";
 import { CHAT_SYSTEM, courseLine, planBlock, profileBlock } from "./prompts";
 import { checkRequirements, requirementsSummary } from "./requirements";
@@ -45,6 +46,20 @@ export const TOOLS: FunctionDeclaration[] = [
     },
   },
   {
+    name: "clear_courses",
+    description: "Remove all planned (not completed) courses in a year, or in one quarter of it, except the codes listed in keep. Use for requests like 'clear out my 5th year except MS&E 338'.",
+    parametersJsonSchema: {
+      type: "object",
+      properties: { year: slotProps.year, quarter: { ...slotProps.quarter, description: "omit to clear the whole year" }, keep: { type: "array", items: { type: "string" } } },
+      required: ["year"],
+    },
+  },
+  {
+    name: "undo_last_change",
+    description: "Restore the plan to how it was before the most recent change made in this chat (use for 'undo', 'put it back', 'add those back').",
+    parametersJsonSchema: { type: "object", properties: {} },
+  },
+  {
     name: "set_target_hours",
     description: "Change the student's max workload target (total hrs/week per quarter).",
     parametersJsonSchema: { type: "object", properties: { hours: { type: "integer" } }, required: ["hours"] },
@@ -66,7 +81,7 @@ export const TOOLS: FunctionDeclaration[] = [
   },
 ];
 
-const EDIT_TOOLS = new Set(["move_course", "add_course", "remove_course", "swap_course", "set_target_hours"]);
+const EDIT_TOOLS = new Set(["move_course", "add_course", "remove_course", "swap_course", "set_target_hours", "clear_courses", "undo_last_change"]);
 
 export interface ChatAction {
   tool: string;
@@ -76,21 +91,42 @@ export interface ChatAction {
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-function runTool(state: PlanState, name: string, args: any): { output: Record<string, unknown>; op?: OpResult } {
+interface ToolCtx {
+  userText: string;
+  undo: () => Promise<OpResult>;
+}
+
+/** Courses the student placed themselves (e.g. from their uploaded sheet) are only changed when the student names them. */
+function guardPinned(state: PlanState, code: string, ctx: ToolCtx, verb: string): OpResult | null {
+  const c = normalizeCode(code);
+  const item = state.items.find((i) => i.courseCode === c);
+  if (!item || item.status !== "pinned") return null;
+  const said = ctx.userText.toUpperCase().replace(/\s+/g, "");
+  if (said.includes(c.replace(/\s+/g, ""))) return null;
+  return { ok: false, message: `Kept ${c}: it's from your own plan, so it's only ${verb} if you name it.` };
+}
+
+async function runTool(state: PlanState, name: string, args: any, ctx: ToolCtx): Promise<{ output: Record<string, unknown>; op?: OpResult }> {
   const slot = args.year && args.quarter ? { year: Number(args.year), quarter: args.quarter as Quarter } : undefined;
   let op: OpResult | undefined;
   switch (name) {
     case "move_course":
-      op = slot ? moveCourse(state, args.code, slot) : { ok: false, message: "move_course needs year and quarter" };
+      op = guardPinned(state, args.code, ctx, "moved") ?? (slot ? moveCourse(state, args.code, slot) : { ok: false, message: "move_course needs year and quarter" });
       break;
     case "add_course":
       op = addCourse(state, args.code, slot, args.rationale);
       break;
     case "remove_course":
-      op = removeCourse(state, args.code);
+      op = guardPinned(state, args.code, ctx, "removed") ?? removeCourse(state, args.code);
       break;
     case "swap_course":
-      op = swapCourse(state, args.old_code, args.new_code, args.rationale);
+      op = guardPinned(state, args.old_code, ctx, "swapped") ?? swapCourse(state, args.old_code, args.new_code, args.rationale);
+      break;
+    case "clear_courses":
+      op = clearCourses(state, Number(args.year), args.quarter as Quarter | undefined, Array.isArray(args.keep) ? args.keep : []);
+      break;
+    case "undo_last_change":
+      op = await ctx.undo();
       break;
     case "set_target_hours":
       op = setTargetHours(state, Number(args.hours));
@@ -135,7 +171,43 @@ function summarize(actions: ChatAction[]): string {
 
 const noAI = (reply: string) => ({ reply, actions: [] as ChatAction[], changed: false, profileChanged: false });
 
-export async function runChat(state: PlanState, history: ChatMessage[], userText: string) {
+/**
+ * Some models (notably small ones behind OpenAI-compatible gateways) occasionally write tool calls as
+ * text, e.g. `print(default_api.add_course(code='STATS 60', year=4, quarter='Win'))`, instead of making
+ * real function calls. Recover those so the edit actually happens.
+ */
+export function parseTextCalls(text: string): FunctionCall[] {
+  const names = TOOLS.map((t) => t.name).join("|");
+  const re = new RegExp(`(?:default_api\\.)?\\b(${names})\\s*\\(([^()]*)\\)`, "g");
+  const calls: FunctionCall[] = [];
+  for (const m of text.matchAll(re)) {
+    const args: Record<string, unknown> = {};
+    for (const part of m[2].match(/\w+\s*=\s*(\[[^\]]*\]|'[^']*'|"[^"]*"|[^,]+)/g) ?? []) {
+      const [, k, raw] = part.match(/(\w+)\s*=\s*([\s\S]+)/)!;
+      const v = raw.trim();
+      args[k] = v.startsWith("[")
+        ? (v.slice(1, -1).match(/'[^']*'|"[^"]*"/g) ?? []).map((x) => x.slice(1, -1))
+        : /^['"]/.test(v)
+          ? v.slice(1, -1)
+          : /^-?\d+(\.\d+)?$/.test(v)
+            ? Number(v)
+            : v === "True" || v === "true"
+              ? true
+              : v === "False" || v === "false"
+                ? false
+                : v;
+    }
+    calls.push({ name: m[1], args });
+  }
+  return calls;
+}
+
+export async function runChat(
+  state: PlanState,
+  history: ChatMessage[],
+  userText: string,
+  opts: { popSnapshot: () => Promise<PlanSnapshot | null> } = { popSnapshot: async () => null },
+) {
   if (!geminiEnabled) {
     return noAI(
       "The assistant is not configured. Add `STANFORD_AI_API_KEY` (or `GEMINI_API_KEY`) to `.env.local` (see the README). Until then you can still drag courses between quarters, use **Find similar** on any course, and click **Rebuild plan**.",
@@ -172,6 +244,18 @@ export async function runChat(state: PlanState, history: ChatMessage[], userText
   let changed = false;
   let profileChanged = false;
   let nudged = false;
+  let nudgedEmpty = false;
+  const ctx: ToolCtx = {
+    userText,
+    undo: async () => {
+      const snap = await opts.popSnapshot();
+      if (!snap) return { ok: false, message: "There's no earlier change to undo." };
+      state.items = snap.items.map((i) => ({ ...i, userId: state.profile.userId }));
+      if (snap.assignments !== undefined) state.profile.assignments = snap.assignments;
+      profileChanged = true;
+      return { ok: true, message: `Restored your plan to before: ${snap.label}` };
+    },
+  };
 
   try {
     for (let turn = 0; turn < 4; turn++) {
@@ -179,9 +263,17 @@ export async function runChat(state: PlanState, history: ChatMessage[], userText
         { model: process.env.STANFORD_AI_CHAT_MODEL || undefined, contents, config: { systemInstruction: `${CHAT_SYSTEM}\n\n${context}`, tools: [{ functionDeclarations: TOOLS }], temperature: 0.4 } },
         600,
       );
-      const calls = res.functionCalls ?? [];
+      let calls = res.functionCalls ?? [];
+      const textCalls = calls.length ? [] : parseTextCalls(res.text ?? "");
+      if (textCalls.length) calls = textCalls; // model wrote the calls as text: run them for real
       if (!calls.length) {
         const reply = cleanReply(res.text ?? "");
+        // Empty reply: ask once more instead of showing a generic error.
+        if (!reply && !actions.length && !nudgedEmpty && turn < 3) {
+          nudgedEmpty = true;
+          contents.push({ role: "user", parts: [{ text: "SYSTEM CHECK (not from the student): your last reply was empty. Use the tools to make the change the student asked for, or answer them directly." }] });
+          continue;
+        }
         // Small models sometimes claim an edit without calling a tool: send them back once to actually do it.
         if (!nudged && !actions.some((a) => a.ok) && CLAIMS_EDIT.test(reply) && turn < 3) {
           nudged = true;
@@ -192,11 +284,11 @@ export async function runChat(state: PlanState, history: ChatMessage[], userText
         return { reply: reply || summarize(actions), actions, changed, profileChanged };
       }
 
-      contents.push(res.candidates?.[0]?.content ?? { role: "model", parts: calls.map((c) => ({ functionCall: c })) });
+      contents.push(textCalls.length ? { role: "model", parts: calls.map((c) => ({ functionCall: c })) } : (res.candidates?.[0]?.content ?? { role: "model", parts: calls.map((c) => ({ functionCall: c })) }));
       const responses: Part[] = [];
       for (const call of calls) {
         const name = call.name ?? "";
-        const { output, op } = runTool(state, name, call.args ?? {});
+        const { output, op } = await runTool(state, name, call.args ?? {}, ctx);
         if (op) {
           actions.push({ tool: name, args: call.args ?? {}, ok: op.ok, message: op.message + (op.warning ? ` Note: ${op.warning}` : "") });
           if (op.ok && EDIT_TOOLS.has(name)) changed = true;

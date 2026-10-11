@@ -51,6 +51,14 @@ export function plannableSlots(profile: Profile, items: PlanItem[]): Slot[] {
   return allSlots(profile).filter((s) => slotIndex(s) > s0 || (slotIndex(s) === s0 && !takenNow));
 }
 
+/**
+ * Quarters the planner may fill on its own. The 5th year is for coterm/graduate courses the
+ * student adds by hand, so undergraduate requirements are always scheduled by senior spring.
+ */
+export function autoSlots(profile: Profile, items: PlanItem[]): Slot[] {
+  return plannableSlots(profile, items).filter((s) => s.year <= 4);
+}
+
 export const hoursOf = (code: string, units?: number) => COURSE_MAP.get(code)?.hrsWeek ?? Math.round((units ?? 3) * 2.9);
 
 export function slotLoad(items: PlanItem[], slot: Slot) {

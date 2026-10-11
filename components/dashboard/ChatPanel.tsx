@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ViewModel } from "@/lib/planTools";
-import { CheckIcon, SendIcon, XIcon } from "../Icons";
+import { CheckIcon, RefreshIcon, SendIcon, XIcon } from "../Icons";
 
 interface Msg {
   role: "user" | "model";
@@ -54,6 +54,7 @@ export default function ChatPanel({
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [left, setLeft] = useState<number | null>(null);
+  const [canUndo, setCanUndo] = useState(false);
   const refreshUsage = () =>
     fetch("/api/usage")
       .then((r) => r.json())
@@ -68,6 +69,7 @@ export default function ChatPanel({
       .then((r) => r.json())
       .then((d) => {
         setMsgs((d.messages ?? []).map((m: Msg) => ({ role: m.role, content: m.content })));
+        setCanUndo(Boolean(d.canUndo));
         // a question handed over from the Requirements page (?ask=...): send it once, then clean the URL
         if (initialAsk && !asked.current) {
           asked.current = true;
@@ -94,6 +96,7 @@ export default function ChatPanel({
       if (!res.ok) throw new Error(data.error);
       setMsgs((m) => [...m, { role: "model", content: data.reply, actions: data.actions }]);
       if (data.view) onPlanChanged(data.view);
+      setCanUndo(Boolean(data.canUndo));
     } catch (e) {
       setMsgs((m) => [...m, { role: "model", content: (e as Error).message || "Something went wrong. Please try again." }]);
     } finally {
@@ -107,6 +110,24 @@ export default function ChatPanel({
     sendRef.current = send;
     register(send);
   });
+
+  async function undo() {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const res = await fetch("/api/chat/undo", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      setMsgs((m) => [...m, { role: "user", content: "Undo" }, { role: "model", content: data.reply }]);
+      onPlanChanged(data.view);
+      setCanUndo(Boolean(data.canUndo));
+    } catch (e) {
+      setMsgs((m) => [...m, { role: "model", content: (e as Error).message }]);
+      setCanUndo(false);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function clear() {
     await fetch("/api/chat", { method: "DELETE" });
@@ -173,13 +194,18 @@ export default function ChatPanel({
           </button>
         </form>
         <div className="mt-1.5 flex justify-between text-[11px] text-muted">
-          {msgs.length > 0 ? (
-            <button onClick={clear} className="hover:text-foreground">
-              Clear conversation
-            </button>
-          ) : (
-            <span />
-          )}
+          <span className="flex gap-3">
+            {canUndo && (
+              <button onClick={undo} disabled={busy} className="inline-flex items-center gap-1 font-medium text-accent-text hover:underline" title="Restore the plan to before the assistant's last change">
+                <RefreshIcon className="h-3 w-3" /> Undo last change
+              </button>
+            )}
+            {msgs.length > 0 && (
+              <button onClick={clear} className="hover:text-foreground">
+                Clear conversation
+              </button>
+            )}
+          </span>
           {left !== null && <span title="Daily limit keeps the shared AI budget available">{left} messages left today</span>}
         </div>
       </div>

@@ -158,7 +158,7 @@ export async function replacePlan(userId: string, items: PlanItem[]): Promise<vo
 export async function getMessages(userId: string, limit = 40): Promise<ChatMessage[]> {
   if (!usingSupabase) {
     return readLocal()
-      .chat_messages.filter((m) => m.userId === userId)
+      .chat_messages.filter((m) => m.userId === userId && (m.role === "user" || m.role === "model"))
       .slice(-limit);
   }
   const data = check(
@@ -166,12 +166,57 @@ export async function getMessages(userId: string, limit = 40): Promise<ChatMessa
       .from("chat_messages")
       .select("*")
       .eq("user_id", userId)
+      .in("role", ["user", "model"])
       .order("created_at", { ascending: false })
       .limit(limit),
   );
   return (data ?? [])
     .reverse()
     .map((r) => ({ id: r.id, userId: r.user_id, role: r.role, content: r.content, createdAt: r.created_at }));
+}
+
+// ---------- undo snapshots (stored as chat_messages rows with role "snapshot") ----------
+export interface PlanSnapshot {
+  id: string;
+  items: PlanItem[];
+  assignments?: Profile["assignments"];
+  label: string;
+  createdAt: string;
+}
+
+export async function saveSnapshot(userId: string, snap: Omit<PlanSnapshot, "id" | "createdAt">): Promise<void> {
+  const row = { id: `snap-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`, role: "snapshot" as const, content: JSON.stringify(snap), createdAt: new Date().toISOString() };
+  if (!usingSupabase) {
+    const db = readLocal();
+    db.chat_messages.push({ ...row, userId } as unknown as ChatMessage);
+    writeLocal(db);
+    return;
+  }
+  check(await sb().from("chat_messages").insert({ id: row.id, user_id: userId, role: row.role, content: row.content, created_at: row.createdAt }));
+}
+
+/** Most recent snapshot, removed from storage so undo walks back one step at a time. */
+export async function popSnapshot(userId: string): Promise<PlanSnapshot | null> {
+  if (!usingSupabase) {
+    const db = readLocal();
+    const all = db.chat_messages.filter((m) => m.userId === userId && (m.role as string) === "snapshot");
+    const last = all[all.length - 1];
+    if (!last) return null;
+    db.chat_messages = db.chat_messages.filter((m) => m.id !== last.id);
+    writeLocal(db);
+    return { id: last.id, createdAt: last.createdAt, ...JSON.parse(last.content) };
+  }
+  const data = check(await sb().from("chat_messages").select("*").eq("user_id", userId).eq("role", "snapshot").order("created_at", { ascending: false }).limit(1));
+  const r = data?.[0];
+  if (!r) return null;
+  check(await sb().from("chat_messages").delete().eq("id", r.id));
+  return { id: r.id, createdAt: r.created_at, ...JSON.parse(r.content) };
+}
+
+export async function hasSnapshot(userId: string): Promise<boolean> {
+  if (!usingSupabase) return readLocal().chat_messages.some((m) => m.userId === userId && (m.role as string) === "snapshot");
+  const data = check(await sb().from("chat_messages").select("id").eq("user_id", userId).eq("role", "snapshot").limit(1));
+  return Boolean(data?.length);
 }
 
 export async function addMessages(userId: string, msgs: Omit<ChatMessage, "userId">[]): Promise<void> {

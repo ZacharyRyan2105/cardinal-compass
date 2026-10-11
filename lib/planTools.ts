@@ -1,7 +1,7 @@
 import "server-only";
 import { customCourse, getCourse, normalizeCode } from "./catalog";
 import { getPlan, getProfile, replacePlan, saveProfile } from "./db";
-import { canPlace, findSlot, missingPrereqs, newId, plannableSlots, sameSlot, slotIndex, type Slot } from "./planner";
+import { autoSlots, canPlace, findSlot, missingPrereqs, newId, plannableSlots, sameSlot, slotIndex, type Slot } from "./planner";
 import { checkRequirements, requirementsFor } from "./requirements";
 import { courseStates, degreeProgress } from "./progress";
 import { ELECTIVE_BUCKET, UNAPPLIED_BUCKET, type Assignment, type Course, type PlanItem, type Profile, type Quarter } from "./types";
@@ -82,7 +82,8 @@ export function addCourse(state: PlanState, codeIn: string, slot?: Slot, rationa
     if (j.error) return { ok: false, message: `Can't add ${code} to ${slotLabel(target)}: ${j.error}.` };
     warning = j.warning;
   } else {
-    const found = findSlot(code, state.items, { targetHours: state.profile.targetHours, slots: plannableSlots(state.profile, state.items), allowOverHours: true });
+    // auto-placement never picks the 5th year; the student or assistant can still name a 5th-year quarter explicitly
+    const found = findSlot(code, state.items, { targetHours: state.profile.targetHours, slots: autoSlots(state.profile, state.items), allowOverHours: true });
     if (!found) return { ok: false, message: `No quarter has room for ${code} (offered ${course.terms.join("/")}).` };
     target = found;
   }
@@ -102,9 +103,19 @@ export function removeCourse(state: PlanState, codeIn: string): OpResult {
   const broke = report.missing.filter((m) => m.requirement.options?.includes(code) || m.requirement.subjects?.includes(code.split(" ")[0]));
   return {
     ok: true,
-    message: `Removed ${code}.`,
+    message: `Removed ${code} from ${slotLabel(item)}.`,
     warning: broke.length ? `This leaves ${broke.map((b) => b.requirement.label).join(", ")} unmet.` : undefined,
   };
+}
+
+/** Remove every planned course in a year (optionally one quarter), keeping completed courses and `except`. */
+export function clearCourses(state: PlanState, year: number, quarter?: Quarter, except: string[] = []): OpResult {
+  const keep = new Set(except.map(normalizeCode));
+  const gone = state.items.filter((i) => i.status !== "taken" && i.year === year && (!quarter || i.quarter === quarter) && !keep.has(i.courseCode));
+  if (!gone.length) return { ok: false, message: `Nothing to remove in ${quarter ? slotLabel({ year, quarter }) : `year ${year}`}.` };
+  const ids = new Set(gone.map((i) => i.id));
+  state.items = state.items.filter((i) => !ids.has(i.id));
+  return { ok: true, message: `Removed ${gone.map((i) => `${i.courseCode} (${slotLabel(i)})`).join(", ")}.` };
 }
 
 export function swapCourse(state: PlanState, oldIn: string, newIn: string, rationale?: string): OpResult {

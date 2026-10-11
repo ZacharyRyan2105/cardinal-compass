@@ -3,7 +3,10 @@
  * token cap. Drop repeated sentences and meta-narration so only the actual answer is shown/saved.
  */
 const META = /^(the user|the student)\b|^i (should|will|need to|can see|must|am going to)\b|^(therefore|so),? i (should|will)\b|^let me\b/i;
+const TOOL_CODE = /^\s*(```\w*|tool_code|print\(|default_api\.|(move|add|remove|swap|clear)_courses?\(|set_target_hours\(|undo_last_change\()/i;
+
 export function cleanReply(text: string): string {
+  text = text.split("\n").filter((l) => !TOOL_CODE.test(l)).join("\n");
   const seen = new Set<string>();
   const lines: string[] = [];
   for (const line of text.split("\n")) {
