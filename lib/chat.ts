@@ -109,7 +109,7 @@ function runTool(state: PlanState, name: string, args: any): { output: Record<st
       return { output: { error: `Unknown tool ${name}` } };
   }
   // after an edit, give the model fresh context on the affected quarters + requirements
-  const report = checkRequirements(state.profile.major, state.items);
+  const report = checkRequirements(state.profile.major, state.items, state.profile.assignments);
   const touched = state.items.find((i) => i.courseCode === normalizeCode(String(args.code ?? args.new_code ?? "")));
   const load = touched ? slotLoad(state.items, touched) : undefined;
   return {
@@ -157,7 +157,7 @@ export async function runChat(state: PlanState, history: ChatMessage[], userText
     planBlock(state.items),
     "",
     "REQUIREMENT STATUS:",
-    requirementsSummary(checkRequirements(state.profile.major, state.items)),
+    requirementsSummary(checkRequirements(state.profile.major, state.items, state.profile.assignments)),
     "",
     "Details for planned (not yet taken) courses:",
     ...state.items.filter((i) => i.status === "planned").map((i) => getCourse(i.courseCode)).filter(Boolean).map((c) => courseLine(c!)),

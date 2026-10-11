@@ -45,7 +45,21 @@ export interface Profile {
   starredProfessors: string[];
   onboarded: boolean;
   planSummary?: string;
+  /** Manual requirement assignments chosen on the Requirements page, keyed by course code. */
+  assignments?: Record<string, Assignment>;
 }
+
+/**
+ * A student's manual override for one course. Omitted fields fall back to automatic matching.
+ * req: a major / non-WAYS requirement id, "elective" (counts toward units only), or "none" (not applied).
+ * ways: the WAYS requirement ids the course should count toward (max 2; [] = none).
+ */
+export interface Assignment {
+  req?: string;
+  ways?: string[];
+}
+export const ELECTIVE_BUCKET = "elective";
+export const UNAPPLIED_BUCKET = "none";
 
 export interface PlanItem {
   id: string;

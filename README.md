@@ -46,7 +46,7 @@ The dashboard shows the plan as a colorful grid. Hover any class to see hours/we
 | **Find similar → Swap** suggestions (same requirement slot / WAYS / skills, ranked by workload closeness, career fit, favorite professors) | `lib/similar.ts` |
 | Drag-and-drop between quarters with validation (offered? prereqs in order? units ≤ 20?) | `Dashboard.tsx`, `lib/planTools.ts` |
 | **Chatbot** that edits the plan in real time through Gemini function calling | `lib/chat.ts`, `app/api/chat`, `ChatPanel.tsx` |
-| **Requirements tracker**: every major + general-ed requirement, live, with **✨ Ask AI to fill this** | `lib/requirements.ts`, `RequirementsPanel.tsx` |
+| **Requirements page**: every major + general-ed requirement as a drop target; drag courses between requirements, **General electives** (units only) and **Not yet applied** (excluded), and choose which WAYS a course counts toward (eligible targets only, max 2 WAYS); manual choices are marked and can be reset; "ask the assistant" for unmet ones | `app/requirements`, `components/RequirementsBoard.tsx`, `lib/requirements.ts`, `app/api/requirements` |
 | **Career-fit page**: skill coverage %, which courses build each employer skill, gap-filling suggestions, internship recruiting timeline, fit against other careers | `app/career`, `lib/careerFit.ts` |
 | **Saved professors**: search and star professors; the planner and chat favor their courses | `app/professors`, `lib/professors.ts` |
 | **Export** the plan as CSV or PDF | `app/api/export` |
@@ -93,8 +93,8 @@ The dashboard shows the plan as a colorful grid. Hover any class to see hours/we
 ### Folder map
 ```
 app/                    pages + API route handlers (see above)
-components/             OnboardingWizard, CourseSearch, NavBar, AuthBits, ProfessorsClient, AddCourseButton
-components/dashboard/   Dashboard, PlanGrid, CourseCard, CourseHoverCard, ChatPanel, RequirementsPanel, WorkloadBar
+components/             OnboardingWizard, RequirementsBoard, CourseSearch, NavBar, AuthBits, ProfessorsClient, AddCourseButton
+components/dashboard/   Dashboard, PlanGrid, CourseCard, CourseHoverCard, ChatPanel, WorkloadBar
 lib/                    all business logic (see diagram)
 data/
   raw-courses.json      scraped ExploreCourses catalog (npm run scrape)
@@ -240,7 +240,7 @@ So $9 covers on the order of 700+ plan builds or 1,000+ chat messages. These are
 
 | Table | Purpose |
 |---|---|
-| `profiles` | Clerk `user_id` (PK), name, class year, major, industry, career, `target_hours`, 5-year and summer flags, `priority_courses[]`, `starred_professors[]`, `onboarded`, AI `plan_summary` |
+| `profiles` | Clerk `user_id` (PK), `assignments` (manual requirement/WAYS choices, jsonb), name, class year, major, industry, career, `target_hours`, 5-year and summer flags, `priority_courses[]`, `starred_professors[]`, `onboarded`, AI `plan_summary` |
 | `plan_items` | one row per course in a student's plan: `course_code`, `year` (1–5), `quarter`, `status` (`taken` or `planned`), Gemini `rationale` |
 | `chat_messages` | chat history per user |
 | `ai_usage` | one row per Gemini action (user, kind, day, input/output tokens, cost), used for daily limits and $ caps |
@@ -288,7 +288,7 @@ For either option, run `supabase/migrations/002_ai_usage.sql` too (budget loggin
 
 ### 6.4 Supabase (database)
 1. Go to https://supabase.com → **New project**.
-2. Open the **SQL Editor**, paste in `supabase/migrations/001_init.sql`, click **Run**, then do the same for `002_ai_usage.sql`.
+2. Open the **SQL Editor**, paste in `supabase/migrations/001_init.sql`, click **Run**, then do the same for `002_ai_usage.sql` and `003_assignments.sql`.
 3. Under **Project Settings → API**, copy the **Project URL** into `SUPABASE_URL` and the **service_role** key into `SUPABASE_SERVICE_ROLE_KEY`. The service-role key is server-only and must never be committed or used in client code.
 4. Optional: `npm run seed` uploads the catalog to the `courses` table.
 
@@ -377,3 +377,4 @@ Updated after each build step.
 | 2026-10-11 | 15. Deploy | Private GitHub repo (collaborator: henryrobbins); Vercel production deploy at https://cardinal-compass.vercel.app with all env vars; GitHub ↔ Vercel auto-deploy on push |
 | 2026-10-11 | 16. Visual redesign | Production look: removed emojis app-wide; Inter typeface; Stanford warm-neutral surfaces with Cardinal red replacing purple; muted department-tinted course cards; compact plan grid; CC monogram logo; neutral product copy; SVG icon set; automatic dark mode via design tokens |
 | 2026-10-11 | 17. Econ BS + PM | Added the Economics BS (85 units: BA core plus STATS 117, ECON 102C, ECON 160/180, MATH 115, non-econ electives, per the department's 2026-27 requirements); Product Manager career opened to all majors with non-CS-friendly courses (CS 106A, STATS 191) and APM timing; prerequisite overrides support any-of groups |
+| 2026-10-11 | 18. Requirements page | Requirements moved out of the chat sidebar into their own page (top nav). Drag-and-drop board: move courses between requirements, General electives, and Not yet applied, and reassign WAYS (eligibility enforced, max 2 WAYS). Overrides stored per course in `profiles.assignments` (migration 003) and honored by the checker, planner, and assistant. Unmet requirements link to the assistant on the dashboard |

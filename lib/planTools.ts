@@ -2,8 +2,8 @@ import "server-only";
 import { getCourse, normalizeCode } from "./catalog";
 import { getPlan, getProfile, replacePlan, saveProfile } from "./db";
 import { canPlace, findSlot, missingPrereqs, newId, plannableSlots, sameSlot, slotIndex, type Slot } from "./planner";
-import { checkRequirements } from "./requirements";
-import type { Course, PlanItem, Profile, Quarter } from "./types";
+import { checkRequirements, requirementsFor } from "./requirements";
+import { ELECTIVE_BUCKET, UNAPPLIED_BUCKET, type Assignment, type Course, type PlanItem, type Profile, type Quarter } from "./types";
 import { similarCourses } from "./similar";
 
 /**
@@ -97,7 +97,7 @@ export function removeCourse(state: PlanState, codeIn: string): OpResult {
   if (!item) return { ok: false, message: `${code} isn't in your plan.` };
   if (item.status === "taken") return { ok: false, message: `${code} is a taken course; edit taken courses in your profile.` };
   state.items = state.items.filter((i) => i.id !== item.id);
-  const report = checkRequirements(state.profile.major, state.items);
+  const report = checkRequirements(state.profile.major, state.items, state.profile.assignments);
   const broke = report.missing.filter((m) => m.requirement.options?.includes(code) || m.requirement.subjects?.includes(code.split(" ")[0]));
   return {
     ok: true,
@@ -129,6 +129,62 @@ export function setTargetHours(state: PlanState, hours: number): OpResult {
   return { ok: true, message: `Set your max workload to ${h} hrs/week per quarter.` };
 }
 
+// ---------- requirement assignments (Requirements page drag & drop) ----------
+
+const bucketLabel = (majorId: string, id: string) =>
+  id === ELECTIVE_BUCKET ? "General electives" : id === UNAPPLIED_BUCKET ? "Not yet applied" : requirementsFor(majorId).find((r) => r.id === id)?.label ?? id;
+
+/** Move `code` from bucket `from` to bucket `to` (requirement id, "elective", or "none"). */
+export function assignCourse(state: PlanState, codeIn: string, from: string, to: string): OpResult {
+  const code = normalizeCode(codeIn);
+  const { major } = state.profile;
+  if (!state.items.some((i) => i.courseCode === code)) return { ok: false, message: `${code} isn't in your plan.` };
+  if (from === to) return { ok: true, message: "No change." };
+  const report = checkRequirements(major, state.items, state.profile.assignments);
+  if (!report.eligible[code]?.includes(to)) return { ok: false, message: `${code} can't count toward ${bucketLabel(major, to)}.` };
+
+  const reqs = new Map(requirementsFor(major).map((r) => [r.id, r]));
+  const isWays = (id: string) => Boolean(reqs.get(id)?.ways);
+  const a: Assignment = { ...(state.profile.assignments?.[code] ?? {}) };
+  // the WAYS the course currently counts toward (explicit choice, or what auto-matching gave it)
+  const currentWays = a.ways ?? report.general.filter((g) => g.requirement.ways && g.matched.includes(code)).map((g) => g.requirement.id);
+
+  if (to === UNAPPLIED_BUCKET) {
+    a.req = UNAPPLIED_BUCKET;
+    a.ways = [];
+  } else if (to === ELECTIVE_BUCKET) {
+    if (isWays(from)) a.ways = currentWays.filter((w) => w !== from);
+    else a.req = ELECTIVE_BUCKET;
+  } else if (isWays(to)) {
+    const next = currentWays.filter((w) => w !== from);
+    if (!next.includes(to)) {
+      if (next.length >= 2) return { ok: false, message: `${code} already counts toward 2 WAYS (the Stanford maximum). Move it out of one first.` };
+      next.push(to);
+    }
+    a.ways = next;
+    if (a.req === UNAPPLIED_BUCKET) delete a.req;
+  } else {
+    a.req = to;
+    if (a.ways?.length === 0 && from === UNAPPLIED_BUCKET) delete a.ways;
+  }
+  state.profile.assignments = { ...(state.profile.assignments ?? {}), [code]: a };
+  if (to === ELECTIVE_BUCKET && isWays(from)) return { ok: true, message: `${code} no longer counts toward ${bucketLabel(major, from)}.` };
+  return { ok: true, message: `${code} now counts toward ${bucketLabel(major, to)}.` };
+}
+
+/** Return a course (or every course) to automatic matching. */
+export function resetAssignment(state: PlanState, codeIn?: string): OpResult {
+  if (!codeIn) {
+    state.profile.assignments = {};
+    return { ok: true, message: "All courses are back to automatic matching." };
+  }
+  const code = normalizeCode(codeIn);
+  const next = { ...(state.profile.assignments ?? {}) };
+  delete next[code];
+  state.profile.assignments = next;
+  return { ok: true, message: `${code} is back to automatic matching.` };
+}
+
 // ---------- persistence + view model ----------
 
 export async function loadState(userId: string): Promise<PlanState | null> {
@@ -152,7 +208,7 @@ export function viewModel(state: PlanState) {
     profile: state.profile,
     items: state.items,
     courses,
-    report: checkRequirements(state.profile.major, state.items),
+    report: checkRequirements(state.profile.major, state.items, state.profile.assignments),
     openSlots: plannableSlots(state.profile, state.items),
   };
 }

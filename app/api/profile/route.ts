@@ -46,6 +46,7 @@ export async function POST(req: Request) {
     starredProfessors: p.starredProfessors ?? prev?.starredProfessors ?? [],
     onboarded: true,
     planSummary: prev?.planSummary,
+    assignments: prev?.assignments ?? {},
   };
   await saveProfile(profile);
 

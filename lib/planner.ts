@@ -226,7 +226,7 @@ export function fallbackDesired(profile: Profile, items: PlanItem[]): Desired[] 
     add(c, "One of your must-take courses.");
   });
 
-  const simulate = () => checkRequirements(profile.major, [...items, ...desired.map((d) => ({ courseCode: d.code }))]);
+  const simulate = () => checkRequirements(profile.major, [...items, ...desired.map((d) => ({ courseCode: d.code }))], profile.assignments);
   const fill = (statuses: RequirementReport["major"]) => {
     const picks: { code: string; rationale: string }[] = [];
     for (const s of statuses) {

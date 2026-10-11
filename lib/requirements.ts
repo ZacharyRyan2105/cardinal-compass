@@ -1,11 +1,13 @@
 import { COURSE_MAP, GENERAL_REQS, MAJOR_MAP, courseUnits } from "./catalog";
-import type { PlanItem, Requirement, RequirementStatus } from "./types";
+import { ELECTIVE_BUCKET, UNAPPLIED_BUCKET, type Assignment, type PlanItem, type Requirement, type RequirementStatus } from "./types";
 
 /**
- * Deterministic degree-requirement checker. Gemini proposes plans; this decides what is
+ * Deterministic degree-requirement checker. The AI proposes plans; this decides what is
  * actually satisfied. Major requirements consume courses (no double counting within the
- * major); WAYS allow a course to count toward at most 2 WAYS; major courses may also
- * satisfy WAYS (as at Stanford).
+ * major); a course can count toward at most 2 WAYS; major courses may also satisfy WAYS.
+ *
+ * Students can override the automatic matching per course (Requirements page). Overrides are
+ * only honored when the course is eligible for the target requirement.
  */
 
 function numberOf(code: string): number {
@@ -25,6 +27,8 @@ function candidates(req: Requirement, codes: string[]): string[] {
   return [];
 }
 
+export const isEligible = (req: Requirement, code: string) => candidates(req, [code]).length > 0;
+
 function status(req: Requirement, matched: string[]): RequirementStatus {
   const need = req.count ?? 1;
   return {
@@ -43,54 +47,116 @@ export interface RequirementReport {
   satisfiedCount: number;
   totalCount: number;
   missing: RequirementStatus[];
+  /** Courses counting only toward total units. */
+  electives: string[];
+  /** Courses the student chose not to apply to the degree (excluded from units). */
+  unapplied: string[];
+  /** Per course: bucket ids it may be moved to (requirement ids + elective + none). */
+  eligible: Record<string, string[]>;
+  /** The manual overrides that are in effect (for courses in the plan). */
+  manual: Record<string, Assignment>;
 }
 
-export function checkRequirements(majorId: string, items: Pick<PlanItem, "courseCode" | "units">[]): RequirementReport {
+export function requirementsFor(majorId: string): Requirement[] {
+  return [...(MAJOR_MAP.get(majorId)?.requirements ?? []), ...GENERAL_REQS];
+}
+
+export function checkRequirements(
+  majorId: string,
+  items: Pick<PlanItem, "courseCode" | "units">[],
+  assignments: Record<string, Assignment> = {},
+): RequirementReport {
   const codes = [...new Set(items.map((i) => i.courseCode))];
   const spec = MAJOR_MAP.get(majorId);
-
-  // --- major: specific option lists first, then subject-range electives ---
-  const consumed = new Set<string>();
   const majorReqs = spec?.requirements ?? [];
-  const ordered = [...majorReqs].sort((a, b) => Number(!!a.subjects) - Number(!!b.subjects));
-  const majorStatus = new Map<string, RequirementStatus>();
-  for (const req of ordered) {
-    const pool = candidates(req, codes).filter((c) => !consumed.has(c));
-    const take = pool.slice(0, req.count ?? 1);
-    take.forEach((c) => consumed.add(c));
-    majorStatus.set(req.id, status(req, take));
-  }
+  const allReqs = [...majorReqs, ...GENERAL_REQS];
+  const reqById = new Map(allReqs.map((r) => [r.id, r]));
 
-  // --- general education ---
+  // effective manual overrides: only for planned courses and eligible targets
+  const manual: Record<string, Assignment> = {};
+  for (const code of codes) {
+    const a = assignments[code];
+    if (!a) continue;
+    const eff: Assignment = {};
+    if (a.req === ELECTIVE_BUCKET || a.req === UNAPPLIED_BUCKET) eff.req = a.req;
+    else if (a.req && reqById.get(a.req) && !reqById.get(a.req)!.ways && isEligible(reqById.get(a.req)!, code)) eff.req = a.req;
+    if (a.ways) eff.ways = a.ways.filter((w) => reqById.get(w)?.ways && isEligible(reqById.get(w)!, code)).slice(0, 2);
+    if (eff.req !== undefined || eff.ways !== undefined) manual[code] = eff;
+  }
+  const unapplied = codes.filter((c) => manual[c]?.req === UNAPPLIED_BUCKET);
+  const counted = codes.filter((c) => manual[c]?.req !== UNAPPLIED_BUCKET);
+  const pinnedReq = (c: string) => manual[c]?.req; // undefined = automatic
+
+  // --- non-WAYS requirements: pinned courses first, then automatic matching ---
+  const matched = new Map<string, string[]>();
+  const fill = (reqs: Requirement[], consumed: Set<string>) => {
+    for (const r of reqs) {
+      const pinned = counted.filter((c) => pinnedReq(c) === r.id);
+      pinned.forEach((c) => consumed.add(c));
+      matched.set(r.id, pinned);
+    }
+    // specific option lists before open subject-range electives
+    const ordered = [...reqs].sort((a, b) => Number(!!a.subjects) - Number(!!b.subjects));
+    for (const r of ordered) {
+      const have = matched.get(r.id)!;
+      const need = (r.count ?? 1) - have.length;
+      if (need <= 0) continue;
+      const pool = candidates(r, counted).filter((c) => !consumed.has(c) && pinnedReq(c) === undefined);
+      const take = pool.slice(0, need);
+      take.forEach((c) => consumed.add(c));
+      matched.set(r.id, [...have, ...take]);
+    }
+  };
+  fill(majorReqs, new Set());
+  fill(GENERAL_REQS.filter((r) => !r.ways), new Set());
+
+  // --- WAYS: explicit choices first, then automatic (max 2 WAYS per course) ---
+  const waysReqs = GENERAL_REQS.filter((r) => r.ways);
   const waysUse = new Map<string, number>();
-  const general: RequirementStatus[] = [];
-  for (const req of GENERAL_REQS) {
-    if (req.ways) {
-      const pool = candidates(req, codes).filter((c) => (waysUse.get(c) ?? 0) < 2);
-      // prefer courses that carry fewer WAYS so multi-WAYS courses stay available
-      pool.sort((a, b) => (COURSE_MAP.get(a)?.ways.length ?? 0) - (COURSE_MAP.get(b)?.ways.length ?? 0));
-      const take = pool.slice(0, req.count ?? 1);
-      take.forEach((c) => waysUse.set(c, (waysUse.get(c) ?? 0) + 1));
-      general.push(status(req, take));
-    } else {
-      general.push(status(req, candidates(req, codes).slice(0, req.count ?? 1)));
+  for (const r of waysReqs) matched.set(r.id, []);
+  for (const c of counted) {
+    for (const w of manual[c]?.ways ?? []) {
+      matched.get(w)!.push(c);
+      waysUse.set(c, (waysUse.get(c) ?? 0) + 1);
     }
   }
+  for (const r of waysReqs) {
+    const have = matched.get(r.id)!;
+    const need = (r.count ?? 1) - have.length;
+    if (need <= 0) continue;
+    const pool = candidates(r, counted).filter((c) => manual[c]?.ways === undefined && !have.includes(c) && (waysUse.get(c) ?? 0) < 2);
+    // prefer courses that carry fewer WAYS so multi-WAYS courses stay available
+    pool.sort((a, b) => (COURSE_MAP.get(a)?.ways.length ?? 0) - (COURSE_MAP.get(b)?.ways.length ?? 0));
+    const take = pool.slice(0, need);
+    take.forEach((c) => waysUse.set(c, (waysUse.get(c) ?? 0) + 1));
+    matched.set(r.id, [...have, ...take]);
+  }
 
-  const major = majorReqs.map((r) => majorStatus.get(r.id)!);
-  const planned = items.reduce((sum, i) => sum + courseUnits(i.courseCode, i.units), 0);
+  const nonWaysUsed = new Set(allReqs.filter((r) => !r.ways).flatMap((r) => matched.get(r.id) ?? []));
+  const electives = counted.filter((c) => !nonWaysUsed.has(c));
+
+  const eligible: Record<string, string[]> = {};
+  for (const c of codes) eligible[c] = [...allReqs.filter((r) => isEligible(r, c)).map((r) => r.id), ELECTIVE_BUCKET, UNAPPLIED_BUCKET];
+
+  const major = majorReqs.map((r) => status(r, matched.get(r.id) ?? []));
+  const general = GENERAL_REQS.map((r) => status(r, matched.get(r.id) ?? []));
+  const units = items.filter((i) => !unapplied.includes(i.courseCode)).reduce((sum, i) => sum + courseUnits(i.courseCode, i.units), 0);
   const all = [...major, ...general];
   return {
     major,
     general,
-    units: { planned, required: spec?.totalUnits ?? 180 },
+    units: { planned: units, required: spec?.totalUnits ?? 180 },
     satisfiedCount: all.filter((s) => s.satisfied).length,
     totalCount: all.length,
     missing: all.filter((s) => !s.satisfied),
+    electives,
+    unapplied,
+    eligible,
+    manual,
   };
 }
 
-/** Plain-text summary for Gemini prompts. */
+/** Plain-text summary for AI prompts. */
 export function requirementsSummary(report: RequirementReport): string {
   const line = (s: RequirementStatus) =>
     `${s.satisfied ? "✓" : "✗"} ${s.requirement.label} [${s.detail}]${s.matched.length ? " via " + s.matched.join(", ") : ""}` +
@@ -103,5 +169,8 @@ export function requirementsSummary(report: RequirementReport): string {
     ...report.major.map(line),
     "GENERAL EDUCATION:",
     ...report.general.map(line),
-  ].join("\n");
+    report.unapplied.length ? `Not applied to degree (student's choice): ${report.unapplied.join(", ")}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
 }

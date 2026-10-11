@@ -41,7 +41,15 @@ function Rich({ text }: { text: string }) {
   );
 }
 
-export default function ChatPanel({ register, onPlanChanged }: { register: (fn: (t: string) => void) => void; onPlanChanged: (v: ViewModel) => void }) {
+export default function ChatPanel({
+  register,
+  onPlanChanged,
+  initialAsk,
+}: {
+  register: (fn: (t: string) => void) => void;
+  onPlanChanged: (v: ViewModel) => void;
+  initialAsk?: string;
+}) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -52,12 +60,22 @@ export default function ChatPanel({ register, onPlanChanged }: { register: (fn: 
       .then((d) => setLeft(!d.enabled ? null : d.budgetOk ? d.remaining.chat : 0))
       .catch(() => {});
   const scroller = useRef<HTMLDivElement>(null);
+  const asked = useRef(false);
 
   useEffect(() => {
     refreshUsage();
     fetch("/api/chat")
       .then((r) => r.json())
-      .then((d) => setMsgs((d.messages ?? []).map((m: Msg) => ({ role: m.role, content: m.content }))));
+      .then((d) => {
+        setMsgs((d.messages ?? []).map((m: Msg) => ({ role: m.role, content: m.content })));
+        // a question handed over from the Requirements page (?ask=...): send it once, then clean the URL
+        if (initialAsk && !asked.current) {
+          asked.current = true;
+          window.history.replaceState(null, "", "/dashboard");
+          sendRef.current?.(initialAsk);
+        }
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -84,7 +102,9 @@ export default function ChatPanel({ register, onPlanChanged }: { register: (fn: 
     }
   }
 
+  const sendRef = useRef<((t: string) => void) | null>(null);
   useEffect(() => {
+    sendRef.current = send;
     register(send);
   });
 

@@ -60,6 +60,7 @@ const profileFromRow = (r: any): Profile => ({
   starredProfessors: r.starred_professors ?? [],
   onboarded: !!r.onboarded,
   planSummary: r.plan_summary ?? undefined,
+  assignments: r.assignments ?? {},
 });
 const profileToRow = (p: Profile) => ({
   user_id: p.userId,
@@ -76,6 +77,7 @@ const profileToRow = (p: Profile) => ({
   starred_professors: p.starredProfessors,
   onboarded: p.onboarded,
   plan_summary: p.planSummary ?? null,
+  assignments: p.assignments ?? {},
   updated_at: new Date().toISOString(),
 });
 const itemFromRow = (r: any): PlanItem => ({
@@ -119,7 +121,17 @@ export async function saveProfile(profile: Profile): Promise<void> {
     writeLocal(db);
     return;
   }
-  check(await sb().from("profiles").upsert(profileToRow(profile)));
+  const row = profileToRow(profile);
+  const res = await sb().from("profiles").upsert(row);
+  if (res.error && /assignments/.test(res.error.message)) {
+    // migration 003 not applied yet: save everything except the assignments column
+    console.warn("profiles.assignments column missing; run supabase/migrations/003_assignments.sql");
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { assignments, ...rest } = row;
+    check(await sb().from("profiles").upsert(rest));
+    return;
+  }
+  check(res);
 }
 
 // ---------- plan ----------

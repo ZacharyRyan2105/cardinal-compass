@@ -20,7 +20,7 @@ import type { Course, PlanItem, Profile, Quarter } from "./types";
 /** Candidate pool given to Gemini: everything that could fill a gap or serve the career. */
 function candidatePool(profile: Profile, taken: PlanItem[]): Course[] {
   const have = new Set(taken.map((i) => i.courseCode));
-  const report = checkRequirements(profile.major, taken);
+  const report = checkRequirements(profile.major, taken, profile.assignments);
   const pool = new Map<string, Course>();
   const add = (c?: Course) => c && !have.has(c.code) && c.terms.length && pool.set(c.code, c);
   profile.priorityCourses.forEach((c) => add(COURSE_MAP.get(c)));
@@ -71,7 +71,7 @@ export async function generatePlan(profile: Profile, existing: PlanItem[]): Prom
         planBlock(taken),
         "",
         "REQUIREMENT STATUS (from taken courses):",
-        requirementsSummary(checkRequirements(profile.major, taken)),
+        requirementsSummary(checkRequirements(profile.major, taken, profile.assignments)),
         "",
         `PLANNABLE QUARTERS: ${slots.map((s) => `Y${s.year} ${s.quarter}`).join(", ")}`,
         "",

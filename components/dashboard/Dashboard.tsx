@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { DndContext, PointerSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { useCallback, useRef, useState } from "react";
 import type { ViewModel } from "@/lib/planTools";
@@ -8,16 +9,14 @@ import { DownloadIcon, RefreshIcon } from "../Icons";
 import ChatPanel from "./ChatPanel";
 import CourseHoverCard from "./CourseHoverCard";
 import PlanGrid from "./PlanGrid";
-import RequirementsPanel from "./RequirementsPanel";
 
 interface Toast {
   text: string;
   kind: "ok" | "warn" | "error";
 }
 
-export default function Dashboard({ initial, greeting, subtitle, careerTitle }: { initial: ViewModel; greeting: string; subtitle?: string; careerTitle?: string }) {
+export default function Dashboard({ initial, greeting, subtitle, careerTitle, initialAsk }: { initial: ViewModel; greeting: string; subtitle?: string; careerTitle?: string; initialAsk?: string }) {
   const [vm, setVm] = useState(initial);
-  const [tab, setTab] = useState<"chat" | "reqs">("chat");
   const [hover, setHover] = useState<{ code: string; rect: DOMRect; pinned: boolean } | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const [regenerating, setRegenerating] = useState(false);
@@ -86,10 +85,6 @@ export default function Dashboard({ initial, greeting, subtitle, careerTitle }: 
     flash({ text: on ? `Saved ${prof}. The planner will favor their courses.` : `Removed ${prof} from saved professors.`, kind: "ok" });
   }
 
-  const askAI = (prompt: string) => {
-    setTab("chat");
-    setTimeout(() => chatSend.current?.(prompt), 50);
-  };
 
   const p = vm.profile;
   const quarters: Quarter[] = p.includeSummer ? ["Aut", "Win", "Spr", "Sum"] : ["Aut", "Win", "Spr"];
@@ -120,7 +115,7 @@ export default function Dashboard({ initial, greeting, subtitle, careerTitle }: 
           </div>
           <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-4">
             <Stat label="Career" value={careerTitle ?? "—"} />
-            <Stat label="Requirements" value={`${vm.report.satisfiedCount} of ${vm.report.totalCount}`} />
+            <Stat label="Requirements" value={`${vm.report.satisfiedCount} of ${vm.report.totalCount}`} href="/requirements" />
             <Stat label="Units" value={`${vm.report.units.planned} / ${vm.report.units.required}`} />
             <Stat label="Max load" value={`${p.targetHours} h/wk`} warn={heavy > 0 ? `${heavy} quarter${heavy > 1 ? "s" : ""} over` : undefined} />
           </dl>
@@ -143,25 +138,13 @@ export default function Dashboard({ initial, greeting, subtitle, careerTitle }: 
       </main>
 
       <aside className="card flex h-[calc(100vh-88px)] flex-col overflow-hidden lg:sticky lg:top-[72px]">
-        <div className="flex border-b border-line px-2">
-          {(["chat", "reqs"] as const).map((t) => (
-            <button
-              key={t}
-              onClick={() => setTab(t)}
-              className={`-mb-px border-b-2 px-3 py-2.5 text-sm font-medium ${tab === t ? "border-accent text-foreground" : "border-transparent text-muted hover:text-foreground"}`}
-            >
-              {t === "chat" ? "Assistant" : `Requirements ${vm.report.satisfiedCount}/${vm.report.totalCount}`}
-            </button>
-          ))}
+        <div className="flex items-center justify-between border-b border-line px-3 py-2.5">
+          <span className="text-sm font-medium">Assistant</span>
+          <Link href="/requirements" className="text-xs text-muted hover:text-foreground">
+            Requirements {vm.report.satisfiedCount}/{vm.report.totalCount}
+          </Link>
         </div>
-        <div className={`min-h-0 flex-1 ${tab === "chat" ? "flex flex-col" : "hidden"}`}>
-          <ChatPanel register={(fn) => (chatSend.current = fn)} onPlanChanged={(view) => setVm(view)} />
-        </div>
-        {tab === "reqs" && (
-          <div className="min-h-0 flex-1 overflow-auto p-3">
-            <RequirementsPanel report={vm.report} onAsk={askAI} />
-          </div>
-        )}
+        <ChatPanel register={(fn) => (chatSend.current = fn)} onPlanChanged={(view) => setVm(view)} initialAsk={initialAsk} />
       </aside>
 
       {hover && hoverItem && hoverCourse && (
@@ -200,14 +183,21 @@ export default function Dashboard({ initial, greeting, subtitle, careerTitle }: 
   );
 }
 
-function Stat({ label, value, warn }: { label: string; value: string; warn?: string }) {
-  return (
-    <div className="bg-surface px-3 py-2">
+function Stat({ label, value, warn, href }: { label: string; value: string; warn?: string; href?: string }) {
+  const body = (
+    <>
       <dt className="label">{label}</dt>
       <dd className="mt-0.5 truncate text-sm font-semibold">
         {value}
         {warn && <span className="ml-2 text-xs font-medium text-bad">{warn}</span>}
       </dd>
-    </div>
+    </>
+  );
+  return href ? (
+    <Link href={href} className="bg-surface px-3 py-2 hover:bg-surface-2">
+      {body}
+    </Link>
+  ) : (
+    <div className="bg-surface px-3 py-2">{body}</div>
   );
 }
