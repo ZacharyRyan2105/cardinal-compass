@@ -19,8 +19,32 @@ interface TakenRow {
   title: string;
   year: number;
   quarter: Quarter;
+  units?: number;
   flag?: string;
+  tentative?: boolean;
 }
+interface UploadReview {
+  format: "grid" | "list" | "ai";
+  rows: TakenRow[];
+  wishlist: { code: string; title: string; found: boolean }[];
+  ways: { code: string; way: string; certified: boolean | null }[];
+  ignored: string[];
+  repeats: string[];
+}
+type RowState = "completed" | "inProgress" | "planned";
+const Q_ORDER: Record<Quarter, number> = { Aut: 0, Win: 1, Spr: 2, Sum: 3 };
+function nowQuarter(d = new Date()): Quarter {
+  const m = d.getMonth();
+  return m >= 8 ? "Aut" : m <= 2 ? "Win" : m <= 5 ? "Spr" : "Sum";
+}
+/** Same rule as lib/progress.ts: before the current quarter of your class year = completed. */
+function rowState(r: { year: number; quarter: Quarter }, classYear: number): RowState {
+  const at = (r.year - 1) * 4 + Q_ORDER[r.quarter];
+  const now = (classYear - 1) * 4 + Q_ORDER[nowQuarter()];
+  return at < now ? "completed" : at === now ? "inProgress" : "planned";
+}
+const STATE_TEXT: Record<RowState, string> = { completed: "Completed", inProgress: "In progress", planned: "Planned" };
+const WAY_LABEL: Record<string, string> = { "way-aii": "A-II", "way-si": "SI", "way-sma": "SMA", "way-ce": "CE", "way-aqr": "AQR", "way-fr": "FR", "way-er": "ER", "way-edp": "EDP" };
 export interface WizardProps {
   initial: {
     name: string;
@@ -34,6 +58,7 @@ export interface WizardProps {
     priorityCourses: { code: string; title: string }[];
   };
   taken: TakenRow[];
+  imported: TakenRow[];
   majors: { id: string; name: string; degree: string; description: string }[];
   careers: CareerOpt[];
   industries: string[];
@@ -42,12 +67,16 @@ export interface WizardProps {
 
 const STEPS = ["About you", "Career goals", "Completed courses", "Priority courses", "Review"];
 
-export default function OnboardingWizard({ initial, taken: initialTaken, majors, careers, industries, isEdit }: WizardProps) {
+export default function OnboardingWizard({ initial, taken: initialTaken, imported: initialImported, majors, careers, industries, isEdit }: WizardProps) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [f, setF] = useState(initial);
   const [taken, setTaken] = useState<TakenRow[]>(initialTaken);
-  const [uploadReview, setUploadReview] = useState<TakenRow[] | null>(null);
+  const [imported, setImported] = useState<TakenRow[]>(initialImported);
+  const [sheetWays, setSheetWays] = useState<{ code: string; way: string }[]>([]);
+  const [replace, setReplace] = useState(false);
+  const [uploadReview, setUploadReview] = useState<UploadReview | null>(null);
+  const [opt, setOpt] = useState({ planned: true, wishlist: false, ways: true, replace: true });
   const [uploadNote, setUploadNote] = useState("");
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -64,9 +93,9 @@ export default function OnboardingWizard({ initial, taken: initialTaken, majors,
       const wb = XLSX.read(await file.arrayBuffer());
       const rows: string[][] = [];
       for (const name of wb.SheetNames) {
-        rows.push(...(XLSX.utils.sheet_to_json<string[]>(wb.Sheets[name], { header: 1, raw: false, blankrows: false }) as string[][]));
+        rows.push(...(XLSX.utils.sheet_to_json<string[]>(wb.Sheets[name], { header: 1, raw: false, blankrows: true, defval: "" }) as string[][]));
       }
-      setBusy("Matching rows to Stanford courses…");
+      setBusy("Reading the table…");
       const res = await fetch("/api/upload", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -74,22 +103,65 @@ export default function OnboardingWizard({ initial, taken: initialTaken, majors,
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Upload failed");
-      setUploadNote(`Found ${data.courses.length} courses in ${rows.length} rows. Review them below before adding.`);
-      setUploadReview(
-        data.courses.map((c: { code: string; title: string; year: number; quarter: Quarter; found: boolean; confident: boolean }) => ({
+      const how = { grid: "Read as a four-year grid planner", list: "Read as a course list", ai: "Read by the AI table reader" }[data.format as UploadReview["format"]];
+      setUploadNote(`${how}: ${data.courses.length} courses found.${data.aiNote ? ` ${data.aiNote}` : ""}`);
+      setOpt({ planned: true, wishlist: false, ways: true, replace: taken.length + imported.length > 0 });
+      setUploadReview({
+        format: data.format,
+        rows: data.courses.map((c: { code: string; title: string; year: number; quarter: Quarter; units?: number; found: boolean; confident: boolean; tentative: boolean }) => ({
           code: c.code,
           title: c.title,
-          year: Math.min(c.year, f.classYear),
+          year: c.year,
           quarter: c.quarter,
-          flag: !c.found ? "Not in this year's catalog" : !c.confident ? "Quarter is a guess" : undefined,
+          units: c.units,
+          tentative: c.tentative,
+          flag: !c.found ? "Custom course" : !c.confident ? "Quarter is a guess" : c.tentative ? "Tentative" : undefined,
         })),
-      );
+        wishlist: data.wishlist ?? [],
+        ways: data.ways ?? [],
+        ignored: data.ignored ?? [],
+        repeats: data.repeats ?? [],
+      });
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setBusy("");
     }
   }
+
+  function applyUpload() {
+    if (!uploadReview) return;
+    const rows = uploadReview.rows;
+    const done = rows.filter((r) => rowState(r, f.classYear) !== "planned").map((r) => ({ ...r, flag: undefined }));
+    const future = opt.planned ? rows.filter((r) => rowState(r, f.classYear) === "planned").map((r) => ({ ...r, flag: undefined })) : [];
+    if (opt.replace) {
+      setTaken(done);
+      setImported(future);
+      setReplace(true);
+    } else {
+      const codes = new Set([...taken, ...imported].map((t) => t.code));
+      setTaken([...taken, ...done.filter((r) => !codes.has(r.code))]);
+      setImported([...imported, ...future.filter((r) => !codes.has(r.code))]);
+    }
+    if (opt.ways) setSheetWays(uploadReview.ways.map(({ code, way }) => ({ code, way })));
+    if (opt.wishlist) {
+      const have = new Set(f.priorityCourses.map((p) => p.code));
+      set("priorityCourses", [...f.priorityCourses, ...uploadReview.wishlist.filter((w) => w.found && !have.has(w.code)).map((w) => ({ code: w.code, title: w.title }))]);
+    }
+    if (rows.some((r) => r.year === 5) && opt.planned) set("fiveYear", true);
+    if (rows.some((r) => r.quarter === "Sum")) set("includeSummer", true);
+    setUploadReview(null);
+    setUploadNote(`Imported ${done.length} completed or in-progress and ${future.length} planned courses.`);
+  }
+
+  const saveBody = () =>
+    JSON.stringify({
+      profile: { ...f, priorityCourses: f.priorityCourses.map((p) => p.code) },
+      taken: taken.map(({ code, year, quarter, units }) => ({ code, year, quarter, units })),
+      imported: imported.map(({ code, year, quarter, units }) => ({ code, year, quarter, units })),
+      ways: sheetWays,
+      replace,
+    });
 
   async function finish() {
     setError("");
@@ -98,10 +170,7 @@ export default function OnboardingWizard({ initial, taken: initialTaken, majors,
       const res = await fetch("/api/profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          profile: { ...f, priorityCourses: f.priorityCourses.map((p) => p.code) },
-          taken: taken.map(({ code, year, quarter }) => ({ code, year, quarter })),
-        }),
+        body: saveBody(),
       });
       if (!res.ok) throw new Error((await res.json()).error ?? "Could not save");
       setBusy("Building your plan. This can take up to 30 seconds…");
@@ -115,7 +184,6 @@ export default function OnboardingWizard({ initial, taken: initialTaken, majors,
     }
   }
 
-  const yearOptions = Array.from({ length: f.classYear }, (_, i) => i + 1);
 
   const choice = (on: boolean) =>
     `rounded-md border p-3 text-left transition-colors ${on ? "border-accent bg-accent-soft" : "border-line bg-surface hover:bg-surface-2"}`;
@@ -239,8 +307,10 @@ export default function OnboardingWizard({ initial, taken: initialTaken, majors,
           <div className="space-y-5">
             <div className="rounded-md border border-dashed border-line bg-surface-2 p-5 text-center">
               <UploadIcon className="mx-auto h-5 w-5 text-muted" />
-              <p className="mt-2 text-sm font-medium">Import coursework from a spreadsheet</p>
-              <p className="text-xs text-muted">.xlsx, .xls, or .csv, such as an OnCourse or Axess export or your own tracker.</p>
+              <p className="mt-2 text-sm font-medium">Import your courses from a spreadsheet</p>
+              <p className="text-xs text-muted">
+                .xlsx, .xls, or .csv: a four-year planner grid, an Axess or OnCourse export, or your own list. Completed and planned courses are both imported.
+              </p>
               <div className="mt-3 flex items-center justify-center gap-3">
                 <label className="btn btn-primary btn-sm">
                   Choose file
@@ -253,43 +323,32 @@ export default function OnboardingWizard({ initial, taken: initialTaken, majors,
               {uploadNote && <p className="mt-3 text-xs text-muted">{uploadNote}</p>}
             </div>
 
-            {uploadReview && (
-              <div className="rounded-md border border-line p-3">
-                <p className="mb-2 text-sm font-medium">Review imported courses</p>
-                <CourseTable rows={uploadReview} setRows={setUploadReview} yearOptions={yearOptions} />
-                <div className="mt-3 flex gap-2">
-                  <button
-                    className="btn btn-primary btn-sm"
-                    onClick={() => {
-                      const codes = new Set(taken.map((t) => t.code));
-                      setTaken([...taken, ...uploadReview.filter((r) => !codes.has(r.code)).map((r) => ({ ...r, flag: undefined }))]);
-                      setUploadReview(null);
-                      setUploadNote("Courses imported.");
-                    }}
-                  >
-                    Add {uploadReview.length} courses
-                  </button>
-                  <button className="btn btn-ghost btn-sm" onClick={() => setUploadReview(null)}>
-                    Discard
-                  </button>
-                </div>
-              </div>
-            )}
+            {uploadReview && <ReviewPanel review={uploadReview} setReview={setUploadReview} classYear={f.classYear} setClassYear={(y) => set("classYear", y)} opt={opt} setOpt={setOpt} onApply={applyUpload} hasExisting={taken.length + imported.length > 0} />}
 
             <div>
               <p className="text-sm font-medium">Add courses individually</p>
               <div className="mt-1.5">
                 <CourseSearch
-                  exclude={taken.map((t) => t.code)}
+                  exclude={[...taken, ...imported].map((t) => t.code)}
                   onPick={(c) => setTaken([...taken, { code: c.code, title: c.title, year: f.classYear > 1 ? f.classYear - 1 : 1, quarter: c.terms[0] ?? "Aut" }])}
                 />
               </div>
               <p className="mt-1 text-xs text-muted">Include courses in progress and any AP or transfer credit you want counted (e.g. MATH 19–21).</p>
             </div>
             {taken.length > 0 ? (
-              <CourseTable rows={taken} setRows={setTaken} yearOptions={yearOptions} />
+              <div>
+                <p className="label mb-1">Completed and in progress ({taken.length})</p>
+                <CourseTable rows={taken} setRows={setTaken} yearOptions={Array.from({ length: f.classYear }, (_, i) => i + 1)} classYear={f.classYear} />
+              </div>
             ) : (
               <p className="text-center text-sm text-muted">No completed courses yet. Incoming students can skip this step.</p>
+            )}
+            {imported.length > 0 && (
+              <div>
+                <p className="label mb-1">Planned, from your sheet ({imported.length})</p>
+                <p className="mb-1.5 text-xs text-muted">Kept in place when your plan is built; the planner fills in around them.</p>
+                <CourseTable rows={imported} setRows={setImported} yearOptions={[1, 2, 3, 4, 5]} classYear={f.classYear} />
+              </div>
             )}
           </div>
         )}
@@ -327,7 +386,8 @@ export default function OnboardingWizard({ initial, taken: initialTaken, majors,
               <Summary k="Major" v={majors.find((m) => m.id === f.major)?.name ?? "—"} />
               <Summary k="Career" v={careers.find((c) => c.id === f.career)?.title ?? "—"} />
               <Summary k="Maximum load" v={`${f.targetHours} hours per week`} />
-              <Summary k="Completed courses" v={`${taken.length}`} />
+              <Summary k="Completed and in progress" v={`${taken.length} courses`} />
+              {imported.length > 0 && <Summary k="Planned, from your sheet" v={`${imported.length} courses (kept in place)`} />}
               <Summary k="Priority courses" v={f.priorityCourses.map((p) => p.code).join(", ") || "None"} />
               <Summary k="Plan length" v={`${f.fiveYear ? 5 : 4} years${f.includeSummer ? ", including summers" : ""}`} />
             </dl>
@@ -357,7 +417,7 @@ export default function OnboardingWizard({ initial, taken: initialTaken, majors,
                     await fetch("/api/profile", {
                       method: "POST",
                       headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({ profile: { ...f, priorityCourses: f.priorityCourses.map((p) => p.code) }, taken }),
+                      body: saveBody(),
                     });
                     router.push("/dashboard");
                     router.refresh();
@@ -386,44 +446,171 @@ function Summary({ k, v }: { k: string; v: string }) {
   );
 }
 
-function CourseTable({ rows, setRows, yearOptions }: { rows: TakenRow[]; setRows: (r: TakenRow[]) => void; yearOptions: number[] }) {
-  const update = (i: number, patch: Partial<TakenRow>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+function ReviewPanel({
+  review,
+  setReview,
+  classYear,
+  setClassYear,
+  opt,
+  setOpt,
+  onApply,
+  hasExisting,
+}: {
+  review: UploadReview;
+  setReview: (r: UploadReview | null) => void;
+  classYear: number;
+  setClassYear: (y: number) => void;
+  opt: { planned: boolean; wishlist: boolean; ways: boolean; replace: boolean };
+  setOpt: (o: { planned: boolean; wishlist: boolean; ways: boolean; replace: boolean }) => void;
+  onApply: () => void;
+  hasExisting: boolean;
+}) {
+  const counts = { completed: 0, inProgress: 0, planned: 0 };
+  review.rows.forEach((r) => counts[rowState(r, classYear)]++);
+  const custom = review.rows.filter((r) => r.flag === "Custom course").map((r) => r.code);
+  const year5 = review.rows.filter((r) => r.year === 5).map((r) => r.code);
+  const notCertified = review.ways.filter((w) => w.certified === false);
+  const check = (k: keyof typeof opt, label: React.ReactNode) => (
+    <label className="flex items-start gap-2 text-sm">
+      <input type="checkbox" className="mt-0.5 accent-[var(--accent)]" checked={opt[k]} onChange={(e) => setOpt({ ...opt, [k]: e.target.checked })} />
+      <span>{label}</span>
+    </label>
+  );
   return (
-    <div className="max-h-80 overflow-auto rounded-md border border-line">
+    <div className="space-y-4 rounded-md border border-line p-4">
+      <div>
+        <p className="text-sm font-medium">Which year are you in now?</p>
+        <p className="text-xs text-muted">Courses before this quarter are marked completed, this quarter in progress, and later ones planned.</p>
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {YEAR_NAMES.map((y, i) => (
+            <button key={y} className={`btn btn-sm ${classYear === i + 1 ? "btn-primary" : "btn-ghost"}`} onClick={() => setClassYear(i + 1)}>
+              {y}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-muted">
+          {counts.completed} completed · {counts.inProgress} in progress · {counts.planned} planned
+        </p>
+      </div>
+
+      <CourseTable rows={review.rows} setRows={(rows) => setReview({ ...review, rows })} yearOptions={[1, 2, 3, 4, 5]} classYear={classYear} showState />
+
+      <div className="space-y-2 border-t border-line pt-3">
+        {check("planned", <>Import the {counts.planned} planned courses; they stay in place when your plan is built.</>)}
+        {review.ways.length > 0 &&
+          check(
+            "ways",
+            <>
+              Use the WAYS choices from your sheet ({review.ways.map((w) => `${w.code} → ${WAY_LABEL[w.way] ?? w.way}`).join(", ")})
+              {notCertified.length > 0 && (
+                <span className="block text-xs text-warn">
+                  Not certified for that WAYS in ExploreCourses, so it won&apos;t count: {notCertified.map((w) => `${w.code} (${WAY_LABEL[w.way]})`).join(", ")}
+                </span>
+              )}
+            </>,
+          )}
+        {review.wishlist.length > 0 &&
+          check(
+            "wishlist",
+            <>
+              Add your {review.wishlist.length} &ldquo;classes to take&rdquo; as priority courses
+              <span className="block text-xs text-muted">{review.wishlist.map((w) => w.code).join(", ")}</span>
+            </>,
+          )}
+        {hasExisting && check("replace", <>Replace the courses currently in your profile with this file</>)}
+      </div>
+
+      {(custom.length > 0 || year5.length > 0 || review.ignored.length > 0 || review.repeats.length > 0) && (
+        <ul className="space-y-1 text-xs text-muted">
+          {custom.length > 0 && <li>Not in the Stanford catalog, so added as custom courses using the units from your sheet: {custom.join(", ")}.</li>}
+          {year5.length > 0 && <li>In a fifth (coterm) year, so the plan will include a fifth year: {year5.join(", ")}.</li>}
+          {review.repeats.length > 0 && <li>Listed more than once and kept once: {review.repeats.join(", ")}.</li>}
+          {review.ignored.length > 0 && <li>Skipped (not courses): {review.ignored.join(", ")}.</li>}
+        </ul>
+      )}
+
+      <div className="flex gap-2">
+        <button className="btn btn-primary btn-sm" onClick={onApply}>
+          Import {review.rows.length} courses
+        </button>
+        <button className="btn btn-ghost btn-sm" onClick={() => setReview(null)}>
+          Discard
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function CourseTable({
+  rows,
+  setRows,
+  yearOptions,
+  classYear,
+  showState,
+}: {
+  rows: TakenRow[];
+  setRows: (r: TakenRow[]) => void;
+  yearOptions: number[];
+  classYear: number;
+  showState?: boolean;
+}) {
+  const update = (i: number, patch: Partial<TakenRow>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  const order = (r: TakenRow) => (r.year - 1) * 4 + Q_ORDER[r.quarter];
+  const view = rows.map((r, i) => ({ r, i })).sort((a, b) => order(a.r) - order(b.r));
+  return (
+    <div className="max-h-96 overflow-auto rounded-md border border-line">
       <table className="w-full text-sm">
         <tbody className="divide-y divide-line">
-          {rows.map((r, i) => (
-            <tr key={r.code}>
-              <td className="py-1.5 pl-2.5 pr-2">
-                <span className="dept-code font-semibold" style={deptVars(subjectOf(r.code))}>
-                  {r.code}
-                </span>
-              </td>
-              <td className="max-w-[220px] truncate pr-2">
-                {r.title}
-                {r.flag && <span className="ml-1 text-xs text-warn">({r.flag})</span>}
-              </td>
-              <td className="pr-1">
-                <select className="input py-1 text-xs" value={r.year} onChange={(e) => update(i, { year: Number(e.target.value) })}>
-                  {yearOptions.map((y) => (
-                    <option key={y} value={y}>{YEAR_NAMES[y - 1]}</option>
-                  ))}
-                </select>
-              </td>
-              <td className="pr-1">
-                <select className="input py-1 text-xs" value={r.quarter} onChange={(e) => update(i, { quarter: e.target.value as Quarter })}>
-                  {(["Aut", "Win", "Spr", "Sum"] as Quarter[]).map((q) => (
-                    <option key={q} value={q}>{QUARTER_NAMES[q]}</option>
-                  ))}
-                </select>
-              </td>
-              <td className="pr-1.5">
-                <button className="rounded p-1 text-muted hover:bg-surface-2 hover:text-bad" onClick={() => setRows(rows.filter((_, j) => j !== i))} aria-label="Remove">
-                  <XIcon className="h-3.5 w-3.5" />
-                </button>
-              </td>
-            </tr>
-          ))}
+          {view.map(({ r, i }) => {
+            const st = rowState(r, classYear);
+            return (
+              <tr key={r.code} className={st === "completed" ? "text-muted" : ""}>
+                <td className="py-1.5 pl-2.5 pr-2">
+                  <span className="dept-code font-semibold" style={deptVars(subjectOf(r.code))}>
+                    {r.code}
+                  </span>
+                </td>
+                <td className="max-w-[200px] truncate pr-2" title={r.title}>
+                  {r.title}
+                  {r.flag && <span className="ml-1 text-xs text-warn">({r.flag})</span>}
+                </td>
+                {showState && (
+                  <td className="whitespace-nowrap pr-2 text-xs">
+                    <span className={st === "completed" ? "text-ok" : st === "inProgress" ? "text-accent-text" : "text-muted"}>{STATE_TEXT[st]}</span>
+                  </td>
+                )}
+                <td className="pr-1">
+                  <select className="input py-1 text-xs" value={r.year} onChange={(e) => update(i, { year: Number(e.target.value) })}>
+                    {yearOptions.map((y) => (
+                      <option key={y} value={y}>{YEAR_NAMES[y - 1]}</option>
+                    ))}
+                  </select>
+                </td>
+                <td className="pr-1">
+                  <select className="input py-1 text-xs" value={r.quarter} onChange={(e) => update(i, { quarter: e.target.value as Quarter })}>
+                    {(["Aut", "Win", "Spr", "Sum"] as Quarter[]).map((q) => (
+                      <option key={q} value={q}>{QUARTER_NAMES[q]}</option>
+                    ))}
+                  </select>
+                </td>
+                <td className="w-14 pr-1">
+                  <input
+                    className="input py-1 text-xs"
+                    inputMode="numeric"
+                    aria-label={`${r.code} units`}
+                    placeholder="u"
+                    value={r.units ?? ""}
+                    onChange={(e) => update(i, { units: e.target.value ? Number(e.target.value) || undefined : undefined })}
+                  />
+                </td>
+                <td className="pr-1.5">
+                  <button className="rounded p-1 text-muted hover:bg-surface-2 hover:text-bad" onClick={() => setRows(rows.filter((_, j) => j !== i))} aria-label={`Remove ${r.code}`}>
+                    <XIcon className="h-3.5 w-3.5" />
+                  </button>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

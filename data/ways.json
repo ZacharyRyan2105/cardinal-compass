@@ -86,21 +86,15 @@
   },
   {
    "id": "lang",
-   "label": "Language (1 year)",
+   "label": "Language (first-year proficiency)",
    "category": "Language",
    "options": [
-    "SPANLANG 1",
-    "SPANLANG 2",
     "SPANLANG 3",
-    "CHINLANG 1",
-    "CHINLANG 2",
     "CHINLANG 3",
-    "FRENLANG 1",
-    "FRENLANG 2",
     "FRENLANG 3"
    ],
-   "count": 3,
-   "note": "Satisfied by AP/placement: add the course as taken, or mark it in your profile."
+   "count": 1,
+   "note": "Satisfied by completing a third-quarter first-year language course (or by placement/AP: add the course you placed out of as completed). Earlier quarters are added as prerequisites when needed."
   }
  ]
 }

@@ -11,7 +11,8 @@
     "enrich": "tsx scripts/enrich-courses.ts",
     "seed": "tsx scripts/seed-supabase.ts",
     "eval:hours": "tsx scripts/eval-hours.ts",
-    "data": "npm run scrape && npm run enrich"
+    "data": "npm run scrape && npm run enrich",
+    "add-courses": "tsx scripts/add-courses.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.9.14",

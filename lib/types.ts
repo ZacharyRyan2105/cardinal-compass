@@ -28,6 +28,8 @@ export interface Course {
   skills: string[];
   hoursSource: "reference" | "estimate" | "formula";
   anchors?: string[]; // reference courses Gemini compared against
+  offeredNote?: string; // e.g. "Not offered this year" for catalog additions
+  custom?: boolean; // not in the Stanford catalog: created from a student's upload
 }
 
 export interface Profile {
@@ -67,7 +69,8 @@ export interface PlanItem {
   courseCode: string;
   year: number; // 1-5
   quarter: Quarter;
-  status: "taken" | "planned";
+  /** taken = completed/in progress; pinned = planned by the student (e.g. imported from their sheet), kept on rebuild; planned = AI/scheduler suggestion */
+  status: "taken" | "pinned" | "planned";
   rationale?: string;
   units?: number;
 }

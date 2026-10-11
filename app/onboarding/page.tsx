@@ -7,7 +7,7 @@ import { getPlan, getProfile } from "@/lib/db";
 export default async function OnboardingPage() {
   const userId = await requireUserId();
   const [profile, plan, name] = await Promise.all([getProfile(userId), getPlan(userId), getDisplayName()]);
-  const title = (code: string) => getCourse(code)?.title ?? "(not in current catalog)";
+  const title = (code: string) => getCourse(code)?.title ?? "Custom course (not in the Stanford catalog)";
 
   return (
     <div className="flex flex-1 flex-col">
@@ -25,7 +25,8 @@ export default async function OnboardingPage() {
           includeSummer: profile?.includeSummer ?? false,
           priorityCourses: (profile?.priorityCourses ?? []).map((code) => ({ code, title: title(code) })),
         }}
-        taken={plan.filter((i) => i.status === "taken").map((i) => ({ code: i.courseCode, title: title(i.courseCode), year: i.year, quarter: i.quarter }))}
+        taken={plan.filter((i) => i.status === "taken").map((i) => ({ code: i.courseCode, title: title(i.courseCode), year: i.year, quarter: i.quarter, units: i.units }))}
+        imported={plan.filter((i) => i.status === "pinned").map((i) => ({ code: i.courseCode, title: title(i.courseCode), year: i.year, quarter: i.quarter, units: i.units }))}
         majors={MAJORS.map((m) => ({ id: m.id, name: m.name, degree: m.degree, description: m.description }))}
         careers={CAREERS.map(({ id, title, industry, majors, skills }) => ({ id, title, industry, majors, skills }))}
         industries={INDUSTRIES}

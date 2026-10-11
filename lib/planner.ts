@@ -51,13 +51,13 @@ export function plannableSlots(profile: Profile, items: PlanItem[]): Slot[] {
   return allSlots(profile).filter((s) => slotIndex(s) > s0 || (slotIndex(s) === s0 && !takenNow));
 }
 
-export const hoursOf = (code: string) => COURSE_MAP.get(code)?.hrsWeek ?? 9;
+export const hoursOf = (code: string, units?: number) => COURSE_MAP.get(code)?.hrsWeek ?? Math.round((units ?? 3) * 2.9);
 
 export function slotLoad(items: PlanItem[], slot: Slot) {
   const here = items.filter((i) => sameSlot(i, slot));
   return {
     units: here.reduce((a, i) => a + courseUnits(i.courseCode, i.units), 0),
-    hours: here.reduce((a, i) => a + hoursOf(i.courseCode), 0),
+    hours: here.reduce((a, i) => a + hoursOf(i.courseCode, i.units), 0),
     count: here.length,
   };
 }

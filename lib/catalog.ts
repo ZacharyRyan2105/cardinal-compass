@@ -92,3 +92,32 @@ export function courseUnits(code: string, override?: number): number {
   const c = getCourse(code);
   return c ? typicalUnits(c) : 3;
 }
+
+/**
+ * Stand-in for a course that isn't in the Stanford catalog (e.g. from a student's upload).
+ * Units come from the sheet; hours use the formula's base rate.
+ */
+export function customCourse(code: string, units = 3): Course {
+  const i = code.lastIndexOf(" ");
+  return {
+    code,
+    subject: i > 0 ? code.slice(0, i) : code,
+    number: i > 0 ? code.slice(i + 1) : "",
+    title: "Custom course (not in the Stanford catalog)",
+    description: "Added from your uploaded plan. Course details, WAYS, and workload aren't available from ExploreCourses.",
+    unitsMin: units,
+    unitsMax: units,
+    ways: [],
+    terms: [],
+    instructors: [],
+    prereqs: [],
+    prereqText: "",
+    hrsWeek: Math.max(1, Math.round(units * 2.9)),
+    hrsLow: Math.max(1, Math.round(units * 2)),
+    hrsHigh: Math.round(units * 3.8),
+    difficulty: 2,
+    skills: [],
+    hoursSource: "formula",
+    custom: true,
+  };
+}

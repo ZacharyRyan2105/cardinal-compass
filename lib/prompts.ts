@@ -50,7 +50,7 @@ export function planBlock(items: PlanItem[]): string {
           const here = list.filter((i) => i.quarter === q);
           if (!here.length) return null;
           const hrs = here.reduce((a, i) => a + (COURSE_MAP.get(i.courseCode)?.hrsWeek ?? 9), 0);
-          return `  ${q} (${hrs}h/wk): ${here.map((i) => `${i.courseCode}${i.status === "taken" ? " [taken]" : ""}`).join(", ")}`;
+          return `  ${q} (${hrs}h/wk): ${here.map((i) => `${i.courseCode}${i.status === "taken" ? " [taken]" : i.status === "pinned" ? " [student's plan]" : ""}`).join(", ")}`;
         })
         .filter(Boolean);
       return `Year ${y} (${YEAR_NAMES[y - 1]}):\n${qs.join("\n")}`;
@@ -69,7 +69,8 @@ ${HOURS_METHOD_PROMPT}
 
 Rules:
 - ONLY use course codes from the CANDIDATE COURSES list. Never invent courses.
-- Only schedule into the PLANNABLE QUARTERS listed. Never move or repeat [taken] courses.
+- Only schedule into the PLANNABLE QUARTERS listed. Never move or repeat [taken] or [student's plan] courses;
+  build the rest of the plan around them.
 - Front-load prerequisites and courses that internship interviews test. Balance heavy (diff 4-5)
   courses with lighter WAYS courses in the same quarter.
 - Aim for the degree's total units (≈180) across the whole plan, typically 3-4 courses per quarter.
@@ -117,12 +118,21 @@ You can CHANGE the plan with tools: move_course, add_course, remove_course, swap
 Workload method:
 ${HOURS_METHOD_PROMPT}`;
 
-export const UPLOAD_SYSTEM = `You convert messy spreadsheet exports of Stanford coursework (Axess, OnCourse,
-personal trackers) into structured rows. For each row that represents a course the student took or is taking,
-return: code (Stanford format "SUBJ NUM", e.g. "CS 106B", "MS&E 120"), term (Aut/Win/Spr/Sum), and
-academicYear (the starting calendar year of the academic year: Autumn 2024, Winter 2025 and Spring 2025 are all 2024).
-Skip header rows, totals, and non-course rows. If a term or year is missing, make your best guess from context
-and set confident=false.`;
+export const UPLOAD_SYSTEM = `You read spreadsheets of Stanford coursework and turn them into structured data.
+The sheet is given cell by cell as "r<row>c<col>: <text>" (empty cells omitted), so you can see its 2-D layout.
+Layouts vary: Axess/OnCourse transcripts (term header rows, then course rows), simple lists, and 4-year
+grid planners (quarter columns such as Fall/Winter/Spring/Summer, often with a Units column beside each,
+and year blocks labelled Freshman/Sophomore/Junior/Senior/Fifth year, each ending in a Total row).
+
+Return:
+- courses: every course placed in a specific quarter. code in Stanford format "SUBJ NUM" (normalize "CS106B" ->
+  "CS 106B", "PWR2" -> "PWR 2"). term Aut/Win/Spr/Sum. Give classYear (1 = frosh ... 5 = fifth year/coterm) when the
+  sheet uses year labels, or academicYear (starting calendar year: Autumn 2024, Winter 2025, Spring 2025 are all 2024)
+  when it uses dates; use 0 for the one you can't determine. units if shown (else 0). tentative = true when the
+  entry is in parentheses or marked with "?". Skip totals, headers, placeholders (e.g. "WAYS - CE & EDP",
+  "(MS&E Coterm)"), notes, and meeting times. List each course once.
+- wishlist: courses listed as "classes to take", options, or ideas without a scheduled quarter.
+- ways: if the sheet maps courses to WAYS (AII, SI, SMA, CE, AQR, FR, ER, EDP), one entry per course/WAYS pair.`;
 
 export const UPLOAD_SCHEMA = {
   type: "object",
@@ -134,12 +144,23 @@ export const UPLOAD_SCHEMA = {
         properties: {
           code: { type: "string" },
           term: { type: "string", enum: ["Aut", "Win", "Spr", "Sum"] },
+          classYear: { type: "integer" },
           academicYear: { type: "integer" },
-          confident: { type: "boolean" },
+          units: { type: "number" },
+          tentative: { type: "boolean" },
         },
-        required: ["code", "term", "academicYear", "confident"],
+        required: ["code", "term", "classYear", "academicYear", "units", "tentative"],
+      },
+    },
+    wishlist: { type: "array", items: { type: "object", properties: { code: { type: "string" } }, required: ["code"] } },
+    ways: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { code: { type: "string" }, way: { type: "string", enum: ["AII", "SI", "SMA", "CE", "AQR", "FR", "ER", "EDP"] } },
+        required: ["code", "way"],
       },
     },
   },
-  required: ["courses"],
+  required: ["courses", "wishlist", "ways"],
 };

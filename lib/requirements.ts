@@ -27,7 +27,8 @@ function candidates(req: Requirement, codes: string[]): string[] {
   return [];
 }
 
-export const isEligible = (req: Requirement, code: string) => candidates(req, [code]).length > 0;
+/** Eligible if the catalog says so; custom (off-catalog) courses may be assigned to any WAYS by hand. */
+export const isEligible = (req: Requirement, code: string) => candidates(req, [code]).length > 0 || (Boolean(req.ways) && !COURSE_MAP.has(code));
 
 function status(req: Requirement, matched: string[]): RequirementStatus {
   const need = req.count ?? 1;
@@ -124,7 +125,7 @@ export function checkRequirements(
     const have = matched.get(r.id)!;
     const need = (r.count ?? 1) - have.length;
     if (need <= 0) continue;
-    const pool = candidates(r, counted).filter((c) => manual[c]?.ways === undefined && !have.includes(c) && (waysUse.get(c) ?? 0) < 2);
+    const pool = candidates(r, counted).filter((c) => manual[c]?.ways === undefined && !have.includes(c) && (waysUse.get(c) ?? 0) < 2); // catalog tags only
     // prefer courses that carry fewer WAYS so multi-WAYS courses stay available
     pool.sort((a, b) => (COURSE_MAP.get(a)?.ways.length ?? 0) - (COURSE_MAP.get(b)?.ways.length ?? 0));
     const take = pool.slice(0, need);

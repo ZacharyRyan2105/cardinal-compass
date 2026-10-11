@@ -18,13 +18,13 @@ const SUBJECTS = [
 const MAX_NUMBER = 299; // undergrad + early grad (coterm-friendly) courses
 const OUT = path.join(process.cwd(), "data", "raw-courses.json");
 
-const parser = new XMLParser({ ignoreAttributes: true, parseTagValue: false, trimValues: true });
+export const parser = new XMLParser({ ignoreAttributes: true, parseTagValue: false, trimValues: true });
 
 type Q = "Aut" | "Win" | "Spr" | "Sum";
 const TERM_MAP: Record<string, Q> = { Autumn: "Aut", Winter: "Win", Spring: "Spr", Summer: "Sum" };
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const arr = (x: any) => (x == null || x === "" ? [] : Array.isArray(x) ? x : [x]);
+export const arr = (x: any) => (x == null || x === "" ? [] : Array.isArray(x) ? x : [x]);
 
 const CODE_RE = /\b(CS|MS&E|MSE|ECON|ME|HUMBIO|MATH|STATS|PHYSICS|CHEM|BIO|ENGR|CME|EE|PWR|PSYCH|PHIL|SOC)\s?(\d{1,3}[A-Z]{0,3})\b/g;
 
@@ -40,7 +40,7 @@ function parsePrereqs(description: string, self: string): { text: string; codes:
   return { text, codes: [...codes] };
 }
 
-async function fetchSubject(subject: string): Promise<any[]> {
+export async function fetchSubject(subject: string): Promise<any[]> {
   const enc = encodeURIComponent(subject);
   const all: any[] = [];
   // results are paginated; keep going while pages still contain this department
@@ -59,7 +59,7 @@ async function fetchSubject(subject: string): Promise<any[]> {
 }
 
 /** PWR lists one course per themed section (PWR 1AGA, 1AH, ...); collapse to generic PWR 1 / PWR 2. */
-function collapsePwr(courses: ReturnType<typeof toCourse>[]) {
+export function collapsePwr(courses: ReturnType<typeof toCourse>[]) {
   const out = courses.filter((c) => c.subject !== "PWR" || !/^[12][A-Z]/.test(c.number));
   for (const level of ["1", "2"]) {
     const sections = courses.filter((c) => c.subject === "PWR" && new RegExp(`^${level}[A-Z]`).test(c.number));
@@ -84,7 +84,13 @@ function collapsePwr(courses: ReturnType<typeof toCourse>[]) {
   return out;
 }
 
-function toCourse(c: any) {
+const ENTITIES: Record<string, string> = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " " };
+export const decode = (t: string) =>
+  t.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, e: string) =>
+    e[0] === "#" ? String.fromCodePoint(e[1].toLowerCase() === "x" ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : (ENTITIES[e.toLowerCase()] ?? m),
+  );
+
+export function toCourse(c: any) {
   const subject = String(c.subject).trim();
   const number = String(c.code).trim();
   const code = `${subject} ${number}`;
@@ -101,7 +107,7 @@ function toCourse(c: any) {
       }
     }
   }
-  const description = String(c.description ?? "").replace(/\s+/g, " ").trim();
+  const description = decode(String(c.description ?? "")).replace(/\s+/g, " ").trim();
   const { text, codes } = parsePrereqs(description, code);
   const ways = String(c.gers ?? "")
     .split(",")
@@ -112,7 +118,7 @@ function toCourse(c: any) {
     subject,
     number,
     numeric: isNaN(numeric) ? 999 : numeric,
-    title: String(c.title ?? "").trim(),
+    title: decode(String(c.title ?? "")).trim(),
     description: description.length > 700 ? description.slice(0, 697) + "..." : description,
     unitsMin: Number(c.unitsMin) || 0,
     unitsMax: Number(c.unitsMax) || 0,
@@ -147,10 +153,21 @@ async function main() {
     }
     await new Promise((r) => setTimeout(r, 400)); // be polite to the server
   }
+  // courses added on request (npm run add-courses) survive re-scrapes even if filters would drop them
+  const additionsFile = path.join(process.cwd(), "data", "catalog-additions.json");
+  if (fs.existsSync(additionsFile)) {
+    const { fetchCourseByCode } = await import("./add-courses");
+    for (const code of JSON.parse(fs.readFileSync(additionsFile, "utf8")).codes as string[]) {
+      if (byCode.has(code)) continue;
+      const c = await fetchCourseByCode(code);
+      if (c) byCode.set(c.code, c);
+    }
+  }
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const courses = collapsePwr([...byCode.values()]).map(({ hasSections, numeric, ...rest }) => rest);
   fs.writeFileSync(OUT, JSON.stringify(courses, null, 1));
   console.log(`\nWrote ${courses.length} courses -> ${OUT}`);
 }
 
-main();
+// run only when executed directly (add-courses.ts imports the helpers above)
+if (process.argv[1]?.includes("scrape-explorecourses")) main();

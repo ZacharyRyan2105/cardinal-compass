@@ -160,7 +160,7 @@ export async function runChat(state: PlanState, history: ChatMessage[], userText
     requirementsSummary(checkRequirements(state.profile.major, state.items, state.profile.assignments)),
     "",
     "Details for planned (not yet taken) courses:",
-    ...state.items.filter((i) => i.status === "planned").map((i) => getCourse(i.courseCode)).filter(Boolean).map((c) => courseLine(c!)),
+    ...state.items.filter((i) => i.status !== "taken").map((i) => getCourse(i.courseCode)).filter(Boolean).map((c) => courseLine(c!)),
   ].join("\n");
 
   // cost: only the last 8 messages of history, at most 4 tool rounds, short replies

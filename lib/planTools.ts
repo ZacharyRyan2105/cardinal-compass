@@ -1,5 +1,5 @@
 import "server-only";
-import { getCourse, normalizeCode } from "./catalog";
+import { customCourse, getCourse, normalizeCode } from "./catalog";
 import { getPlan, getProfile, replacePlan, saveProfile } from "./db";
 import { canPlace, findSlot, missingPrereqs, newId, plannableSlots, sameSlot, slotIndex, type Slot } from "./planner";
 import { checkRequirements, requirementsFor } from "./requirements";
@@ -202,8 +202,7 @@ export async function saveState(state: PlanState, profileChanged = false) {
 export function viewModel(state: PlanState) {
   const courses: Record<string, Course> = {};
   for (const i of state.items) {
-    const c = getCourse(i.courseCode);
-    if (c) courses[c.code] = c;
+    courses[i.courseCode] = getCourse(i.courseCode) ?? customCourse(i.courseCode, i.units);
   }
   const states = courseStates(state.profile, state.items);
   return {
