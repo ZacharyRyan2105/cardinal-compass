@@ -1,0 +1,1091 @@
+{
+ "_about": "Reference courseload table: TOTAL hours/week (lecture + section + homework + studying). Rows with source 'OnCourse course evaluations' use OnCourse's mean weekly hours (rounded; OnCourse medians are 5-hour bin midpoints so the mean is more precise); low/high ranges are scaled from the earlier estimate. These are calibration anchors: the planner shows them directly and Gemini estimates every other course by analogy. Re-run `npm run enrich` after editing.",
+ "_lastReviewed": "2026-10-10",
+ "courses": [
+  {
+   "code": "CS 106A",
+   "hrsWeek": 14,
+   "hrsLow": 9,
+   "hrsHigh": 19,
+   "difficulty": 2,
+   "skills": [
+    "Python",
+    "Problem decomposition",
+    "Debugging"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 13.54,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "CS 106B",
+   "hrsWeek": 17,
+   "hrsLow": 12,
+   "hrsHigh": 23,
+   "difficulty": 3,
+   "skills": [
+    "C++",
+    "Recursion",
+    "Data structures",
+    "Algorithms"
+   ],
+   "oncourseMedian": 17.5,
+   "oncourseMean": 16.67,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "CS 103",
+   "hrsWeek": 17,
+   "hrsLow": 12,
+   "hrsHigh": 24,
+   "difficulty": 3,
+   "skills": [
+    "Proof writing",
+    "Discrete math",
+    "Logic"
+   ],
+   "oncourseMedian": 17.5,
+   "oncourseMean": 17.0,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "CS 107",
+   "hrsWeek": 21,
+   "hrsLow": 14,
+   "hrsHigh": 29,
+   "difficulty": 4,
+   "skills": [
+    "C",
+    "Memory management",
+    "Assembly",
+    "Debugging (gdb)"
+   ],
+   "oncourseMedian": 22.5,
+   "oncourseMean": 20.8,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "CS 109",
+   "hrsWeek": 15,
+   "hrsLow": 11,
+   "hrsHigh": 20,
+   "difficulty": 3,
+   "skills": [
+    "Probability",
+    "Statistics",
+    "Python",
+    "Intro ML"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 15.3,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "CS 111",
+   "hrsWeek": 15,
+   "hrsLow": 11,
+   "hrsHigh": 21,
+   "difficulty": 4,
+   "skills": [
+    "Operating systems",
+    "Concurrency",
+    "C++",
+    "File systems"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 14.8,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "CS 161",
+   "hrsWeek": 16,
+   "hrsLow": 11,
+   "hrsHigh": 21,
+   "difficulty": 4,
+   "skills": [
+    "Algorithm design",
+    "Asymptotic analysis",
+    "Graph algorithms"
+   ],
+   "oncourseMedian": 17.5,
+   "oncourseMean": 16.0,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "CS 145",
+   "hrsWeek": 12,
+   "hrsLow": 9,
+   "hrsHigh": 16,
+   "difficulty": 3,
+   "skills": [
+    "SQL",
+    "Database design",
+    "Data systems"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 12.5,
+   "oncourseMean": 12.3
+  },
+  {
+   "code": "CS 147",
+   "hrsWeek": 20,
+   "hrsLow": 14,
+   "hrsHigh": 28,
+   "difficulty": 2,
+   "skills": [
+    "UX design",
+    "Prototyping",
+    "User research",
+    "Teamwork"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 17.5,
+   "oncourseMean": 20.1
+  },
+  {
+   "code": "CS 148",
+   "hrsWeek": 9,
+   "hrsLow": 6,
+   "hrsHigh": 13,
+   "difficulty": 3,
+   "skills": [
+    "Computer graphics",
+    "Linear algebra",
+    "C++"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 7.5,
+   "oncourseMean": 9.3
+  },
+  {
+   "code": "CS 154",
+   "hrsWeek": 14,
+   "hrsLow": 9,
+   "hrsHigh": 19,
+   "difficulty": 4,
+   "skills": [
+    "Automata",
+    "Computability",
+    "Proofs"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 12.5,
+   "oncourseMean": 13.8
+  },
+  {
+   "code": "CS 194",
+   "hrsWeek": 12,
+   "hrsLow": 8,
+   "hrsHigh": 16,
+   "difficulty": 3,
+   "skills": [
+    "Software engineering",
+    "Team projects",
+    "Product development"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 12.5,
+   "oncourseMean": 11.7
+  },
+  {
+   "code": "CS 221",
+   "hrsWeek": 18,
+   "hrsLow": 12,
+   "hrsHigh": 24,
+   "difficulty": 4,
+   "skills": [
+    "AI",
+    "Search",
+    "MDPs",
+    "Machine learning",
+    "Python"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 17.5,
+   "oncourseMean": 17.61
+  },
+  {
+   "code": "CS 224N",
+   "hrsWeek": 16,
+   "hrsLow": 11,
+   "hrsHigh": 22,
+   "difficulty": 4,
+   "skills": [
+    "NLP",
+    "Deep learning",
+    "PyTorch"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 17.5,
+   "oncourseMean": 16.1
+  },
+  {
+   "code": "CS 229",
+   "hrsWeek": 21,
+   "hrsLow": 14,
+   "hrsHigh": 29,
+   "difficulty": 4,
+   "skills": [
+    "Machine learning",
+    "Linear algebra",
+    "Probability",
+    "Python"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 17.5,
+   "oncourseMean": 20.7
+  },
+  {
+   "code": "CS 230",
+   "hrsWeek": 14,
+   "hrsLow": 10,
+   "hrsHigh": 20,
+   "difficulty": 3,
+   "skills": [
+    "Deep learning",
+    "Neural networks",
+    "TensorFlow/PyTorch"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 12.5,
+   "oncourseMean": 13.8
+  },
+  {
+   "code": "MATH 19",
+   "hrsWeek": 11,
+   "hrsLow": 7,
+   "hrsHigh": 16,
+   "difficulty": 2,
+   "skills": [
+    "Calculus",
+    "Limits"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 7.5,
+   "oncourseMean": 10.8
+  },
+  {
+   "code": "MATH 20",
+   "hrsWeek": 12,
+   "hrsLow": 9,
+   "hrsHigh": 17,
+   "difficulty": 2,
+   "skills": [
+    "Calculus",
+    "Integration"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 12.5,
+   "oncourseMean": 11.5
+  },
+  {
+   "code": "MATH 21",
+   "hrsWeek": 12,
+   "hrsLow": 8,
+   "hrsHigh": 16,
+   "difficulty": 2,
+   "skills": [
+    "Series",
+    "Calculus"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 12.5,
+   "oncourseMean": 11.9
+  },
+  {
+   "code": "MATH 51",
+   "hrsWeek": 17,
+   "hrsLow": 11,
+   "hrsHigh": 23,
+   "difficulty": 3,
+   "skills": [
+    "Linear algebra",
+    "Multivariable calculus"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 17.5,
+   "oncourseMean": 16.6
+  },
+  {
+   "code": "MATH 52",
+   "hrsWeek": 13,
+   "hrsLow": 9,
+   "hrsHigh": 18,
+   "difficulty": 3,
+   "skills": [
+    "Integral calculus",
+    "Vector calculus"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 12.5,
+   "oncourseMean": 12.7
+  },
+  {
+   "code": "MATH 53",
+   "hrsWeek": 14,
+   "hrsLow": 10,
+   "hrsHigh": 19,
+   "difficulty": 3,
+   "skills": [
+    "Differential equations",
+    "Linear algebra"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 12.5,
+   "oncourseMean": 13.7
+  },
+  {
+   "code": "MATH 104",
+   "hrsWeek": 13,
+   "hrsLow": 9,
+   "hrsHigh": 18,
+   "difficulty": 3,
+   "skills": [
+    "Linear algebra",
+    "Matrix methods"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 12.5,
+   "oncourseMean": 13.4
+  },
+  {
+   "code": "STATS 60",
+   "hrsWeek": 10,
+   "hrsLow": 7,
+   "hrsHigh": 14,
+   "difficulty": 2,
+   "skills": [
+    "Statistics",
+    "Data interpretation"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 7.5,
+   "oncourseMean": 10.3
+  },
+  {
+   "code": "STATS 191",
+   "hrsWeek": 10,
+   "hrsLow": 7,
+   "hrsHigh": 13,
+   "difficulty": 3,
+   "skills": [
+    "Regression",
+    "R",
+    "Data analysis"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 7.5,
+   "oncourseMean": 10.4
+  },
+  {
+   "code": "STATS 200",
+   "hrsWeek": 16,
+   "hrsLow": 11,
+   "hrsHigh": 21,
+   "difficulty": 4,
+   "skills": [
+    "Statistical inference",
+    "Proofs"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 12.5,
+   "oncourseMean": 15.5
+  },
+  {
+   "code": "STATS 202",
+   "hrsWeek": 13,
+   "hrsLow": 9,
+   "hrsHigh": 19,
+   "difficulty": 3,
+   "skills": [
+    "Data mining",
+    "R",
+    "Statistical learning"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 12.5,
+   "oncourseMean": 13.0
+  },
+  {
+   "code": "ECON 1",
+   "hrsWeek": 12,
+   "hrsLow": 9,
+   "hrsHigh": 16,
+   "difficulty": 2,
+   "skills": [
+    "Microeconomics",
+    "Macroeconomics",
+    "Economic reasoning"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 12.1,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "ECON 50",
+   "hrsWeek": 13,
+   "hrsLow": 9,
+   "hrsHigh": 18,
+   "difficulty": 3,
+   "skills": [
+    "Optimization",
+    "Consumer theory",
+    "Calculus"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 13.3,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "ECON 51",
+   "hrsWeek": 13,
+   "hrsLow": 10,
+   "hrsHigh": 17,
+   "difficulty": 4,
+   "skills": [
+    "General equilibrium",
+    "Welfare economics",
+    "Game theory"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 12.9,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "ECON 52",
+   "hrsWeek": 12,
+   "hrsLow": 8,
+   "hrsHigh": 16,
+   "difficulty": 3,
+   "skills": [
+    "Macroeconomics",
+    "Growth models"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 12.5,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "ECON 102A",
+   "hrsWeek": 15,
+   "hrsLow": 10,
+   "hrsHigh": 20,
+   "difficulty": 3,
+   "skills": [
+    "Statistics",
+    "Stata/R",
+    "Inference"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 15.1,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "ECON 102B",
+   "hrsWeek": 16,
+   "hrsLow": 12,
+   "hrsHigh": 22,
+   "difficulty": 3,
+   "skills": [
+    "Econometrics",
+    "Regression",
+    "Causal inference"
+   ],
+   "oncourseMedian": 17.5,
+   "oncourseMean": 16.3,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "ECON 137",
+   "hrsWeek": 14,
+   "hrsLow": 9,
+   "hrsHigh": 19,
+   "difficulty": 3,
+   "skills": [
+    "Decision modeling",
+    "Spreadsheets"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 12.5,
+   "oncourseMean": 14.5
+  },
+  {
+   "code": "ECON 140",
+   "hrsWeek": 12,
+   "hrsLow": 8,
+   "hrsHigh": 16,
+   "difficulty": 3,
+   "skills": [
+    "Finance",
+    "Asset pricing",
+    "Valuation"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 11.64,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "MS&E 120",
+   "hrsWeek": 13,
+   "hrsLow": 9,
+   "hrsHigh": 18,
+   "difficulty": 3,
+   "skills": [
+    "Probability",
+    "Stochastic modeling"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 12.52,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "MS&E 121",
+   "hrsWeek": 13,
+   "hrsLow": 9,
+   "hrsHigh": 17,
+   "difficulty": 3,
+   "skills": [
+    "Markov chains",
+    "Queueing",
+    "Stochastic processes"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 13.07,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "MS&E 125",
+   "hrsWeek": 13,
+   "hrsLow": 9,
+   "hrsHigh": 18,
+   "difficulty": 3,
+   "skills": [
+    "Data science",
+    "Python",
+    "Statistics"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 12.5,
+   "oncourseMean": 12.85
+  },
+  {
+   "code": "MS&E 140",
+   "hrsWeek": 7,
+   "hrsLow": 4,
+   "hrsHigh": 10,
+   "difficulty": 2,
+   "skills": [
+    "Accounting",
+    "Financial statements"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 7.5,
+   "oncourseMean": 7.25
+  },
+  {
+   "code": "MS&E 152",
+   "hrsWeek": 9,
+   "hrsLow": 6,
+   "hrsHigh": 13,
+   "difficulty": 2,
+   "skills": [
+    "Behavioral finance",
+    "Decision making"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 7.5,
+   "oncourseMean": 9.09
+  },
+  {
+   "code": "MS&E 178",
+   "hrsWeek": 5,
+   "hrsLow": 3,
+   "hrsHigh": 8,
+   "difficulty": 1,
+   "skills": [
+    "Entrepreneurship",
+    "Leadership",
+    "Networking"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 2.5,
+   "oncourseMean": 5.37
+  },
+  {
+   "code": "MS&E 180",
+   "hrsWeek": 10,
+   "hrsLow": 6,
+   "hrsHigh": 14,
+   "difficulty": 2,
+   "skills": [
+    "Organizational behavior",
+    "Team dynamics"
+   ],
+   "oncourseMedian": 7.5,
+   "oncourseMean": 9.6,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "MS&E 108",
+   "hrsWeek": 11,
+   "hrsLow": 7,
+   "hrsHigh": 15,
+   "difficulty": 3,
+   "skills": [
+    "Consulting",
+    "Project management",
+    "Presentation"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 11.16,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "ENGR 14",
+   "hrsWeek": 12,
+   "hrsLow": 8,
+   "hrsHigh": 17,
+   "difficulty": 3,
+   "skills": [
+    "Statics",
+    "Free-body diagrams",
+    "Mechanics"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 12.5,
+   "oncourseMean": 11.6
+  },
+  {
+   "code": "ENGR 15",
+   "hrsWeek": 12,
+   "hrsLow": 8,
+   "hrsHigh": 16,
+   "difficulty": 3,
+   "skills": [
+    "Dynamics",
+    "Mechanics"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 12.5,
+   "oncourseMean": 12.1
+  },
+  {
+   "code": "ENGR 40M",
+   "hrsWeek": 15,
+   "hrsLow": 10,
+   "hrsHigh": 21,
+   "difficulty": 3,
+   "skills": [
+    "Circuits",
+    "Arduino",
+    "Soldering",
+    "Embedded systems"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 12.5,
+   "oncourseMean": 15.3
+  },
+  {
+   "code": "ME 30",
+   "hrsWeek": 13,
+   "hrsLow": 9,
+   "hrsHigh": 17,
+   "difficulty": 3,
+   "skills": [
+    "Thermodynamics",
+    "Energy systems"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 13.1,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "ME 70",
+   "hrsWeek": 13,
+   "hrsLow": 9,
+   "hrsHigh": 17,
+   "difficulty": 4,
+   "skills": [
+    "Fluid mechanics",
+    "Differential equations"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 12.6,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "ME 80",
+   "hrsWeek": 12,
+   "hrsLow": 8,
+   "hrsHigh": 16,
+   "difficulty": 3,
+   "skills": [
+    "Mechanics of materials",
+    "Stress analysis"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 12.0,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "ME 102",
+   "hrsWeek": 16,
+   "hrsLow": 10,
+   "hrsHigh": 23,
+   "difficulty": 3,
+   "skills": [
+    "Product design",
+    "Prototyping",
+    "Sketching",
+    "Machining"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 15.9,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "ME 103",
+   "hrsWeek": 23,
+   "hrsLow": 16,
+   "hrsHigh": 33,
+   "difficulty": 3,
+   "skills": [
+    "CAD",
+    "Manufacturing",
+    "Machining"
+   ],
+   "oncourseMedian": 22.5,
+   "oncourseMean": 23.35,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "ME 104",
+   "hrsWeek": 17,
+   "hrsLow": 11,
+   "hrsHigh": 23,
+   "difficulty": 4,
+   "skills": [
+    "Mechanical design",
+    "Machine elements",
+    "Team design"
+   ],
+   "oncourseMedian": 17.5,
+   "oncourseMean": 17.1,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "ME 131",
+   "hrsWeek": 13,
+   "hrsLow": 9,
+   "hrsHigh": 17,
+   "difficulty": 4,
+   "skills": [
+    "Heat transfer",
+    "Thermal analysis"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 13.1,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "ME 161",
+   "hrsWeek": 12,
+   "hrsLow": 8,
+   "hrsHigh": 17,
+   "difficulty": 3,
+   "skills": [
+    "Dynamic systems",
+    "Vibrations",
+    "MATLAB"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 12.5,
+   "oncourseMean": 12.4
+  },
+  {
+   "code": "ME 170A",
+   "hrsWeek": 16,
+   "hrsLow": 11,
+   "hrsHigh": 23,
+   "difficulty": 4,
+   "skills": [
+    "Capstone design",
+    "Prototyping",
+    "Project management"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 17.5,
+   "oncourseMean": 16.5
+  },
+  {
+   "code": "PHYSICS 41",
+   "hrsWeek": 12,
+   "hrsLow": 9,
+   "hrsHigh": 16,
+   "difficulty": 3,
+   "skills": [
+    "Mechanics",
+    "Problem solving"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 12.5,
+   "oncourseMean": 12.2
+  },
+  {
+   "code": "PHYSICS 43",
+   "hrsWeek": 12,
+   "hrsLow": 8,
+   "hrsHigh": 16,
+   "difficulty": 4,
+   "skills": [
+    "Electricity & magnetism",
+    "Vector calculus"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 12.5,
+   "oncourseMean": 11.5
+  },
+  {
+   "code": "CHEM 31A",
+   "hrsWeek": 16,
+   "hrsLow": 12,
+   "hrsHigh": 22,
+   "difficulty": 3,
+   "skills": [
+    "General chemistry",
+    "Lab technique"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 12.5,
+   "oncourseMean": 15.9
+  },
+  {
+   "code": "CHEM 33",
+   "hrsWeek": 17,
+   "hrsLow": 13,
+   "hrsHigh": 23,
+   "difficulty": 4,
+   "skills": [
+    "Organic chemistry",
+    "Reaction mechanisms"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 17.5,
+   "oncourseMean": 17.1
+  },
+  {
+   "code": "BIO 82",
+   "hrsWeek": 10,
+   "hrsLow": 7,
+   "hrsHigh": 14,
+   "difficulty": 3,
+   "skills": [
+    "Genetics",
+    "Molecular biology"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 7.5,
+   "oncourseMean": 9.7
+  },
+  {
+   "code": "BIO 83",
+   "hrsWeek": 9,
+   "hrsLow": 7,
+   "hrsHigh": 12,
+   "difficulty": 3,
+   "skills": [
+    "Biochemistry",
+    "Cell biology"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 7.5,
+   "oncourseMean": 8.7
+  },
+  {
+   "code": "HUMBIO 2A",
+   "hrsWeek": 13,
+   "hrsLow": 9,
+   "hrsHigh": 17,
+   "difficulty": 3,
+   "skills": [
+    "Genetics",
+    "Evolution",
+    "Scientific reading"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 13.37,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "HUMBIO 3A",
+   "hrsWeek": 14,
+   "hrsLow": 10,
+   "hrsHigh": 18,
+   "difficulty": 3,
+   "skills": [
+    "Cell biology",
+    "Physiology"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 14.1,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "HUMBIO 4A",
+   "hrsWeek": 14,
+   "hrsLow": 9,
+   "hrsHigh": 19,
+   "difficulty": 3,
+   "skills": [
+    "Neuroscience",
+    "Physiology"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 13.9,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "HUMBIO 2B",
+   "hrsWeek": 13,
+   "hrsLow": 10,
+   "hrsHigh": 18,
+   "difficulty": 2,
+   "skills": [
+    "Anthropology",
+    "Culture & evolution",
+    "Essay writing"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 13.0,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "HUMBIO 3B",
+   "hrsWeek": 14,
+   "hrsLow": 10,
+   "hrsHigh": 19,
+   "difficulty": 2,
+   "skills": [
+    "Behavior",
+    "Psychology",
+    "Essay writing"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 13.9,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "HUMBIO 4B",
+   "hrsWeek": 12,
+   "hrsLow": 9,
+   "hrsHigh": 16,
+   "difficulty": 2,
+   "skills": [
+    "Health policy",
+    "Public health"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 12.3,
+   "source": "OnCourse course evaluations (2026-10-10)"
+  },
+  {
+   "code": "PWR 1",
+   "hrsWeek": 11,
+   "hrsLow": 8,
+   "hrsHigh": 16,
+   "difficulty": 2,
+   "skills": [
+    "Academic writing",
+    "Research",
+    "Argumentation"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10); average of themed sections PWR 1AH, 1EE, 1LS",
+   "oncourseMedian": 7.5,
+   "oncourseMean": 10.8
+  },
+  {
+   "code": "PWR 2",
+   "hrsWeek": 10,
+   "hrsLow": 7,
+   "hrsHigh": 13,
+   "difficulty": 2,
+   "skills": [
+    "Oral presentation",
+    "Research writing"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10); average of themed sections PWR 2AH, 2EE, 2LS",
+   "oncourseMedian": 7.5,
+   "oncourseMean": 10.13
+  },
+  {
+   "code": "COLLEGE 101",
+   "hrsWeek": 8,
+   "hrsLow": 5,
+   "hrsHigh": 11,
+   "difficulty": 1,
+   "skills": [
+    "Critical reading",
+    "Discussion"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 7.5,
+   "oncourseMean": 8.25
+  },
+  {
+   "code": "COLLEGE 102",
+   "hrsWeek": 9,
+   "hrsLow": 5,
+   "hrsHigh": 13,
+   "difficulty": 1,
+   "skills": [
+    "Critical reading",
+    "Discussion"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 7.5,
+   "oncourseMean": 9.49
+  },
+  {
+   "code": "PSYCH 1",
+   "hrsWeek": 10,
+   "hrsLow": 7,
+   "hrsHigh": 13,
+   "difficulty": 2,
+   "skills": [
+    "Psychology",
+    "Research methods"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 7.5,
+   "oncourseMean": 9.84
+  },
+  {
+   "code": "SPANLANG 1",
+   "hrsWeek": 11,
+   "hrsLow": 8,
+   "hrsHigh": 15,
+   "difficulty": 2,
+   "skills": [
+    "Spanish",
+    "Conversation"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 7.5,
+   "oncourseMean": 10.7
+  },
+  {
+   "code": "CHINLANG 1",
+   "hrsWeek": 12,
+   "hrsLow": 8,
+   "hrsHigh": 16,
+   "difficulty": 3,
+   "skills": [
+    "Mandarin",
+    "Character writing"
+   ],
+   "source": "OnCourse course evaluations (2026-10-10)",
+   "oncourseMedian": 12.5,
+   "oncourseMean": 12.1
+  }
+ ]
+}

@@ -1,0 +1,175 @@
+{
+ "id": "cs",
+ "name": "Computer Science",
+ "degree": "BS",
+ "school": "School of Engineering",
+ "totalUnits": 180,
+ "description": "Core CS foundations plus the Artificial Intelligence track.",
+ "sourceUrl": "https://bulletin.stanford.edu/programs/CS-BS",
+ "requirements": [
+  {
+   "id": "calc",
+   "label": "Calculus (MATH 19, 20, 21)",
+   "category": "Math & science",
+   "options": [
+    "MATH 19",
+    "MATH 20",
+    "MATH 21"
+   ],
+   "count": 3,
+   "note": "AP/IB credit or placement can waive these: add them as taken courses."
+  },
+  {
+   "id": "cs103",
+   "label": "Mathematical Foundations of Computing",
+   "category": "Math & science",
+   "options": [
+    "CS 103"
+   ],
+   "count": 1
+  },
+  {
+   "id": "cs109",
+   "label": "Probability for Computer Scientists",
+   "category": "Math & science",
+   "options": [
+    "CS 109"
+   ],
+   "count": 1
+  },
+  {
+   "id": "mathelec",
+   "label": "Math electives (2)",
+   "category": "Math & science",
+   "options": [
+    "MATH 51",
+    "MATH 52",
+    "MATH 53",
+    "MATH 104",
+    "MATH 107",
+    "MATH 108",
+    "MATH 113",
+    "CME 100",
+    "CME 102",
+    "CME 104"
+   ],
+   "count": 2
+  },
+  {
+   "id": "physics",
+   "label": "Physics (PHYSICS 41 + 43)",
+   "category": "Math & science",
+   "options": [
+    "PHYSICS 41",
+    "PHYSICS 43"
+   ],
+   "count": 2
+  },
+  {
+   "id": "scielec",
+   "label": "Science elective",
+   "category": "Math & science",
+   "options": [
+    "CHEM 31A",
+    "CHEM 33",
+    "BIO 82",
+    "BIO 83",
+    "PHYSICS 45",
+    "HUMBIO 2A",
+    "HUMBIO 3A"
+   ],
+   "count": 1
+  },
+  {
+   "id": "tis",
+   "label": "Technology in Society",
+   "category": "Engineering",
+   "options": [
+    "CS 182",
+    "CS 152"
+   ],
+   "count": 1
+  },
+  {
+   "id": "cs106b",
+   "label": "Programming Abstractions (CS 106B)",
+   "category": "Engineering",
+   "options": [
+    "CS 106B"
+   ],
+   "count": 1
+  },
+  {
+   "id": "engrfund",
+   "label": "Engineering fundamental",
+   "category": "Engineering",
+   "options": [
+    "ENGR 40M",
+    "ENGR 76",
+    "ENGR 14",
+    "ENGR 15",
+    "ENGR 20",
+    "ENGR 50",
+    "ENGR 80",
+    "ENGR 90"
+   ],
+   "count": 1
+  },
+  {
+   "id": "cscore",
+   "label": "CS core (107, 111, 161)",
+   "category": "Major core",
+   "options": [
+    "CS 107",
+    "CS 111",
+    "CS 161"
+   ],
+   "count": 3
+  },
+  {
+   "id": "ai221",
+   "label": "AI track: CS 221",
+   "category": "Track",
+   "options": [
+    "CS 221"
+   ],
+   "count": 1
+  },
+  {
+   "id": "aidepth",
+   "label": "AI track depth (2)",
+   "category": "Track",
+   "options": [
+    "CS 223A",
+    "CS 224N",
+    "CS 224W",
+    "CS 229",
+    "CS 231N",
+    "CS 236",
+    "CS 238"
+   ],
+   "count": 2
+  },
+  {
+   "id": "cselec",
+   "label": "CS electives (3, numbered 100+)",
+   "category": "Track",
+   "subjects": [
+    "CS"
+   ],
+   "minNumber": 100,
+   "count": 3
+  },
+  {
+   "id": "senior",
+   "label": "Senior project",
+   "category": "Major core",
+   "options": [
+    "CS 194",
+    "CS 191",
+    "CS 210A"
+   ],
+   "count": 1
+  }
+ ]
+}

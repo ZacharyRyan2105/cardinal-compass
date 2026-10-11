@@ -1,0 +1,480 @@
+{
+ "_about": "Major-to-career mapping in the style of the NCES CIP-SOC crosswalk (majors -> SOC occupations) with O*NET/Lightcast-style key skills. Static, hand-curated for the prototype; a production version would query the O*NET Web Services and Lightcast Skills APIs.",
+ "cip": {
+  "cs": "11.0701 Computer Science",
+  "mse": "14.3701 Operations Research",
+  "econ": "45.0601 Economics, General",
+  "me": "14.1901 Mechanical Engineering",
+  "humbio": "26.0102 Biomedical Sciences, General"
+ },
+ "industries": [
+  "Entrepreneurship",
+  "Finance & Consulting",
+  "Hardware & Robotics",
+  "Healthcare & Biotech",
+  "Policy & Research",
+  "Product & Design",
+  "Tech & Software"
+ ],
+ "careers": [
+  {
+   "id": "swe",
+   "title": "Software Engineer",
+   "soc": "15-1252",
+   "industry": "Tech & Software",
+   "majors": [
+    "cs",
+    "mse",
+    "me"
+   ],
+   "skills": [
+    "Data structures",
+    "Algorithms",
+    "Systems programming",
+    "Software engineering",
+    "Python",
+    "C++",
+    "SQL/Databases",
+    "Teamwork"
+   ],
+   "courses": [
+    "CS 106B",
+    "CS 107",
+    "CS 111",
+    "CS 161",
+    "CS 145",
+    "CS 194"
+   ],
+   "timing": "Big-tech internship applications open Aug\u2013Oct for the following summer. Finish CS 106B and CS 107 by sophomore fall and CS 161 before junior fall recruiting, since interviews are algorithm-heavy."
+  },
+  {
+   "id": "mle",
+   "title": "Machine Learning Engineer",
+   "soc": "15-2051",
+   "industry": "Tech & Software",
+   "majors": [
+    "cs",
+    "mse"
+   ],
+   "skills": [
+    "Machine learning",
+    "Deep learning",
+    "Python",
+    "Linear algebra",
+    "Probability",
+    "Statistics",
+    "Data analysis"
+   ],
+   "courses": [
+    "CS 109",
+    "MATH 51",
+    "CS 221",
+    "CS 229",
+    "CS 224N",
+    "CS 230"
+   ],
+   "timing": "ML internships want CS 229 or CS 221 on the transcript. Take MATH 51 and CS 109 early so CS 229 fits in sophomore spring or junior fall."
+  },
+  {
+   "id": "ds",
+   "title": "Data Scientist",
+   "soc": "15-2051",
+   "industry": "Tech & Software",
+   "majors": [
+    "cs",
+    "mse",
+    "econ",
+    "humbio"
+   ],
+   "skills": [
+    "Statistics",
+    "Regression",
+    "Python",
+    "SQL/Databases",
+    "Data analysis",
+    "Machine learning",
+    "Communication"
+   ],
+   "courses": [
+    "CS 109",
+    "STATS 191",
+    "MS&E 125",
+    "CS 145",
+    "ECON 102B",
+    "STATS 202"
+   ],
+   "timing": "Data science recruiting peaks in junior fall. Have a regression course (STATS 191 or ECON 102B) and a SQL course done by then."
+  },
+  {
+   "id": "pm",
+   "title": "Product Manager",
+   "soc": "11-2021",
+   "industry": "Product & Design",
+   "majors": [
+    "cs",
+    "mse",
+    "me"
+   ],
+   "skills": [
+    "Product development",
+    "User research",
+    "Prototyping",
+    "Data analysis",
+    "Leadership",
+    "Communication",
+    "Teamwork"
+   ],
+   "courses": [
+    "CS 147",
+    "MS&E 180",
+    "ME 102",
+    "CS 194",
+    "MS&E 178"
+   ],
+   "timing": "APM programs recruit in junior fall. Show user-facing projects (CS 147, CS 194) and leadership by then."
+  },
+  {
+   "id": "consult",
+   "title": "Management Consultant",
+   "soc": "13-1111",
+   "industry": "Finance & Consulting",
+   "majors": [
+    "mse",
+    "econ",
+    "humbio",
+    "me"
+   ],
+   "skills": [
+    "Problem structuring",
+    "Data analysis",
+    "Spreadsheets",
+    "Communication",
+    "Presentation",
+    "Finance",
+    "Leadership"
+   ],
+   "courses": [
+    "MS&E 108",
+    "ECON 50",
+    "MS&E 140",
+    "ECON 137",
+    "MS&E 180",
+    "PWR 2"
+   ],
+   "timing": "Consulting junior-summer internships recruit Jan\u2013Feb of junior year, and case interviews reward quantitative fluency. Take ECON 50 and a modeling course (ECON 137) before then."
+  },
+  {
+   "id": "ib",
+   "title": "Investment Banking Analyst",
+   "soc": "13-2051",
+   "industry": "Finance & Consulting",
+   "majors": [
+    "econ",
+    "mse"
+   ],
+   "skills": [
+    "Financial modeling",
+    "Accounting",
+    "Valuation",
+    "Spreadsheets",
+    "Finance",
+    "Communication"
+   ],
+   "courses": [
+    "MS&E 140",
+    "ECON 140",
+    "ECON 50",
+    "ECON 51",
+    "MS&E 152"
+   ],
+   "timing": "Banking recruiting starts very early, often the spring of sophomore year for junior-summer roles. Take accounting (MS&E 140) and finance (ECON 140) by sophomore spring."
+  },
+  {
+   "id": "quant",
+   "title": "Quantitative Analyst",
+   "soc": "15-2041",
+   "industry": "Finance & Consulting",
+   "majors": [
+    "cs",
+    "mse",
+    "econ"
+   ],
+   "skills": [
+    "Probability",
+    "Stochastic modeling",
+    "Statistics",
+    "Python",
+    "C++",
+    "Optimization"
+   ],
+   "courses": [
+    "MS&E 120",
+    "MS&E 121",
+    "CS 109",
+    "STATS 116X",
+    "MS&E 111DS",
+    "CS 106B"
+   ],
+   "timing": "Quant internships recruit Aug\u2013Oct and test probability brainteasers. Finish MS&E 120/CS 109 by sophomore spring."
+  },
+  {
+   "id": "ora",
+   "title": "Operations Research Analyst",
+   "soc": "15-2031",
+   "industry": "Finance & Consulting",
+   "majors": [
+    "mse",
+    "econ"
+   ],
+   "skills": [
+    "Optimization",
+    "Stochastic modeling",
+    "Python",
+    "Spreadsheets",
+    "Data analysis",
+    "Queueing"
+   ],
+   "courses": [
+    "MS&E 111DS",
+    "MS&E 120",
+    "MS&E 121",
+    "MS&E 125"
+   ],
+   "timing": "Ops and analytics roles recruit junior fall. The optimization (MS&E 111DS) and stochastic (MS&E 121) core should be done by then."
+  },
+  {
+   "id": "economist",
+   "title": "Economist / Research Analyst",
+   "soc": "19-3011",
+   "industry": "Policy & Research",
+   "majors": [
+    "econ"
+   ],
+   "skills": [
+    "Econometrics",
+    "Causal inference",
+    "Stata/R",
+    "Economic reasoning",
+    "Writing",
+    "Research methods"
+   ],
+   "courses": [
+    "ECON 102A",
+    "ECON 102B",
+    "ECON 101",
+    "ECON 51",
+    "ECON 52"
+   ],
+   "timing": "Research-assistant roles (Fed, think tanks) hire senior fall. Complete ECON 102B and do an RA-ship with a professor junior year."
+  },
+  {
+   "id": "policy",
+   "title": "Policy Analyst",
+   "soc": "19-3094",
+   "industry": "Policy & Research",
+   "majors": [
+    "econ",
+    "humbio"
+   ],
+   "skills": [
+    "Policy analysis",
+    "Writing",
+    "Statistics",
+    "Economic reasoning",
+    "Public speaking"
+   ],
+   "courses": [
+    "ECON 1",
+    "ECON 102A",
+    "HUMBIO 4B",
+    "PWR 2"
+   ],
+   "timing": "Government and nonprofit internships (e.g. via the Haas Center) apply in winter. Strong writing samples matter, so take PWR 2 early."
+  },
+  {
+   "id": "mecheng",
+   "title": "Mechanical Engineer",
+   "soc": "17-2141",
+   "industry": "Hardware & Robotics",
+   "majors": [
+    "me"
+   ],
+   "skills": [
+    "CAD",
+    "Mechanical design",
+    "Prototyping",
+    "Thermodynamics",
+    "Fluid mechanics",
+    "MATLAB",
+    "Manufacturing"
+   ],
+   "courses": [
+    "ME 80",
+    "ME 102",
+    "ME 103",
+    "ME 104",
+    "ME 131",
+    "ME 170A"
+   ],
+   "timing": "Hardware internships (Tesla, Apple, SpaceX) recruit in fall. CAD and shop experience from ME 102/103 by sophomore year make you competitive."
+  },
+  {
+   "id": "robotics",
+   "title": "Robotics Engineer",
+   "soc": "17-2199",
+   "industry": "Hardware & Robotics",
+   "majors": [
+    "me",
+    "cs"
+   ],
+   "skills": [
+    "Dynamic systems",
+    "Controls",
+    "C++",
+    "Python",
+    "Embedded systems",
+    "Machine learning",
+    "CAD"
+   ],
+   "courses": [
+    "ENGR 40M",
+    "ME 161",
+    "CS 223A",
+    "ENGR 15",
+    "CS 106B",
+    "CS 229"
+   ],
+   "timing": "Robotics roles want controls and programming. Pair ME 161 with CS 106B by junior fall and join a project team (e.g. Stanford Student Robotics)."
+  },
+  {
+   "id": "designer",
+   "title": "Product Designer",
+   "soc": "27-1021",
+   "industry": "Product & Design",
+   "majors": [
+    "me",
+    "cs"
+   ],
+   "skills": [
+    "Product design",
+    "Prototyping",
+    "User research",
+    "Sketching",
+    "UX design",
+    "CAD"
+   ],
+   "courses": [
+    "ME 102",
+    "CS 147",
+    "ME 103",
+    "ME 170A"
+   ],
+   "timing": "Design internships want a portfolio. Take ME 102 or CS 147 by sophomore year so you have projects to show."
+  },
+  {
+   "id": "physician",
+   "title": "Physician (pre-med)",
+   "soc": "29-1229",
+   "industry": "Healthcare & Biotech",
+   "majors": [
+    "humbio"
+   ],
+   "skills": [
+    "Biology",
+    "Chemistry",
+    "Physiology",
+    "Research methods",
+    "Communication",
+    "Ethics"
+   ],
+   "courses": [
+    "CHEM 31A",
+    "CHEM 33",
+    "HUMBIO 2A",
+    "HUMBIO 3A",
+    "HUMBIO 4A",
+    "BIO 82",
+    "PHYSICS 41"
+   ],
+   "timing": "Pre-med: chemistry sequence and HumBio core by sophomore year keeps the MCAT on track for junior spring. Clinical volunteering summers count."
+  },
+  {
+   "id": "pubhealth",
+   "title": "Epidemiologist / Public Health",
+   "soc": "19-1041",
+   "industry": "Healthcare & Biotech",
+   "majors": [
+    "humbio",
+    "econ"
+   ],
+   "skills": [
+    "Epidemiology",
+    "Statistics",
+    "Public health",
+    "Data analysis",
+    "Policy analysis",
+    "Writing"
+   ],
+   "courses": [
+    "HUMBIO 4B",
+    "STATS 60",
+    "HUMBIO 88",
+    "STATS 191"
+   ],
+   "timing": "Public health research internships apply winter. Get statistics (STATS 60/HUMBIO 88) done by sophomore year."
+  },
+  {
+   "id": "biotech",
+   "title": "Biotech Research Scientist",
+   "soc": "19-1042",
+   "industry": "Healthcare & Biotech",
+   "majors": [
+    "humbio"
+   ],
+   "skills": [
+    "Molecular biology",
+    "Genetics",
+    "Lab technique",
+    "Data analysis",
+    "Research methods"
+   ],
+   "courses": [
+    "BIO 82",
+    "BIO 83",
+    "CHEM 33",
+    "HUMBIO 2A",
+    "HUMBIO 3A"
+   ],
+   "timing": "Lab research positions open year-round. Join a lab by sophomore spring; summer research programs apply Jan\u2013Feb."
+  },
+  {
+   "id": "founder",
+   "title": "Startup Founder",
+   "soc": "11-1021",
+   "industry": "Entrepreneurship",
+   "majors": [
+    "cs",
+    "mse",
+    "me",
+    "econ",
+    "humbio"
+   ],
+   "skills": [
+    "Entrepreneurship",
+    "Product development",
+    "Leadership",
+    "Finance",
+    "Prototyping",
+    "Communication"
+   ],
+   "courses": [
+    "MS&E 178",
+    "CS 194",
+    "MS&E 140",
+    "ME 102",
+    "CS 147"
+   ],
+   "timing": "No recruiting calendar here. Take MS&E 178 early for the network, and build with friends in CS 194 or ME 102."
+  }
+ ]
+}

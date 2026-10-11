@@ -1,0 +1,16 @@
+{
+  "_about": "Prerequisite chains that course descriptions don't state in a parseable way. Merged with prerequisites parsed from ExploreCourses. Semantics: if both courses are in a plan, the prerequisite must come in an earlier quarter. Sequenced courses (e.g. ME 170A -> 170B -> 170C) and numbered language sequences (SPANLANG 1 -> 2 -> 3) are handled automatically in lib/catalog.ts.",
+  "prereqs": {
+    "MATH 20": ["MATH 19"], "MATH 21": ["MATH 20"], "MATH 51": ["MATH 21"], "MATH 52": ["MATH 51"], "MATH 53": ["MATH 51"], "MATH 104": ["MATH 51"],
+    "CS 106B": ["CS 106A"], "CS 103": ["CS 106A"], "CS 107": ["CS 106B"], "CS 109": ["CS 106B", "CS 103"], "CS 111": ["CS 107"],
+    "CS 161": ["CS 103", "CS 109", "CS 106B"], "CS 221": ["CS 109", "CS 106B"], "CS 229": ["CS 109", "MATH 51"], "CS 224N": ["CS 109"],
+    "CS 145": ["CS 107"], "CS 147": ["CS 106A"], "CS 148": ["CS 107"], "CS 194": ["CS 161"], "CS 182": ["CS 106A"],
+    "PHYSICS 43": ["PHYSICS 41"], "PHYSICS 45": ["PHYSICS 41"], "CHEM 33": ["CHEM 31A"],
+    "ECON 50": ["ECON 1", "MATH 21"], "ECON 51": ["ECON 50"], "ECON 52": ["ECON 50"], "ECON 102A": ["ECON 1"], "ECON 102B": ["ECON 102A"], "ECON 101": ["ECON 50"],
+    "MS&E 120": ["MATH 51"], "MS&E 121": ["MS&E 120"], "MS&E 111DS": ["MATH 51"], "MS&E 125": ["MS&E 120"], "MS&E 108": ["MS&E 111DS", "MS&E 120"],
+    "ENGR 15": ["ENGR 14"], "ME 80": ["ENGR 14"], "ME 70": ["MATH 53", "ME 30"], "ME 103": ["ME 102"], "ME 104": ["ME 103", "ME 80"],
+    "ME 131": ["ME 70"], "ME 161": ["ENGR 15"], "ME 170A": ["ME 104"],
+    "HUMBIO 2B": ["HUMBIO 2A"], "HUMBIO 3A": ["HUMBIO 2A"], "HUMBIO 4A": ["HUMBIO 3A"],
+    "PWR 2": ["PWR 1"], "STATS 191": ["STATS 60"]
+  }
+}

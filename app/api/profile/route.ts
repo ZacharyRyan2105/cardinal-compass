@@ -1,0 +1,64 @@
+import { z } from "zod";
+import { apiUser } from "@/lib/auth";
+import { getPlan, getProfile, replacePlan, saveProfile } from "@/lib/db";
+import { normalizeCode } from "@/lib/catalog";
+import { newId } from "@/lib/planner";
+import type { PlanItem, Profile } from "@/lib/types";
+
+const Body = z.object({
+  profile: z.object({
+    name: z.string().max(80),
+    classYear: z.number().int().min(1).max(5),
+    major: z.string(),
+    industry: z.string(),
+    career: z.string(),
+    targetHours: z.number().int().min(20).max(70),
+    fiveYear: z.boolean(),
+    includeSummer: z.boolean(),
+    priorityCourses: z.array(z.string()).max(20),
+    starredProfessors: z.array(z.string()).max(50).optional(),
+  }),
+  taken: z
+    .array(z.object({ code: z.string(), year: z.number().int().min(1).max(5), quarter: z.enum(["Aut", "Win", "Spr", "Sum"]) }))
+    .max(80),
+});
+
+export async function GET() {
+  const u = await apiUser();
+  if ("error" in u) return u.error;
+  const [profile, plan] = await Promise.all([getProfile(u.userId), getPlan(u.userId)]);
+  return Response.json({ profile, plan });
+}
+
+/** Save onboarding answers + taken courses. Planned items are kept (regenerate to rebuild). */
+export async function POST(req: Request) {
+  const u = await apiUser();
+  if ("error" in u) return u.error;
+  const parsed = Body.safeParse(await req.json());
+  if (!parsed.success) return Response.json({ error: parsed.error.message }, { status: 400 });
+  const { profile: p, taken } = parsed.data;
+
+  const prev = await getProfile(u.userId);
+  const profile: Profile = {
+    ...p,
+    userId: u.userId,
+    priorityCourses: [...new Set(p.priorityCourses.map(normalizeCode))],
+    starredProfessors: p.starredProfessors ?? prev?.starredProfessors ?? [],
+    onboarded: true,
+    planSummary: prev?.planSummary,
+  };
+  await saveProfile(profile);
+
+  const existing = await getPlan(u.userId);
+  const takenCodes = new Set<string>();
+  const takenItems: PlanItem[] = [];
+  for (const t of taken) {
+    const code = normalizeCode(t.code);
+    if (takenCodes.has(code)) continue;
+    takenCodes.add(code);
+    takenItems.push({ id: newId(), userId: u.userId, courseCode: code, year: t.year, quarter: t.quarter, status: "taken" });
+  }
+  const planned = existing.filter((i) => i.status === "planned" && !takenCodes.has(i.courseCode));
+  await replacePlan(u.userId, [...takenItems, ...planned]);
+  return Response.json({ ok: true });
+}

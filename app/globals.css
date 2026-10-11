@@ -1,26 +1,117 @@
 @import "tailwindcss";
 
+/* Cardinal Compass — playful pastel theme */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fffaf3;
+  --foreground: #2b2340;
+  --muted: #6f6787;
+  --card: #ffffff;
+  --border: #ece4f5;
+  --cardinal: #b83a4b;
+  --accent: #7c5cff;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-muted: var(--muted);
+  --color-card: var(--card);
+  --color-line: var(--border);
+  --color-cardinal: var(--cardinal);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-nunito);
+  --font-display: var(--font-fredoka);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-nunito), system-ui, sans-serif;
 }
+
+.font-display {
+  font-family: var(--font-fredoka), var(--font-nunito), system-ui, sans-serif;
+}
+
+/* soft dotted background used on app pages */
+.bg-dots {
+  background-image: radial-gradient(#e9dff7 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+
+.card {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 1.25rem;
+  box-shadow: 0 4px 0 #ece4f5;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  padding: 0.55rem 1.1rem;
+  font-weight: 800;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s;
+  cursor: pointer;
+}
+.btn:active {
+  transform: translateY(2px);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  box-shadow: 0 4px 0 #5a3fd6;
+}
+.btn-primary:hover {
+  background: #6b4bf5;
+}
+.btn-ghost {
+  background: white;
+  border: 2px solid var(--border);
+  color: var(--foreground);
+  box-shadow: 0 3px 0 #ece4f5;
+}
+.btn-ghost:hover {
+  background: #f8f4ff;
+}
+
+.input {
+  width: 100%;
+  border: 2px solid var(--border);
+  border-radius: 0.9rem;
+  padding: 0.6rem 0.85rem;
+  background: white;
+  outline: none;
+}
+.input:focus {
+  border-color: var(--accent);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+@keyframes pop {
+  0% { transform: scale(0.96); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.pop { animation: pop 0.18s ease-out; }
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(6deg); }
+}
+.wiggle:hover { animation: wiggle 0.4s ease-in-out; }

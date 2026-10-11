@@ -1,0 +1,87 @@
+import coursesJson from "@/data/courses.json";
+import waysJson from "@/data/ways.json";
+import careersJson from "@/data/careers.json";
+import cs from "@/data/majors/cs.json";
+import mse from "@/data/majors/mse.json";
+import econ from "@/data/majors/econ.json";
+import me from "@/data/majors/me.json";
+import humbio from "@/data/majors/humbio.json";
+import prereqOverrides from "@/data/prereq-overrides.json";
+import { typicalUnits } from "./hours";
+import type { Course, MajorSpec, Requirement } from "./types";
+
+/** Static reference data bundled with the app (built by `npm run data`). */
+export const COURSES = coursesJson as Course[];
+export const COURSE_MAP = new Map(COURSES.map((c) => [c.code, c]));
+
+/** Curated "must actually take first" prerequisites (overrides file + sequences), used to auto-add missing prereqs. */
+export const CURATED_PREREQS = new Map<string, string[]>();
+
+// Merge curated prerequisite chains + implicit sequences (ME 170A -> 170B, SPANLANG 1 -> 2).
+for (const c of COURSES) {
+  const extra = new Set<string>((prereqOverrides.prereqs as Record<string, string[]>)[c.code] ?? []);
+  const seq = c.number.match(/^(\d+)([B-E])$/);
+  if (seq) extra.add(`${c.subject} ${seq[1]}${String.fromCharCode(seq[2].charCodeAt(0) - 1)}`);
+  const lang = c.subject.endsWith("LANG") && c.number.match(/^([23])$/);
+  if (lang) extra.add(`${c.subject} ${Number(lang[1]) - 1}`);
+  const curated = [...extra].filter((p) => COURSE_MAP.has(p) && p !== c.code);
+  if (curated.length) CURATED_PREREQS.set(c.code, curated);
+  for (const p of extra) if (COURSE_MAP.has(p) && !c.prereqs.includes(p)) c.prereqs.push(p);
+  c.prereqs = c.prereqs.filter((p) => COURSE_MAP.has(p)); // drop renamed/retired codes
+}
+export const MAJORS = [cs, mse, econ, me, humbio] as MajorSpec[];
+export const MAJOR_MAP = new Map(MAJORS.map((m) => [m.id, m]));
+export const GENERAL_REQS = waysJson.requirements as Requirement[];
+
+export interface Career {
+  id: string;
+  title: string;
+  soc: string;
+  industry: string;
+  majors: string[];
+  skills: string[];
+  courses: string[];
+  timing: string;
+}
+export const CAREERS = careersJson.careers as Career[];
+export const INDUSTRIES = careersJson.industries as string[];
+export const CIP = careersJson.cip as Record<string, string>;
+
+export function getCourse(code: string): Course | undefined {
+  return COURSE_MAP.get(normalizeCode(code));
+}
+
+/** "cs106b" / "CS106B" / "cs 106b" / "MSE 120" -> "CS 106B" / "MS&E 120" */
+export function normalizeCode(input: string): string {
+  const s = input.trim().toUpperCase().replace(/\s+/g, " ");
+  if (COURSE_MAP.has(s)) return s;
+  const m = s.match(/^([A-Z&]+)\s?(\d+[A-Z]*)$/);
+  if (!m) return s;
+  const subj = m[1] === "MSE" || m[1] === "MS&E" ? "MS&E" : m[1];
+  return `${subj} ${m[2]}`;
+}
+
+export function searchCourses(q: string, limit = 20): Course[] {
+  const query = q.trim().toLowerCase();
+  if (!query) return [];
+  const norm = normalizeCode(q).toLowerCase();
+  const scored: [number, Course][] = [];
+  for (const c of COURSES) {
+    const code = c.code.toLowerCase();
+    let score = 0;
+    if (code === norm) score = 100;
+    else if (code.startsWith(norm)) score = 60;
+    else if (code.replace(" ", "").startsWith(query.replace(/\s/g, ""))) score = 55;
+    else if (c.title.toLowerCase().includes(query)) score = 30;
+    else if (c.skills.some((s) => s.toLowerCase().includes(query))) score = 15;
+    else if (c.instructors.some((i) => i.toLowerCase().includes(query))) score = 12;
+    if (score) scored.push([score - (parseInt(c.number) || 0) / 1000, c]);
+  }
+  return scored.sort((a, b) => b[0] - a[0]).slice(0, limit).map((x) => x[1]);
+}
+
+export function courseUnits(code: string, override?: number): number {
+  if (override) return override;
+  const c = getCourse(code);
+  return c ? typicalUnits(c) : 3;
+}

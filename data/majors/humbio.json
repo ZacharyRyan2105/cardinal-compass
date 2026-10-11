@@ -1,0 +1,78 @@
+{
+ "id": "humbio",
+ "name": "Human Biology",
+ "degree": "BA",
+ "school": "School of Humanities & Sciences",
+ "totalUnits": 180,
+ "description": "Biological and social science core plus a student-designed Area of Concentration.",
+ "sourceUrl": "https://bulletin.stanford.edu/programs/HUMBIO-BA",
+ "requirements": [
+  {
+   "id": "core",
+   "label": "HumBio core (2A/B, 3A/B, 4A/B)",
+   "category": "Major core",
+   "options": [
+    "HUMBIO 2A",
+    "HUMBIO 2B",
+    "HUMBIO 3A",
+    "HUMBIO 3B",
+    "HUMBIO 4A",
+    "HUMBIO 4B"
+   ],
+   "count": 6
+  },
+  {
+   "id": "chem",
+   "label": "General chemistry (CHEM 31A)",
+   "category": "Math & science",
+   "options": [
+    "CHEM 31A"
+   ],
+   "count": 1
+  },
+  {
+   "id": "stats",
+   "label": "Statistics",
+   "category": "Math & science",
+   "options": [
+    "STATS 60",
+    "HUMBIO 88",
+    "HUMBIO 89",
+    "STATS 116X"
+   ],
+   "count": 1
+  },
+  {
+   "id": "math",
+   "label": "Calculus (one of MATH 19/20/21)",
+   "category": "Math & science",
+   "options": [
+    "MATH 19",
+    "MATH 20",
+    "MATH 21"
+   ],
+   "count": 1
+  },
+  {
+   "id": "aoc",
+   "label": "Area of Concentration (6 HUMBIO, 110+)",
+   "category": "Concentration",
+   "subjects": [
+    "HUMBIO"
+   ],
+   "minNumber": 110,
+   "count": 6,
+   "note": "AOC courses can come from other departments with adviser approval."
+  },
+  {
+   "id": "wim",
+   "label": "Writing in the major / capstone",
+   "category": "Major core",
+   "options": [
+    "HUMBIO 192W",
+    "HUMBIO 194"
+   ],
+   "count": 1
+  }
+ ]
+}

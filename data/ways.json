@@ -1,0 +1,106 @@
+{
+ "_about": "Stanford undergraduate general education requirements applied to every major (simplified). WAYS: a single course can count toward at most 2 WAYS. Major courses may also satisfy WAYS.",
+ "requirements": [
+  {
+   "id": "pwr1",
+   "label": "PWR 1 (first-year writing)",
+   "category": "Writing",
+   "options": [
+    "PWR 1"
+   ],
+   "count": 1
+  },
+  {
+   "id": "pwr2",
+   "label": "PWR 2 (writing & oral)",
+   "category": "Writing",
+   "options": [
+    "PWR 2"
+   ],
+   "count": 1
+  },
+  {
+   "id": "college",
+   "label": "COLLEGE (2 courses, frosh year)",
+   "category": "COLLEGE",
+   "subjects": [
+    "COLLEGE"
+   ],
+   "count": 2
+  },
+  {
+   "id": "way-aii",
+   "label": "WAYS: Aesthetic & Interpretive Inquiry (2)",
+   "category": "WAYS",
+   "ways": "WAY-A-II",
+   "count": 2
+  },
+  {
+   "id": "way-si",
+   "label": "WAYS: Social Inquiry (2)",
+   "category": "WAYS",
+   "ways": "WAY-SI",
+   "count": 2
+  },
+  {
+   "id": "way-sma",
+   "label": "WAYS: Scientific Method & Analysis (2)",
+   "category": "WAYS",
+   "ways": "WAY-SMA",
+   "count": 2
+  },
+  {
+   "id": "way-aqr",
+   "label": "WAYS: Applied Quantitative Reasoning",
+   "category": "WAYS",
+   "ways": "WAY-AQR",
+   "count": 1
+  },
+  {
+   "id": "way-ce",
+   "label": "WAYS: Creative Expression",
+   "category": "WAYS",
+   "ways": "WAY-CE",
+   "count": 1
+  },
+  {
+   "id": "way-edp",
+   "label": "WAYS: Exploring Difference & Power",
+   "category": "WAYS",
+   "ways": "WAY-EDP",
+   "count": 1
+  },
+  {
+   "id": "way-er",
+   "label": "WAYS: Ethical Reasoning",
+   "category": "WAYS",
+   "ways": "WAY-ER",
+   "count": 1
+  },
+  {
+   "id": "way-fr",
+   "label": "WAYS: Formal Reasoning",
+   "category": "WAYS",
+   "ways": "WAY-FR",
+   "count": 1
+  },
+  {
+   "id": "lang",
+   "label": "Language (1 year)",
+   "category": "Language",
+   "options": [
+    "SPANLANG 1",
+    "SPANLANG 2",
+    "SPANLANG 3",
+    "CHINLANG 1",
+    "CHINLANG 2",
+    "CHINLANG 3",
+    "FRENLANG 1",
+    "FRENLANG 2",
+    "FRENLANG 3"
+   ],
+   "count": 3,
+   "note": "Satisfied by AP/placement: add the course as taken, or mark it in your profile."
+  }
+ ]
+}

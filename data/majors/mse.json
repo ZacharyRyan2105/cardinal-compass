@@ -1,0 +1,132 @@
+{
+ "id": "mse",
+ "name": "Management Science & Engineering",
+ "degree": "BS",
+ "school": "School of Engineering",
+ "totalUnits": 180,
+ "description": "Optimization, probability, organizations, and finance, plus a concentration.",
+ "sourceUrl": "https://bulletin.stanford.edu/programs/MS&E-BS",
+ "requirements": [
+  {
+   "id": "calc",
+   "label": "Calculus (MATH 19, 20, 21)",
+   "category": "Math & science",
+   "options": [
+    "MATH 19",
+    "MATH 20",
+    "MATH 21"
+   ],
+   "count": 3,
+   "note": "AP/IB credit or placement can waive these: add them as taken courses."
+  },
+  {
+   "id": "multi",
+   "label": "Multivariable math (MATH 51 or CME 100)",
+   "category": "Math & science",
+   "options": [
+    "MATH 51",
+    "CME 100"
+   ],
+   "count": 1
+  },
+  {
+   "id": "prog",
+   "label": "Programming (CS 106A or 106B)",
+   "category": "Engineering",
+   "options": [
+    "CS 106A",
+    "CS 106B"
+   ],
+   "count": 1
+  },
+  {
+   "id": "engrfund",
+   "label": "Engineering fundamentals (2)",
+   "category": "Engineering",
+   "options": [
+    "CS 106B",
+    "ENGR 40M",
+    "ENGR 14",
+    "ENGR 20",
+    "ENGR 50",
+    "ENGR 76",
+    "ENGR 80",
+    "ENGR 90"
+   ],
+   "count": 2
+  },
+  {
+   "id": "science",
+   "label": "Science elective",
+   "category": "Math & science",
+   "options": [
+    "PHYSICS 41",
+    "CHEM 31A",
+    "BIO 82",
+    "HUMBIO 2A"
+   ],
+   "count": 1
+  },
+  {
+   "id": "econ",
+   "label": "Microeconomics (ECON 50)",
+   "category": "Major core",
+   "options": [
+    "ECON 50"
+   ],
+   "count": 1
+  },
+  {
+   "id": "core",
+   "label": "MS&E core (111DS, 120, 121, 125, 180)",
+   "category": "Major core",
+   "options": [
+    "MS&E 111DS",
+    "MS&E 120",
+    "MS&E 121",
+    "MS&E 125",
+    "MS&E 180"
+   ],
+   "count": 5
+  },
+  {
+   "id": "acct",
+   "label": "Accounting / finance",
+   "category": "Major core",
+   "options": [
+    "MS&E 140",
+    "ECON 140"
+   ],
+   "count": 1
+  },
+  {
+   "id": "tis",
+   "label": "Technology in Society",
+   "category": "Engineering",
+   "options": [
+    "CS 182",
+    "CS 152"
+   ],
+   "count": 1
+  },
+  {
+   "id": "conc",
+   "label": "Concentration electives (4 MS&E, 130+)",
+   "category": "Concentration",
+   "subjects": [
+    "MS&E"
+   ],
+   "minNumber": 130,
+   "count": 4
+  },
+  {
+   "id": "senior",
+   "label": "Senior project (MS&E 108)",
+   "category": "Major core",
+   "options": [
+    "MS&E 108"
+   ],
+   "count": 1
+  }
+ ]
+}

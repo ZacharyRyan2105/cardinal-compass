@@ -1,0 +1,82 @@
+{
+ "id": "econ",
+ "name": "Economics",
+ "degree": "BA",
+ "school": "School of Humanities & Sciences",
+ "totalUnits": 180,
+ "description": "Micro, macro, and econometrics core plus five field courses.",
+ "sourceUrl": "https://bulletin.stanford.edu/programs/ECON-BA",
+ "requirements": [
+  {
+   "id": "calc",
+   "label": "Calculus (MATH 19, 20, 21)",
+   "category": "Math & science",
+   "options": [
+    "MATH 19",
+    "MATH 20",
+    "MATH 21"
+   ],
+   "count": 3,
+   "note": "AP/IB credit or placement can waive these: add them as taken courses."
+  },
+  {
+   "id": "multi",
+   "label": "Multivariable math (MATH 51 or CME 100)",
+   "category": "Math & science",
+   "options": [
+    "MATH 51",
+    "CME 100"
+   ],
+   "count": 1
+  },
+  {
+   "id": "intro",
+   "label": "Principles of Economics (ECON 1)",
+   "category": "Major core",
+   "options": [
+    "ECON 1"
+   ],
+   "count": 1
+  },
+  {
+   "id": "theory",
+   "label": "Theory core (ECON 50, 51, 52)",
+   "category": "Major core",
+   "options": [
+    "ECON 50",
+    "ECON 51",
+    "ECON 52"
+   ],
+   "count": 3
+  },
+  {
+   "id": "metrics",
+   "label": "Econometrics (ECON 102A, 102B)",
+   "category": "Major core",
+   "options": [
+    "ECON 102A",
+    "ECON 102B"
+   ],
+   "count": 2
+  },
+  {
+   "id": "wim",
+   "label": "Writing in the major (ECON 101)",
+   "category": "Major core",
+   "options": [
+    "ECON 101"
+   ],
+   "count": 1
+  },
+  {
+   "id": "field",
+   "label": "Field courses (5 ECON, 103+)",
+   "category": "Electives",
+   "subjects": [
+    "ECON"
+   ],
+   "minNumber": 103,
+   "count": 5
+  }
+ ]
+}

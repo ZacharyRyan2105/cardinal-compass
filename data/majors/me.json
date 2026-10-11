@@ -1,0 +1,132 @@
+{
+ "id": "me",
+ "name": "Mechanical Engineering",
+ "degree": "BS",
+ "school": "School of Engineering",
+ "totalUnits": 180,
+ "description": "Mechanics, thermofluids, design, and a two-quarter capstone.",
+ "sourceUrl": "https://bulletin.stanford.edu/programs/ME-BS",
+ "requirements": [
+  {
+   "id": "calc",
+   "label": "Calculus (MATH 19, 20, 21)",
+   "category": "Math & science",
+   "options": [
+    "MATH 19",
+    "MATH 20",
+    "MATH 21"
+   ],
+   "count": 3,
+   "note": "AP/IB credit or placement can waive these: add them as taken courses."
+  },
+  {
+   "id": "multi",
+   "label": "Vector calculus (MATH 51 or CME 100)",
+   "category": "Math & science",
+   "options": [
+    "MATH 51",
+    "CME 100"
+   ],
+   "count": 1
+  },
+  {
+   "id": "diffeq",
+   "label": "Differential equations (MATH 53 or CME 102)",
+   "category": "Math & science",
+   "options": [
+    "MATH 53",
+    "CME 102"
+   ],
+   "count": 1
+  },
+  {
+   "id": "stats",
+   "label": "Statistics",
+   "category": "Math & science",
+   "options": [
+    "STATS 110",
+    "STATS 116X",
+    "CS 109"
+   ],
+   "count": 1
+  },
+  {
+   "id": "science",
+   "label": "Physics + Chemistry (PHYSICS 41, 43, CHEM 31A)",
+   "category": "Math & science",
+   "options": [
+    "PHYSICS 41",
+    "PHYSICS 43",
+    "CHEM 31A"
+   ],
+   "count": 3
+  },
+  {
+   "id": "statics",
+   "label": "Statics (ENGR 14)",
+   "category": "Engineering",
+   "options": [
+    "ENGR 14"
+   ],
+   "count": 1
+  },
+  {
+   "id": "prog",
+   "label": "Programming / electronics",
+   "category": "Engineering",
+   "options": [
+    "CS 106A",
+    "CS 106B",
+    "ENGR 40M",
+    "ENGR 76"
+   ],
+   "count": 1
+  },
+  {
+   "id": "core",
+   "label": "ME core (ENGR 15, ME 30, 70, 80, 102, 103, 104, 131)",
+   "category": "Major core",
+   "options": [
+    "ENGR 15",
+    "ME 30",
+    "ME 70",
+    "ME 80",
+    "ME 102",
+    "ME 103",
+    "ME 104",
+    "ME 131"
+   ],
+   "count": 8
+  },
+  {
+   "id": "tis",
+   "label": "Technology in Society",
+   "category": "Engineering",
+   "options": [
+    "CS 182",
+    "CS 152"
+   ],
+   "count": 1
+  },
+  {
+   "id": "capstone",
+   "label": "Capstone (ME 170A + 170B)",
+   "category": "Major core",
+   "options": [
+    "ME 170A",
+    "ME 170B"
+   ],
+   "count": 2
+  },
+  {
+   "id": "melec",
+   "label": "ME electives (2, 120+)",
+   "category": "Electives",
+   "subjects": [
+    "ME"
+   ],
+   "minNumber": 120,
+   "count": 2
+  }
+ ]
+}

@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+!.env.example
+
+# local fallback database (used when Supabase keys are not set)
+/.data/
+# Clerk keyless-mode dev keys
+/.clerk/
+data/.enrich-cache.json
