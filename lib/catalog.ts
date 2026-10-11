@@ -4,6 +4,7 @@ import careersJson from "@/data/careers.json";
 import cs from "@/data/majors/cs.json";
 import mse from "@/data/majors/mse.json";
 import econ from "@/data/majors/econ.json";
+import econbs from "@/data/majors/econbs.json";
 import me from "@/data/majors/me.json";
 import humbio from "@/data/majors/humbio.json";
 import prereqOverrides from "@/data/prereq-overrides.json";
@@ -14,22 +15,28 @@ import type { Course, MajorSpec, Requirement } from "./types";
 export const COURSES = coursesJson as Course[];
 export const COURSE_MAP = new Map(COURSES.map((c) => [c.code, c]));
 
-/** Curated "must actually take first" prerequisites (overrides file + sequences), used to auto-add missing prereqs. */
-export const CURATED_PREREQS = new Map<string, string[]>();
+/**
+ * Curated "must actually take first" prerequisites (overrides file + sequences), used to auto-add
+ * missing prereqs. Each entry is a group of alternatives: any one course in the group satisfies it.
+ */
+export const CURATED_PREREQS = new Map<string, string[][]>();
 
 // Merge curated prerequisite chains + implicit sequences (ME 170A -> 170B, SPANLANG 1 -> 2).
 for (const c of COURSES) {
-  const extra = new Set<string>((prereqOverrides.prereqs as Record<string, string[]>)[c.code] ?? []);
-  const seq = c.number.match(/^(\d+)([B-E])$/);
-  if (seq) extra.add(`${c.subject} ${seq[1]}${String.fromCharCode(seq[2].charCodeAt(0) - 1)}`);
-  const lang = c.subject.endsWith("LANG") && c.number.match(/^([23])$/);
-  if (lang) extra.add(`${c.subject} ${Number(lang[1]) - 1}`);
-  const curated = [...extra].filter((p) => COURSE_MAP.has(p) && p !== c.code);
+  const override = (prereqOverrides.prereqs as Record<string, (string | string[])[]>)[c.code];
+  const groups: string[][] = (override ?? []).map((g) => (Array.isArray(g) ? g : [g]));
+  // implicit sequence rules only when the overrides file doesn't define the course explicitly
+  const seq = override ? null : c.number.match(/^(\d+)([B-E])$/);
+  if (seq) groups.push([`${c.subject} ${seq[1]}${String.fromCharCode(seq[2].charCodeAt(0) - 1)}`]);
+  const lang = override || !c.subject.endsWith("LANG") ? null : c.number.match(/^([23])$/);
+  if (lang) groups.push([`${c.subject} ${Number(lang[1]) - 1}`]);
+  const curated = groups.map((g) => g.filter((p) => COURSE_MAP.has(p) && p !== c.code)).filter((g) => g.length);
   if (curated.length) CURATED_PREREQS.set(c.code, curated);
+  const extra = curated.flat();
   for (const p of extra) if (COURSE_MAP.has(p) && !c.prereqs.includes(p)) c.prereqs.push(p);
   c.prereqs = c.prereqs.filter((p) => COURSE_MAP.has(p)); // drop renamed/retired codes
 }
-export const MAJORS = [cs, mse, econ, me, humbio] as MajorSpec[];
+export const MAJORS = [cs, mse, econ, econbs, me, humbio] as MajorSpec[];
 export const MAJOR_MAP = new Map(MAJORS.map((m) => [m.id, m]));
 export const GENERAL_REQS = waysJson.requirements as Requirement[];
 

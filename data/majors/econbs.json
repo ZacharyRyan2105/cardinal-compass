@@ -1,0 +1,138 @@
+{
+ "id": "econbs",
+ "name": "Economics",
+ "degree": "BS",
+ "school": "School of Humanities & Sciences",
+ "totalUnits": 180,
+ "description": "Quantitative economics: the BA core plus probability, advanced econometrics, game theory, and real analysis (85 units).",
+ "sourceUrl": "https://economics.stanford.edu/undergraduate/major/economics-bs",
+ "requirements": [
+  {
+   "id": "calc",
+   "label": "Calculus (MATH 19, 20, 21)",
+   "category": "Math & science",
+   "options": [
+    "MATH 19",
+    "MATH 20",
+    "MATH 21"
+   ],
+   "count": 3,
+   "note": "AP/IB credit or placement can waive these: add them as taken courses. MATH 20 or equivalent is a prerequisite for ECON 50."
+  },
+  {
+   "id": "multi",
+   "label": "Multivariable math (MATH 51)",
+   "category": "Math & science",
+   "options": [
+    "MATH 51"
+   ],
+   "count": 1
+  },
+  {
+   "id": "analysis",
+   "label": "Real analysis (MATH 115)",
+   "category": "Math & science",
+   "options": [
+    "MATH 115"
+   ],
+   "count": 1
+  },
+  {
+   "id": "intro",
+   "label": "Principles of Economics (ECON 1)",
+   "category": "Major core",
+   "options": [
+    "ECON 1"
+   ],
+   "count": 1,
+   "note": "AP 5 on micro and macro (or IB HL 7) can petition to waive ECON 1."
+  },
+  {
+   "id": "price",
+   "label": "Price theory (ECON 50 or 50Q)",
+   "category": "Major core",
+   "options": [
+    "ECON 50",
+    "ECON 50Q"
+   ],
+   "count": 1
+  },
+  {
+   "id": "theory",
+   "label": "Intermediate micro and macro (ECON 51, 52)",
+   "category": "Major core",
+   "options": [
+    "ECON 51",
+    "ECON 52"
+   ],
+   "count": 2
+  },
+  {
+   "id": "prob",
+   "label": "Probability (STATS 117)",
+   "category": "Major core",
+   "options": [
+    "STATS 117"
+   ],
+   "count": 1
+  },
+  {
+   "id": "metrics",
+   "label": "Econometrics (ECON 102B, 102C)",
+   "category": "Major core",
+   "options": [
+    "ECON 102B",
+    "ECON 102C"
+   ],
+   "count": 2
+  },
+  {
+   "id": "game",
+   "label": "Game theory (ECON 160 or 180)",
+   "category": "Major core",
+   "options": [
+    "ECON 160",
+    "ECON 180"
+   ],
+   "count": 1
+  },
+  {
+   "id": "capstone",
+   "label": "Capstone / WIM (ECON 101 or honors thesis)",
+   "category": "Major core",
+   "options": [
+    "ECON 101"
+   ],
+   "count": 1,
+   "note": "Also requires a junior-year ePortfolio with your advisor."
+  },
+  {
+   "id": "field",
+   "label": "Field courses (5 ECON, 103+)",
+   "category": "Electives",
+   "subjects": [
+    "ECON"
+   ],
+   "minNumber": 103,
+   "count": 5
+  },
+  {
+   "id": "nonecon",
+   "label": "Non-economics electives (8 units, approved list)",
+   "category": "Electives",
+   "subjects": [
+    "CS",
+    "STATS",
+    "MATH",
+    "CME",
+    "MS&E",
+    "PUBLPOL",
+    "POLISCI",
+    "PHIL"
+   ],
+   "minNumber": 100,
+   "count": 2,
+   "note": "Approximation: the department publishes the approved list separately. CS 106B counts here starting 2026-27."
+  }
+ ]
+}

@@ -5,7 +5,8 @@
   "mse": "14.3701 Operations Research",
   "econ": "45.0601 Economics, General",
   "me": "14.1901 Mechanical Engineering",
-  "humbio": "26.0102 Biomedical Sciences, General"
+  "humbio": "26.0102 Biomedical Sciences, General",
+  "econbs": "45.0603 Econometrics and Quantitative Economics"
  },
  "industries": [
   "Entrepreneurship",
@@ -84,7 +85,8 @@
     "cs",
     "mse",
     "econ",
-    "humbio"
+    "humbio",
+    "econbs"
    ],
    "skills": [
     "Statistics",
@@ -113,25 +115,31 @@
    "majors": [
     "cs",
     "mse",
-    "me"
+    "me",
+    "econ",
+    "econbs",
+    "humbio"
    ],
    "skills": [
     "Product development",
     "User research",
     "Prototyping",
     "Data analysis",
+    "SQL/Databases",
     "Leadership",
     "Communication",
     "Teamwork"
    ],
    "courses": [
+    "CS 106A",
     "CS 147",
     "MS&E 180",
-    "ME 102",
+    "STATS 191",
+    "MS&E 178",
     "CS 194",
-    "MS&E 178"
+    "ME 102"
    ],
-   "timing": "APM programs recruit in junior fall. Show user-facing projects (CS 147, CS 194) and leadership by then."
+   "timing": "APM programs (Google, Meta, Microsoft, etc.) recruit in junior fall and screen for product sense, data fluency, and technical literacy. Non-CS majors should take CS 106A and a data course (STATS 191 or ECON 102B) by sophomore year, and show user-facing projects (CS 147, CS 194) plus leadership before applying."
   },
   {
    "id": "consult",
@@ -142,7 +150,8 @@
     "mse",
     "econ",
     "humbio",
-    "me"
+    "me",
+    "econbs"
    ],
    "skills": [
     "Problem structuring",
@@ -170,7 +179,8 @@
    "industry": "Finance & Consulting",
    "majors": [
     "econ",
-    "mse"
+    "mse",
+    "econbs"
    ],
    "skills": [
     "Financial modeling",
@@ -197,7 +207,8 @@
    "majors": [
     "cs",
     "mse",
-    "econ"
+    "econ",
+    "econbs"
    ],
    "skills": [
     "Probability",
@@ -224,7 +235,8 @@
    "industry": "Finance & Consulting",
    "majors": [
     "mse",
-    "econ"
+    "econ",
+    "econbs"
    ],
    "skills": [
     "Optimization",
@@ -248,7 +260,8 @@
    "soc": "19-3011",
    "industry": "Policy & Research",
    "majors": [
-    "econ"
+    "econ",
+    "econbs"
    ],
    "skills": [
     "Econometrics",
@@ -274,7 +287,8 @@
    "industry": "Policy & Research",
    "majors": [
     "econ",
-    "humbio"
+    "humbio",
+    "econbs"
    ],
    "skills": [
     "Policy analysis",
@@ -405,7 +419,8 @@
    "industry": "Healthcare & Biotech",
    "majors": [
     "humbio",
-    "econ"
+    "econ",
+    "econbs"
    ],
    "skills": [
     "Epidemiology",
@@ -457,7 +472,8 @@
     "mse",
     "me",
     "econ",
-    "humbio"
+    "humbio",
+    "econbs"
    ],
    "skills": [
     "Entrepreneurship",

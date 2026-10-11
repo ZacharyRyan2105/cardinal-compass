@@ -52,7 +52,7 @@ The dashboard shows the plan as a colorful grid. Hover any class to see hours/we
 | **Export** the plan as CSV or PDF | `app/api/export` |
 | Profile and plan persisted in Supabase, so you see your info whenever you log in | `lib/db.ts`, `supabase/migrations/001_init.sql` |
 
-**Supported majors (5):** Computer Science (BS, AI track), Management Science & Engineering (BS), Economics (BA), Mechanical Engineering (BS), Human Biology (BA).
+**Supported majors (6):** Computer Science (BS, AI track), Management Science & Engineering (BS), Economics (BA), Economics (BS), Mechanical Engineering (BS), Human Biology (BA).
 
 ---
 
@@ -102,7 +102,7 @@ data/
   ai-estimates.json     offline AI estimates (hrs/week, difficulty, skills) for the 2,542 non-reference courses
   course-hours.json     ★ reference courseload table: hrs/week for 74 popular courses
   prereq-overrides.json prerequisite chains that descriptions don't state parseably
-  majors/*.json         5 major requirement specs
+  majors/*.json         6 major requirement specs
   ways.json             WAYS / PWR / COLLEGE / Language requirements
   careers.json          major → career (SOC) → key skills, signature courses, internship timing
 scripts/                scrape, enrich, seed, eval:hours, make-sample
@@ -123,7 +123,7 @@ samples/                sample-coursework.xlsx (messy Axess-style export to test
 
 **Prerequisites** combine three sources:
 - codes parsed from course descriptions,
-- `data/prereq-overrides.json`, a curated file for chains that descriptions don't state parseably (e.g. PHYSICS 41 → 43),
+- `data/prereq-overrides.json`, a curated file for chains that descriptions don't state parseably (e.g. PHYSICS 41 → 43). An entry can be a group of alternatives (ECON 102B needs ECON 102A *or* STATS 117), and a missing prerequisite is auto-added only when no alternative is planned,
 - automatic sequence rules (ME 170A → 170B → 170C; SPANLANG 1 → 2 → 3).
 
 Prerequisites only constrain order when both courses are in the plan.
@@ -173,7 +173,7 @@ It estimated hrs/week (with a range), difficulty, and 3–5 employer-recognizabl
 AP/transfer credit is entered as taken courses.
 
 ### 3.4 Careers: O\*NET, NCES CIP–SOC crosswalk, Lightcast
-`data/careers.json` maps each major's CIP code (e.g. CS = 11.0701) to occupations using SOC codes in the style of the NCES CIP–SOC crosswalk (e.g. Software Engineer 15-1252, Management Analyst 13-1111, Mechanical Engineer 17-2141). Each occupation has employer key skills in the style of O\*NET and Lightcast, signature courses, and internship-timing guidance. There are 17 careers across 7 industries. This is a hand-curated static mapping for the prototype; a production version would call the O\*NET Web Services and Lightcast Skills APIs.
+`data/careers.json` maps each major's CIP code (e.g. CS = 11.0701, Economics BS = 45.0603) to occupations using SOC codes in the style of the NCES CIP–SOC crosswalk (e.g. Software Engineer 15-1252, Management Analyst 13-1111, Mechanical Engineer 17-2141). Each occupation has employer key skills in the style of O\*NET and Lightcast, signature courses, and internship-timing guidance. There are 17 careers across 7 industries. This is a hand-curated static mapping for the prototype; a production version would call the O\*NET Web Services and Lightcast Skills APIs.
 
 ---
 
@@ -376,3 +376,4 @@ Updated after each build step.
 | 2026-10-11 | 14. Chat reliability | Live test: 11 chat messages for $0.0097 total (~$0.0009 each; plan build $0.0015). Added: one corrective round when the model claims an edit without calling a tool; action summaries instead of a bare "Done!"; auto-adding missing curated prerequisites in plan generation (Gemini had picked CS 106B without CS 106A); a prerequisite warning on `add_course` |
 | 2026-10-11 | 15. Deploy | Private GitHub repo (collaborator: henryrobbins); Vercel production deploy at https://cardinal-compass.vercel.app with all env vars; GitHub ↔ Vercel auto-deploy on push |
 | 2026-10-11 | 16. Visual redesign | Production look: removed emojis app-wide; Inter typeface; Stanford warm-neutral surfaces with Cardinal red replacing purple; muted department-tinted course cards; compact plan grid; CC monogram logo; neutral product copy; SVG icon set; automatic dark mode via design tokens |
+| 2026-10-11 | 17. Econ BS + PM | Added the Economics BS (85 units: BA core plus STATS 117, ECON 102C, ECON 160/180, MATH 115, non-econ electives, per the department's 2026-27 requirements); Product Manager career opened to all majors with non-CS-friendly courses (CS 106A, STATS 191) and APM timing; prerequisite overrides support any-of groups |

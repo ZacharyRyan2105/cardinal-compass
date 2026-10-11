@@ -156,8 +156,9 @@ export function placeAll(existing: PlanItem[], desired: Desired[], opts: FitOpti
 /** Curated prerequisites of `code` that aren't in `have` (recursively), earliest first. */
 export function missingPrereqs(code: string, have: Set<string>, seen = new Set<string>()): string[] {
   const out: string[] = [];
-  for (const p of CURATED_PREREQS.get(code) ?? []) {
-    if (have.has(p) || seen.has(p)) continue;
+  for (const group of CURATED_PREREQS.get(code) ?? []) {
+    if (group.some((p) => have.has(p) || seen.has(p))) continue; // any one alternative satisfies the group
+    const p = group[0];
     seen.add(p);
     out.push(...missingPrereqs(p, have, seen), p);
   }
