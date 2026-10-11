@@ -1,28 +1,37 @@
+"use client";
+
 import Link from "next/link";
-import { UserMenu } from "./AuthBits";
+import { usePathname } from "next/navigation";
+import Logo from "./Logo";
 
 const links = [
-  { href: "/dashboard", label: "🗓️ Plan" },
-  { href: "/career", label: "🚀 Career fit" },
-  { href: "/professors", label: "⭐ Professors" },
-  { href: "/onboarding", label: "✏️ Profile" },
+  { href: "/dashboard", label: "Plan" },
+  { href: "/career", label: "Career fit" },
+  { href: "/professors", label: "Professors" },
+  { href: "/onboarding", label: "Profile" },
 ];
 
-export default function NavBar() {
+export default function NavBar({ userMenu }: { userMenu: React.ReactNode }) {
+  const path = usePathname();
   return (
-    <header className="sticky top-0 z-30 border-b-2 border-line bg-background/90 backdrop-blur">
-      <div className="mx-auto flex max-w-[1500px] items-center gap-4 px-4 py-2.5">
-        <Link href="/dashboard" className="font-display text-xl font-semibold text-cardinal wiggle">
-          🌲 Cardinal Compass
-        </Link>
-        <nav className="flex flex-1 flex-wrap gap-1">
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} className="rounded-full px-3 py-1 text-sm font-bold text-muted hover:bg-white hover:text-foreground">
-              {l.label}
-            </Link>
-          ))}
+    <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
+      <div className="mx-auto flex h-14 max-w-[1500px] items-center gap-6 px-4">
+        <Logo href="/dashboard" />
+        <nav className="flex flex-1 gap-1">
+          {links.map((l) => {
+            const active = path === l.href;
+            return (
+              <Link
+                key={l.href}
+                href={l.href}
+                className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${active ? "bg-surface-2 text-foreground" : "text-muted hover:text-foreground"}`}
+              >
+                {l.label}
+              </Link>
+            );
+          })}
         </nav>
-        <UserMenu />
+        {userMenu}
       </div>
     </header>
   );

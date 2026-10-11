@@ -4,6 +4,7 @@ import { DndContext, PointerSensor, useSensor, useSensors, type DragEndEvent } f
 import { useCallback, useRef, useState } from "react";
 import type { ViewModel } from "@/lib/planTools";
 import type { Quarter } from "@/lib/types";
+import { DownloadIcon, RefreshIcon } from "../Icons";
 import ChatPanel from "./ChatPanel";
 import CourseHoverCard from "./CourseHoverCard";
 import PlanGrid from "./PlanGrid";
@@ -14,7 +15,7 @@ interface Toast {
   kind: "ok" | "warn" | "error";
 }
 
-export default function Dashboard({ initial, greeting, careerTitle }: { initial: ViewModel; greeting: string; careerTitle?: string }) {
+export default function Dashboard({ initial, greeting, subtitle, careerTitle }: { initial: ViewModel; greeting: string; subtitle?: string; careerTitle?: string }) {
   const [vm, setVm] = useState(initial);
   const [tab, setTab] = useState<"chat" | "reqs">("chat");
   const [hover, setHover] = useState<{ code: string; rect: DOMRect; pinned: boolean } | null>(null);
@@ -35,7 +36,7 @@ export default function Dashboard({ initial, greeting, careerTitle }: { initial:
     if (!res.ok) return flash({ text: data.error ?? "Something went wrong", kind: "error" });
     setVm(data.view);
     const r = data.result;
-    flash({ text: r.ok ? `${r.message}${r.warning ? ` ⚠️ ${r.warning}` : ""}` : r.message, kind: !r.ok ? "error" : r.warning ? "warn" : "ok" });
+    flash({ text: r.ok ? `${r.message}${r.warning ? ` Note: ${r.warning}` : ""}` : r.message, kind: !r.ok ? "error" : r.warning ? "warn" : "ok" });
     return r;
   }
 
@@ -74,7 +75,7 @@ export default function Dashboard({ initial, greeting, careerTitle }: { initial:
     const gen = await res.json();
     const view = await (await fetch("/api/plan")).json();
     setVm({ ...view, profile: { ...view.profile, planSummary: gen.summary } });
-    flash({ text: gen.usedAI ? "✨ Fresh AI-built plan!" : `Plan rebuilt with the built-in scheduler.${gen.aiNote ? ` ${gen.aiNote}` : ""}`, kind: gen.usedAI ? "ok" : "warn" });
+    flash({ text: gen.usedAI ? "Plan rebuilt." : `Plan rebuilt with the built-in scheduler.${gen.aiNote ? ` ${gen.aiNote}` : ""}`, kind: gen.usedAI ? "ok" : "warn" });
   }
 
   async function toggleStar(prof: string) {
@@ -82,7 +83,7 @@ export default function Dashboard({ initial, greeting, careerTitle }: { initial:
     const res = await fetch("/api/professors", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: prof, starred: on }) });
     const data = await res.json();
     setVm({ ...vm, profile: { ...vm.profile, starredProfessors: data.starredProfessors } });
-    flash({ text: on ? `⭐ Starred ${prof}. The planner will favor their courses.` : `Unstarred ${prof}.`, kind: "ok" });
+    flash({ text: on ? `Saved ${prof}. The planner will favor their courses.` : `Removed ${prof} from saved professors.`, kind: "ok" });
   }
 
   const askAI = (prompt: string) => {
@@ -92,38 +93,38 @@ export default function Dashboard({ initial, greeting, careerTitle }: { initial:
 
   const p = vm.profile;
   const quarters: Quarter[] = p.includeSummer ? ["Aut", "Win", "Spr", "Sum"] : ["Aut", "Win", "Spr"];
-  const planned = vm.items.filter((i) => i.status === "planned");
   const hoverItem = hover && vm.items.find((i) => i.courseCode === hover.code);
   const hoverCourse = hover && vm.courses[hover.code];
   const heavy = vm.openSlots.filter((s) => vm.items.filter((i) => i.year === s.year && i.quarter === s.quarter).reduce((a, i) => a + (vm.courses[i.courseCode]?.hrsWeek ?? 0), 0) > p.targetHours).length;
 
   return (
-    <div className="mx-auto grid w-full max-w-[1500px] flex-1 gap-4 px-4 py-4 lg:grid-cols-[minmax(0,1fr)_400px]">
-      <main className="min-w-0 space-y-4">
-        <section className="card flex flex-wrap items-center gap-4 p-5" style={{ background: "linear-gradient(120deg,#fff3e8,#f6efff 55%,#eef4ff)" }}>
-          <div className="min-w-[260px] flex-1">
-            <h1 className="font-display text-3xl font-semibold">
-              Hi {greeting}! 🌲 Here&apos;s your plan ✨
-            </h1>
-            <p className="mt-1 max-w-3xl text-sm text-foreground/80">{p.planSummary}</p>
+    <div className="mx-auto grid w-full max-w-[1500px] flex-1 gap-4 px-4 py-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <main className="min-w-0 space-y-3">
+        <section className="card p-4">
+          <div className="flex flex-wrap items-start gap-4">
+            <div className="min-w-[260px] flex-1">
+              <h1 className="text-xl font-semibold tracking-tight">Four-year plan</h1>
+              <p className="text-sm text-muted">{[greeting, subtitle].filter(Boolean).join(" · ")}</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button className="btn btn-primary" onClick={regenerate} disabled={regenerating}>
+                <RefreshIcon className={`h-3.5 w-3.5 ${regenerating ? "animate-spin" : ""}`} /> {regenerating ? "Rebuilding…" : "Rebuild plan"}
+              </button>
+              <a className="btn btn-ghost" href="/api/export?format=csv">
+                <DownloadIcon className="h-3.5 w-3.5" /> CSV
+              </a>
+              <a className="btn btn-ghost" href="/api/export?format=pdf">
+                <DownloadIcon className="h-3.5 w-3.5" /> PDF
+              </a>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Stat emoji="🎯" label="Career" value={careerTitle ?? "—"} />
-            <Stat emoji="✅" label="Requirements" value={`${vm.report.satisfiedCount}/${vm.report.totalCount}`} />
-            <Stat emoji="🎓" label="Units" value={`${vm.report.units.planned}/${vm.report.units.required}`} />
-            <Stat emoji="⏱️" label="Max load" value={`${p.targetHours}h/wk`} />
-          </div>
-          <div className="flex w-full flex-wrap gap-2">
-            <button className="btn btn-primary text-sm" onClick={regenerate} disabled={regenerating}>
-              {regenerating ? "🧠 Rebuilding…" : "✨ Rebuild plan"}
-            </button>
-            <a className="btn btn-ghost text-sm" href="/api/export?format=csv">⬇️ CSV</a>
-            <a className="btn btn-ghost text-sm" href="/api/export?format=pdf">⬇️ PDF</a>
-            <span className="ml-auto self-center text-xs font-bold text-muted">
-              {planned.length} planned · drag cards to move · hover for details
-              {heavy > 0 && <span className="ml-2 text-[#c0392b]">🔥 {heavy} quarter{heavy > 1 ? "s" : ""} over target</span>}
-            </span>
-          </div>
+          <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-4">
+            <Stat label="Career" value={careerTitle ?? "—"} />
+            <Stat label="Requirements" value={`${vm.report.satisfiedCount} of ${vm.report.totalCount}`} />
+            <Stat label="Units" value={`${vm.report.units.planned} / ${vm.report.units.required}`} />
+            <Stat label="Max load" value={`${p.targetHours} h/wk`} warn={heavy > 0 ? `${heavy} quarter${heavy > 1 ? "s" : ""} over` : undefined} />
+          </dl>
+          {p.planSummary && <p className="mt-3 max-w-4xl text-sm leading-relaxed text-muted">{p.planSummary}</p>}
         </section>
 
         <DndContext id="plan-grid" sensors={sensors} onDragEnd={onDragEnd} onDragStart={() => setHover(null)}>
@@ -138,22 +139,23 @@ export default function Dashboard({ initial, greeting, careerTitle }: { initial:
             handlers={handlers}
           />
         </DndContext>
+        <p className="px-1 text-xs text-muted">Drag courses between quarters. Hover a course for details; click to pin it and swap or remove.</p>
       </main>
 
-      <aside className="card flex h-[calc(100vh-90px)] flex-col overflow-hidden lg:sticky lg:top-[70px]">
-        <div className="flex gap-1 border-b-2 border-line p-2">
+      <aside className="card flex h-[calc(100vh-88px)] flex-col overflow-hidden lg:sticky lg:top-[72px]">
+        <div className="flex border-b border-line px-2">
           {(["chat", "reqs"] as const).map((t) => (
-            <button key={t} onClick={() => setTab(t)} className={`flex-1 rounded-full py-1.5 text-sm font-extrabold ${tab === t ? "bg-accent text-white" : "text-muted hover:bg-[#f8f4ff]"}`}>
-              {t === "chat" ? "💬 Planning chat" : `✅ Requirements (${vm.report.satisfiedCount}/${vm.report.totalCount})`}
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              className={`-mb-px border-b-2 px-3 py-2.5 text-sm font-medium ${tab === t ? "border-accent text-foreground" : "border-transparent text-muted hover:text-foreground"}`}
+            >
+              {t === "chat" ? "Assistant" : `Requirements ${vm.report.satisfiedCount}/${vm.report.totalCount}`}
             </button>
           ))}
         </div>
         <div className={`min-h-0 flex-1 ${tab === "chat" ? "flex flex-col" : "hidden"}`}>
-          <ChatPanel
-            register={(fn) => (chatSend.current = fn)}
-            onPlanChanged={(view) => setVm(view)}
-            greeting={greeting}
-          />
+          <ChatPanel register={(fn) => (chatSend.current = fn)} onPlanChanged={(view) => setVm(view)} />
         </div>
         {tab === "reqs" && (
           <div className="min-h-0 flex-1 overflow-auto p-3">
@@ -188,7 +190,8 @@ export default function Dashboard({ initial, greeting, careerTitle }: { initial:
 
       {toast && (
         <div
-          className={`fixed bottom-5 left-1/2 z-[60] max-w-xl -translate-x-1/2 rounded-full px-5 py-2.5 text-sm font-bold shadow-lg pop ${toast.kind === "error" ? "bg-[#ffe7e5] text-[#a8352a]" : toast.kind === "warn" ? "bg-[#fff3d6] text-[#8a5c00]" : "bg-[#e5f7ea] text-[#22703c]"}`}
+          role="status"
+          className={`fixed bottom-5 left-1/2 z-[60] max-w-xl -translate-x-1/2 rounded-md border px-4 py-2.5 text-sm shadow-lg fade-in ${toast.kind === "error" ? "border-bad/30 bg-bad-soft text-bad" : toast.kind === "warn" ? "border-warn/30 bg-warn-soft text-warn" : "border-line bg-surface text-foreground"}`}
         >
           {toast.text}
         </div>
@@ -197,13 +200,14 @@ export default function Dashboard({ initial, greeting, careerTitle }: { initial:
   );
 }
 
-function Stat({ emoji, label, value }: { emoji: string; label: string; value: string }) {
+function Stat({ label, value, warn }: { label: string; value: string; warn?: string }) {
   return (
-    <div className="rounded-2xl border-2 border-white/70 bg-white/70 px-3 py-1.5">
-      <div className="text-[10px] font-extrabold tracking-wide text-muted">
-        {emoji} {label.toUpperCase()}
-      </div>
-      <div className="text-sm font-black">{value}</div>
+    <div className="bg-surface px-3 py-2">
+      <dt className="label">{label}</dt>
+      <dd className="mt-0.5 truncate text-sm font-semibold">
+        {value}
+        {warn && <span className="ml-2 text-xs font-medium text-bad">{warn}</span>}
+      </dd>
     </div>
   );
 }

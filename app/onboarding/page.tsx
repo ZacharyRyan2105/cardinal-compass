@@ -1,4 +1,4 @@
-import NavBar from "@/components/NavBar";
+import AppNav from "@/components/AppNav";
 import OnboardingWizard from "@/components/OnboardingWizard";
 import { getDisplayName, requireUserId } from "@/lib/auth";
 import { CAREERS, INDUSTRIES, MAJORS, getCourse } from "@/lib/catalog";
@@ -10,8 +10,8 @@ export default async function OnboardingPage() {
   const title = (code: string) => getCourse(code)?.title ?? "(not in current catalog)";
 
   return (
-    <div className="flex flex-1 flex-col bg-dots">
-      {profile?.onboarded && <NavBar />}
+    <div className="flex flex-1 flex-col">
+      {profile?.onboarded && <AppNav />}
       <OnboardingWizard
         isEdit={Boolean(profile?.onboarded)}
         initial={{

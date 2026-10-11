@@ -130,7 +130,7 @@ const CLAIMS_EDIT = /\b(i('ve| have)?|i just)\s+(moved|added|removed|swapped|sch
 /** Reply text when the model returns no text: describe what actually happened instead of a bare "Done!". */
 function summarize(actions: ChatAction[]): string {
   if (!actions.length) return "Sorry, I didn't catch that. Could you rephrase? For example: \"move CS 106B to sophomore winter\".";
-  return actions.map((a) => (a.ok ? `✓ ${a.message}` : `✗ ${a.message}`)).join("\n");
+  return actions.map((a) => (a.ok ? a.message : `Could not complete: ${a.message}`)).join("\n");
 }
 
 const noAI = (reply: string) => ({ reply, actions: [] as ChatAction[], changed: false, profileChanged: false });
@@ -138,14 +138,14 @@ const noAI = (reply: string) => ({ reply, actions: [] as ChatAction[], changed: 
 export async function runChat(state: PlanState, history: ChatMessage[], userText: string) {
   if (!geminiEnabled) {
     return noAI(
-      "I need an AI key to chat 🙈. Add `STANFORD_AI_API_KEY` (or `GEMINI_API_KEY`) to `.env.local` (see the README). Until then you can still drag courses between quarters, use **Find similar** on any course, and click **✨ Rebuild plan**.",
+      "The assistant is not configured. Add `STANFORD_AI_API_KEY` (or `GEMINI_API_KEY`) to `.env.local` (see the README). Until then you can still drag courses between quarters, use **Find similar** on any course, and click **Rebuild plan**.",
     );
   }
   let meter: Awaited<ReturnType<typeof startAiAction>>;
   try {
     meter = await startAiAction(state.profile.userId, "chat");
   } catch (e) {
-    if (e instanceof AiLimitError) return noAI(`⏸️ ${e.message} You can still drag courses, use **Find similar**, and the requirement tracker.`);
+    if (e instanceof AiLimitError) return noAI(`${e.message} You can still drag courses, use **Find similar**, and the requirement tracker.`);
     throw e;
   }
 
@@ -198,7 +198,7 @@ export async function runChat(state: PlanState, history: ChatMessage[], userText
         const name = call.name ?? "";
         const { output, op } = runTool(state, name, call.args ?? {});
         if (op) {
-          actions.push({ tool: name, args: call.args ?? {}, ok: op.ok, message: op.message + (op.warning ? ` ⚠️ ${op.warning}` : "") });
+          actions.push({ tool: name, args: call.args ?? {}, ok: op.ok, message: op.message + (op.warning ? ` Note: ${op.warning}` : "") });
           if (op.ok && EDIT_TOOLS.has(name)) changed = true;
           if (op.ok && name === "set_target_hours") profileChanged = true;
         }

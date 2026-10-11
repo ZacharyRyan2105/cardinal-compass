@@ -3,14 +3,16 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-/** Small "+ Add" button that auto-places a course into the plan. */
+/** Small "Add" button that auto-places a course into the plan. */
 export default function AddCourseButton({ code }: { code: string }) {
   const router = useRouter();
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
   const [msg, setMsg] = useState("");
+  const cls =
+    state === "done" ? "border-ok/30 text-ok" : state === "error" ? "border-bad/30 text-bad" : "border-line text-accent-text hover:bg-surface-2";
   return (
     <button
-      className={`chip ml-auto shrink-0 border-2 ${state === "done" ? "border-[#9fdcb1] bg-[#e5f7ea] text-[#22703c]" : state === "error" ? "border-[#ffb0a8] bg-[#ffe7e5] text-[#a8352a]" : "border-line bg-white text-accent hover:border-accent"}`}
+      className={`ml-auto shrink-0 rounded border px-2 py-0.5 text-xs font-medium ${cls}`}
       disabled={state === "busy" || state === "done"}
       title={msg}
       onClick={async () => {
@@ -22,7 +24,7 @@ export default function AddCourseButton({ code }: { code: string }) {
         if (data.result?.ok) router.refresh();
       }}
     >
-      {state === "busy" ? "…" : state === "done" ? "Added ✓" : state === "error" ? "No room" : "+ Add"}
+      {state === "busy" ? "Adding…" : state === "done" ? "Added" : state === "error" ? "No room" : "Add"}
     </button>
   );
 }

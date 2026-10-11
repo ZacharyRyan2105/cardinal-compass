@@ -1,16 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { deptStyle } from "@/lib/colors";
+import { deptVars } from "@/lib/colors";
+import { StarIcon, SwapIcon, TrashIcon, XIcon } from "../Icons";
 import type { Course, PlanItem } from "@/lib/types";
 import Difficulty from "./Difficulty";
 
 type Similar = Course & { why: string };
 
 const SOURCE_LABEL: Record<Course["hoursSource"], { text: string; cls: string; tip: string }> = {
-  reference: { text: "OnCourse data", cls: "bg-[#e5f7ea] text-[#22703c]", tip: "Mean weekly hours from OnCourse course evaluations" },
-  estimate: { text: "AI estimate", cls: "bg-[#f1e9ff] text-[#5b36b8]", tip: "AI estimate calibrated against 74 OnCourse-verified courses" },
-  formula: { text: "Formula estimate", cls: "bg-[#fff3d6] text-[#8a5c00]", tip: "units × rate formula, calibrated per department" },
+  reference: { text: "OnCourse data", cls: "bg-ok-soft text-ok", tip: "Mean weekly hours from OnCourse course evaluations" },
+  estimate: { text: "Estimate", cls: "bg-surface-2 text-muted", tip: "AI estimate calibrated against 74 OnCourse-verified courses" },
+  formula: { text: "Formula estimate", cls: "bg-warn-soft text-warn", tip: "units × rate formula, calibrated per department" },
 };
 
 export default function CourseHoverCard({
@@ -40,7 +41,6 @@ export default function CourseHoverCard({
 }) {
   const [similar, setSimilar] = useState<Similar[] | null>(null);
   const [loading, setLoading] = useState(false);
-  const st = deptStyle(course.subject);
   const src = SOURCE_LABEL[course.hoursSource];
   const taken = item.status === "taken";
 
@@ -61,79 +61,76 @@ export default function CourseHoverCard({
 
   return (
     <div
-      className="fixed z-50 overflow-auto rounded-3xl border-2 bg-white p-4 shadow-2xl pop"
-      style={{ left, top: Math.max(8, top), width, maxHeight, borderColor: st.border }}
+      className="fixed z-50 overflow-auto rounded-lg border border-line bg-surface p-4 shadow-xl fade-in"
+      style={{ left, top: Math.max(8, top), width, maxHeight }}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
     >
       <div className="flex items-start gap-2">
-        <div className="flex-1">
-          <div className="chip" style={{ background: st.bg, color: st.text }}>
-            {st.emoji} {course.code}
+        <div className="min-w-0 flex-1">
+          <div className="dept-code text-xs font-semibold" style={deptVars(course.subject)}>
+            {course.code}
           </div>
-          <h3 className="font-display mt-1 text-lg font-semibold leading-tight">{course.title}</h3>
+          <h3 className="mt-0.5 font-semibold leading-snug">{course.title}</h3>
         </div>
         {pinned && (
-          <button onClick={onClose} className="text-xl font-black text-muted hover:text-foreground" aria-label="Close">
-            ×
+          <button onClick={onClose} className="rounded p-1 text-muted hover:bg-surface-2 hover:text-foreground" aria-label="Close">
+            <XIcon />
           </button>
         )}
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
-        <div className="rounded-2xl bg-[#faf7ff] p-2">
-          <div className="text-[11px] font-bold text-muted">⏱️ HOURS / WEEK</div>
-          <div className="text-xl font-black">
-            {course.hrsWeek}
-            <span className="text-xs font-bold text-muted">
-              {" "}
-              ({course.hrsLow ?? "?"}–{course.hrsHigh ?? "?"})
-            </span>
-          </div>
-          <span className={`chip mt-0.5 text-[10px] ${src.cls}`} title={src.tip}>
-            {src.text}
-          </span>
+      <dl className="mt-3 grid grid-cols-3 gap-px overflow-hidden rounded-md border border-line bg-line text-sm">
+        <div className="bg-surface p-2">
+          <dt className="label">Hrs / week</dt>
+          <dd className="mt-0.5 font-semibold">
+            {course.hrsWeek} <span className="text-xs font-normal text-muted">({course.hrsLow ?? "?"}–{course.hrsHigh ?? "?"})</span>
+          </dd>
         </div>
-        <div className="rounded-2xl bg-[#faf7ff] p-2">
-          <div className="text-[11px] font-bold text-muted">🎯 DIFFICULTY</div>
-          <div className="mt-1">
-            <Difficulty value={course.difficulty} size={10} />
-          </div>
-          <div className="mt-1 text-xs font-bold text-muted">
-            {course.unitsMin === course.unitsMax ? course.unitsMax : `${course.unitsMin}–${course.unitsMax}`} units · {course.terms.join("/")}
-          </div>
+        <div className="bg-surface p-2">
+          <dt className="label">Difficulty</dt>
+          <dd className="mt-1.5"><Difficulty value={course.difficulty} size={7} /></dd>
         </div>
+        <div className="bg-surface p-2">
+          <dt className="label">Units</dt>
+          <dd className="mt-0.5 font-semibold">{course.unitsMin === course.unitsMax ? course.unitsMax : `${course.unitsMin}–${course.unitsMax}`}</dd>
+        </div>
+      </dl>
+      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
+        <span className={`chip ${src.cls}`} title={src.tip}>{src.text}</span>
+        <span>Offered {course.terms.join(", ")}</span>
+        {course.anchors && course.anchors.length > 0 && <span>· compared to {course.anchors.join(", ")}</span>}
       </div>
-      {course.anchors && course.anchors.length > 0 && (
-        <p className="mt-1 text-[11px] text-muted">Estimated by comparison to {course.anchors.join(", ")}.</p>
-      )}
 
-      <Section title="🛠️ Key skills">
-        <div className="flex flex-wrap gap-1">
-          {course.skills.length ? course.skills.map((s) => <span key={s} className="chip bg-[#eef4ff] text-[#2b4fa8]">{s}</span>) : <span className="text-muted">n/a</span>}
-        </div>
+      <Section title="Key skills">
+        {course.skills.length ? (
+          <div className="flex flex-wrap gap-1">{course.skills.map((s) => <span key={s} className="chip">{s}</span>)}</div>
+        ) : (
+          <span className="text-sm text-muted">Not available</span>
+        )}
       </Section>
 
-      <Section title="🔗 Prerequisites">
+      <Section title="Prerequisites">
         {course.prereqs.length ? (
-          <div className="flex flex-wrap gap-1">
-            {course.prereqs.map((p) => (
-              <span key={p} className="chip bg-[#f2eff8] text-muted">{p}</span>
-            ))}
-          </div>
+          <div className="flex flex-wrap gap-1">{course.prereqs.map((p) => <span key={p} className="chip">{p}</span>)}</div>
         ) : (
           <span className="text-sm text-muted">{course.prereqText || "None listed"}</span>
         )}
       </Section>
 
-      <Section title="👩‍🏫 Professor">
+      <Section title="Instructors">
         {course.instructors.length ? (
           <div className="flex flex-wrap gap-1">
             {course.instructors.map((p) => {
               const on = starred.includes(p);
               return (
-                <button key={p} onClick={() => onToggleStar(p)} className={`chip border-2 ${on ? "border-[#f6dd7c] bg-[#fff8d9] text-[#8a6b00]" : "border-line bg-white text-foreground"}`} title={on ? "Unstar" : "Star this professor: the AI will favor their courses"}>
-                  {on ? "⭐" : "☆"} {p}
+                <button
+                  key={p}
+                  onClick={() => onToggleStar(p)}
+                  className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-xs ${on ? "border-warn/40 bg-warn-soft text-warn" : "border-line hover:bg-surface-2"}`}
+                  title={on ? "Remove from saved professors" : "Save professor: the planner will favor their courses"}
+                >
+                  <StarIcon filled={on} className="h-3 w-3" /> {p}
                 </button>
               );
             })}
@@ -144,58 +141,51 @@ export default function CourseHoverCard({
       </Section>
 
       {course.ways.length > 0 && (
-        <Section title="🧩 Requirements">
-          <div className="flex flex-wrap gap-1">
-            {course.ways.map((w) => (
-              <span key={w} className="chip bg-[#fff0e0] text-[#a5560b]">{w}</span>
-            ))}
-          </div>
+        <Section title="Satisfies">
+          <div className="flex flex-wrap gap-1">{course.ways.map((w) => <span key={w} className="chip">{w}</span>)}</div>
         </Section>
       )}
 
       {item.rationale && (
-        <Section title="💡 Why this quarter">
-          <p className="text-sm">{item.rationale}</p>
+        <Section title="Why this quarter">
+          <p className="text-sm leading-relaxed">{item.rationale}</p>
         </Section>
       )}
 
       {!taken && (
-        <div className="mt-3 border-t-2 border-line pt-3">
-          {!pinned && <p className="mb-2 text-[11px] text-muted">Click the card to pin this panel and swap or remove.</p>}
+        <div className="mt-3 border-t border-line pt-3">
+          {!pinned && <p className="mb-2 text-[11px] text-muted">Click the course to pin this panel.</p>}
           <div className="flex gap-2">
-            <button className="btn btn-ghost px-3 py-1 text-sm" onClick={loadSimilar} disabled={loading}>
-              🔄 {loading ? "Finding…" : "Find similar"}
+            <button className="btn btn-ghost btn-sm" onClick={loadSimilar} disabled={loading}>
+              <SwapIcon className="h-3.5 w-3.5" /> {loading ? "Finding…" : "Find similar"}
             </button>
-            <button className="btn btn-ghost px-3 py-1 text-sm text-cardinal" onClick={onRemove}>
-              🗑️ Remove
+            <button className="btn btn-ghost btn-sm text-bad" onClick={onRemove}>
+              <TrashIcon className="h-3.5 w-3.5" /> Remove
             </button>
           </div>
           {similar && (
-            <div className="mt-2 space-y-1.5">
+            <div className="mt-2 space-y-1">
               {similar.length === 0 && <p className="text-sm text-muted">No close alternatives found.</p>}
-              {similar.map((s) => {
-                const ss = deptStyle(s.subject);
-                return (
-                  <div key={s.code} className="flex items-center gap-2 rounded-2xl border-2 border-line p-2">
-                    <div className="min-w-0 flex-1">
-                      <div className="text-sm font-extrabold" style={{ color: ss.text }}>
-                        {ss.emoji} {s.code} <span className="font-semibold text-foreground">{s.title}</span>
-                      </div>
-                      <div className="text-[11px] text-muted">
-                        {s.hrsWeek}h/wk · diff {s.difficulty} · {s.terms.join("/")} · {s.why}
-                      </div>
+              {similar.map((s) => (
+                <div key={s.code} className="flex items-center gap-2 rounded-md border border-line p-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-sm">
+                      <span className="dept-code font-semibold" style={deptVars(s.subject)}>{s.code}</span> {s.title}
                     </div>
-                    <button className="btn btn-primary px-2.5 py-1 text-xs" onClick={() => onSwap(s.code)}>
-                      Swap
-                    </button>
+                    <div className="text-[11px] text-muted">
+                      {s.hrsWeek} h/wk · difficulty {s.difficulty} · {s.terms.join("/")} · {s.why}
+                    </div>
                   </div>
-                );
-              })}
+                  <button className="btn btn-primary btn-sm" onClick={() => onSwap(s.code)}>
+                    Swap
+                  </button>
+                </div>
+              ))}
             </div>
           )}
         </div>
       )}
-      <p className="mt-3 line-clamp-4 text-[11.5px] text-muted">{course.description}</p>
+      <p className="mt-3 line-clamp-4 text-xs leading-relaxed text-muted">{course.description}</p>
     </div>
   );
 }
@@ -203,7 +193,7 @@ export default function CourseHoverCard({
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="mt-3">
-      <div className="mb-1 text-[11px] font-extrabold tracking-wide text-muted">{title.toUpperCase()}</div>
+      <div className="label mb-1">{title}</div>
       {children}
     </div>
   );

@@ -48,8 +48,8 @@ export async function GET(req: Request) {
     head: [header.slice(0, 8)],
     body: rows.map((r) => r.slice(0, 8)),
     styles: { fontSize: 8, cellPadding: 3 },
-    headStyles: { fillColor: [124, 92, 255] },
-    alternateRowStyles: { fillColor: [248, 244, 255] },
+    headStyles: { fillColor: [140, 21, 21] },
+    alternateRowStyles: { fillColor: [247, 246, 242] },
   });
   const unmet = vm.report.missing.map((m) => m.requirement.label);
   if (unmet.length) {

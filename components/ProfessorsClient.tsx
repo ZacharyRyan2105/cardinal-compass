@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import AddCourseButton from "./AddCourseButton";
+import { StarIcon } from "./Icons";
 import type { ProfessorInfo } from "@/lib/professors";
 
 export default function ProfessorsClient({
@@ -32,10 +33,10 @@ export default function ProfessorsClient({
 
   return (
     <main className="mx-auto w-full max-w-5xl space-y-4 px-4 py-6">
-      <section className="card p-6" style={{ background: "linear-gradient(120deg,#fff8d9,#fff3e8)" }}>
-        <h1 className="font-display text-3xl font-semibold">⭐ Professors you love</h1>
-        <p className="text-sm text-muted">Star professors and the planner (and chat) will favor their courses when picking electives and WAYS.</p>
-        <input className="input mt-4" placeholder="Search professors by name or course (e.g. Piech, CS 109)…" value={q} onChange={(e) => setQ(e.target.value)} />
+      <section className="card p-5">
+        <h1 className="text-2xl font-semibold tracking-tight">Saved professors</h1>
+        <p className="mt-1 text-sm text-muted">Save professors you like. The planner and assistant favor their courses when choosing electives and WAYS.</p>
+        <input className="input mt-4" placeholder="Search by professor name or course code" value={q} onChange={(e) => setQ(e.target.value)} />
         {q.trim() && (
           <div className="mt-3 space-y-2">
             {results.map((p) => (
@@ -47,27 +48,30 @@ export default function ProfessorsClient({
       </section>
 
       <section className="card p-5">
-        <h2 className="font-display text-xl font-semibold">Your starred professors ({starred.length})</h2>
+        <h2 className="font-semibold">Saved ({starred.length})</h2>
         <div className="mt-3 space-y-2">
           {starred.map((p) => (
             <ProfCard key={p.name} p={p} on onToggle={() => toggle(p)} planCodes={planCodes} />
           ))}
-          {starred.length === 0 && <p className="text-sm text-muted">None yet. Search above, or star a professor from any course&apos;s hover card on your plan.</p>}
+          {starred.length === 0 && <p className="text-sm text-muted">No saved professors yet. Search above, or save one from a course&apos;s details panel on your plan.</p>}
         </div>
       </section>
 
       <section className="card p-5">
-        <h2 className="font-display text-xl font-semibold">👩‍🏫 Teaching courses in your plan</h2>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {inPlan.map((p) => (
-            <button
-              key={p.name}
-              onClick={() => toggle({ name: p.name, courses: [] })}
-              className={`chip border-2 text-sm ${isStarred(p.name) ? "border-[#f6dd7c] bg-[#fff8d9] text-[#8a6b00]" : "border-line bg-white"}`}
-            >
-              {isStarred(p.name) ? "⭐" : "☆"} {p.name} <span className="text-muted">· {p.codes.join(", ")}</span>
-            </button>
-          ))}
+        <h2 className="font-semibold">Instructors in your plan</h2>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {inPlan.map((p) => {
+            const on = isStarred(p.name);
+            return (
+              <button
+                key={p.name}
+                onClick={() => toggle({ name: p.name, courses: [] })}
+                className={`inline-flex items-center gap-1 rounded border px-2 py-1 text-xs ${on ? "border-warn/40 bg-warn-soft text-warn" : "border-line hover:bg-surface-2"}`}
+              >
+                <StarIcon filled={on} className="h-3 w-3" /> {p.name} <span className="text-muted">· {p.codes.join(", ")}</span>
+              </button>
+            );
+          })}
         </div>
       </section>
     </main>
@@ -76,26 +80,28 @@ export default function ProfessorsClient({
 
 function ProfCard({ p, on, onToggle, planCodes }: { p: ProfessorInfo; on: boolean; onToggle: () => void; planCodes: string[] }) {
   return (
-    <div className="rounded-2xl border-2 border-line bg-white p-3">
+    <div className="rounded-md border border-line p-3">
       <div className="flex items-center gap-2">
-        <button onClick={onToggle} className="text-xl" aria-label={on ? "Unstar" : "Star"}>
-          {on ? "⭐" : "☆"}
+        <button onClick={onToggle} className={on ? "text-warn" : "text-muted hover:text-foreground"} aria-label={on ? "Remove from saved" : "Save professor"}>
+          <StarIcon filled={on} />
         </button>
-        <span className="font-bold">{p.name}</span>
-        <span className="text-xs text-muted">{p.courses.length} course{p.courses.length === 1 ? "" : "s"} this year</span>
+        <span className="text-sm font-medium">{p.name}</span>
+        <span className="text-xs text-muted">
+          {p.courses.length} course{p.courses.length === 1 ? "" : "s"} this year
+        </span>
       </div>
-      <div className="mt-1 space-y-1 pl-8">
+      <ul className="mt-1.5 space-y-1 pl-6">
         {p.courses.slice(0, 6).map((c) => (
-          <div key={c.code} className="flex items-center gap-2 text-sm">
-            <span className="font-bold">{c.code}</span>
+          <li key={c.code} className="flex items-center gap-2 text-sm">
+            <span className="w-20 shrink-0 font-medium">{c.code}</span>
             <span className="flex-1 truncate text-muted">{c.title}</span>
             <span className="text-xs text-muted">
               {c.hrsWeek}h · {c.terms.join("/")}
             </span>
-            {planCodes.includes(c.code) ? <span className="chip bg-[#e5f7ea] text-[#22703c]">in plan</span> : <AddCourseButton code={c.code} />}
-          </div>
+            {planCodes.includes(c.code) ? <span className="chip">In plan</span> : <AddCourseButton code={c.code} />}
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }

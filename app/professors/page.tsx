@@ -1,4 +1,4 @@
-import NavBar from "@/components/NavBar";
+import AppNav from "@/components/AppNav";
 import ProfessorsClient from "@/components/ProfessorsClient";
 import { requireOnboardedProfile } from "@/lib/auth";
 import { getCourse } from "@/lib/catalog";
@@ -12,8 +12,8 @@ export default async function ProfessorsPage() {
   const inPlan = new Map<string, string[]>();
   for (const i of items) for (const p of getCourse(i.courseCode)?.instructors ?? []) inPlan.set(p, [...(inPlan.get(p) ?? []), i.courseCode]);
   return (
-    <div className="flex flex-1 flex-col bg-dots">
-      <NavBar />
+    <div className="flex flex-1 flex-col">
+      <AppNav />
       <ProfessorsClient
         starred={profile.starredProfessors.map((n) => getProfessor(n) ?? { name: n, courses: [] })}
         inPlan={[...inPlan.entries()].map(([name, codes]) => ({ name, codes })).sort((a, b) => a.name.localeCompare(b.name))}

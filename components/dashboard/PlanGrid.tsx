@@ -3,6 +3,7 @@
 import { useDroppable } from "@dnd-kit/core";
 import { useState } from "react";
 import CourseSearch from "../CourseSearch";
+import { PlusIcon } from "../Icons";
 import CourseCard from "./CourseCard";
 import WorkloadBar from "./WorkloadBar";
 import { typicalUnits } from "@/lib/hours";
@@ -14,8 +15,6 @@ export interface GridHandlers {
   onClick: (code: string, el: HTMLElement) => void;
   onAdd: (code: string, year: number, quarter: Quarter) => void;
 }
-
-const QUARTER_EMOJI: Record<Quarter, string> = { Aut: "🍂", Win: "❄️", Spr: "🌸", Sum: "☀️" };
 
 export default function PlanGrid({
   items,
@@ -37,17 +36,17 @@ export default function PlanGrid({
   handlers: GridHandlers;
 }) {
   return (
-    <div className="space-y-3">
+    <div className="space-y-2">
       {Array.from({ length: years }, (_, y) => y + 1).map((year) => {
         const yearItems = items.filter((i) => i.year === year);
         const units = yearItems.reduce((a, i) => a + (i.units ?? (courses[i.courseCode] ? typicalUnits(courses[i.courseCode]) : 0)), 0);
         return (
-          <div key={year} className="card p-3">
-            <div className="mb-2 flex items-baseline gap-2 px-1">
-              <h3 className="font-display text-lg font-semibold">
-                {["🐣", "🌱", "🌿", "🌲", "🎓"][year - 1]} Year {year}: {YEAR_NAMES[year - 1]}
+          <div key={year} className="card p-2.5">
+            <div className="mb-1.5 flex items-baseline gap-2 px-0.5">
+              <h3 className="text-sm font-semibold">
+                Year {year} <span className="font-normal text-muted">· {YEAR_NAMES[year - 1]}</span>
               </h3>
-              <span className="text-xs font-bold text-muted">{units} units</span>
+              <span className="text-xs text-muted">{units} units</span>
             </div>
             <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${quarters.length}, minmax(0, 1fr))` }}>
               {quarters.map((q) => (
@@ -100,15 +99,13 @@ function QuarterCell({
   return (
     <div
       ref={setNodeRef}
-      className={`flex min-h-[150px] flex-col rounded-2xl border-2 p-2 transition-colors ${isOver ? "border-accent bg-[#f3eeff]" : open ? "border-dashed border-[#e4dcf2] bg-[#fdfbff]" : "border-transparent bg-[#f7f4fa]"}`}
+      className={`group flex min-h-[112px] flex-col rounded-lg border p-1.5 transition-colors ${isOver ? "border-accent bg-accent-soft" : open ? "border-line bg-surface" : "border-transparent bg-surface-2"}`}
     >
-      <div className="mb-1.5 flex items-center justify-between px-0.5 text-xs font-extrabold text-muted">
-        <span>
-          {QUARTER_EMOJI[quarter]} {QUARTER_NAMES[quarter]}
-        </span>
-        {!open && <span className="text-[10px]">past</span>}
+      <div className="mb-1 flex items-center justify-between px-0.5 text-[11px] font-medium text-muted">
+        <span>{QUARTER_NAMES[quarter]}</span>
+        {!open && <span>Completed</span>}
       </div>
-      <div className="flex flex-1 flex-col gap-1.5">
+      <div className="flex flex-1 flex-col gap-1">
         {items.map((i) => (
           <CourseCard
             key={i.id}
@@ -121,12 +118,12 @@ function QuarterCell({
           />
         ))}
         {open && !adding && (
-          <button onClick={() => setAdding(true)} className="rounded-xl py-1 text-xs font-bold text-muted opacity-60 hover:bg-white hover:opacity-100">
-            + add course
+          <button onClick={() => setAdding(true)} className="flex items-center justify-center gap-1 rounded-md py-0.5 text-[11px] text-muted opacity-0 transition-opacity hover:bg-surface-2 group-hover:opacity-100 focus:opacity-100">
+            <PlusIcon className="h-3 w-3" /> Add course
           </button>
         )}
         {adding && (
-          <div className="pop">
+          <div className="fade-in">
             <CourseSearch
               placeholder="Add a course…"
               exclude={exclude}
@@ -135,14 +132,14 @@ function QuarterCell({
                 setAdding(false);
               }}
             />
-            <button className="mt-1 text-[11px] font-bold text-muted" onClick={() => setAdding(false)}>
-              cancel
+            <button className="mt-1 text-[11px] text-muted hover:text-foreground" onClick={() => setAdding(false)}>
+              Cancel
             </button>
           </div>
         )}
       </div>
       {(items.length > 0 || open) && (
-        <div className="mt-2">
+        <div className="mt-1.5 px-0.5">
           <WorkloadBar hours={hours} target={targetHours} units={units} />
         </div>
       )}

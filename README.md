@@ -13,6 +13,7 @@ The dashboard shows the plan as a colorful grid. Hover any class to see hours/we
 
 | | |
 |---|---|
+| **Design** | Stanford warm neutrals with Cardinal red (#8C1515) accents, Inter, muted per-department course tints, light and dark themes (tokens in `app/globals.css`) |
 | **Stack** | Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · Clerk (auth) · Supabase Postgres (database) · Google Gemini via `@google/genai`, or any model on the **Stanford AI API Gateway** (OpenAI-compatible) · Vercel (hosting) |
 | **Data** | Stanford ExploreCourses (2,616 courses scraped from 35 departments) · reference courseload table (74 popular courses) · O\*NET / NCES CIP–SOC / Lightcast-style career and skills mapping |
 | **AI** | Live (Gemini): plan generation (structured JSON), chat with 8 plan-editing tools (function calling), fallback spreadsheet → course mapping. One-time prep (offline): hours/difficulty/skills estimates for 2,542 courses |
@@ -374,3 +375,4 @@ Updated after each build step.
 | 2026-10-11 | 13. First live AI run | Real plan build on gemini-2.5-flash-lite via the gateway: 7.1k in / 2.0k out tokens, $0.0015, 41 courses with rationales. Chat reply looped narrating its reasoning, so I added a "talk to the student, no narration" prompt rule, `lib/replyClean.ts` (drops repeated sentences / meta-narration), a 600-token chat cap, and optional `STANFORD_AI_CHAT_MODEL` |
 | 2026-10-11 | 14. Chat reliability | Live test: 11 chat messages for $0.0097 total (~$0.0009 each; plan build $0.0015). Added: one corrective round when the model claims an edit without calling a tool; action summaries instead of a bare "Done!"; auto-adding missing curated prerequisites in plan generation (Gemini had picked CS 106B without CS 106A); a prerequisite warning on `add_course` |
 | 2026-10-11 | 15. Deploy | Private GitHub repo (collaborator: henryrobbins); Vercel production deploy at https://cardinal-compass.vercel.app with all env vars; GitHub ↔ Vercel auto-deploy on push |
+| 2026-10-11 | 16. Visual redesign | Production look: removed emojis app-wide; Inter typeface; Stanford warm-neutral surfaces with Cardinal red replacing purple; muted department-tinted course cards; compact plan grid; CC monogram logo; neutral product copy; SVG icon set; automatic dark mode via design tokens |

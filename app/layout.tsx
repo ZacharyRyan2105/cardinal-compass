@@ -1,20 +1,19 @@
 import type { Metadata } from "next";
-import { Fredoka, Nunito } from "next/font/google";
+import { Inter } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { clerkEnabled } from "@/lib/config";
 import "./globals.css";
 
-const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"] });
-const fredoka = Fredoka({ variable: "--font-fredoka", subsets: ["latin"] });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Cardinal Compass — AI degree planner",
-  description: "An AI-powered 4-year course planner for Stanford undergrads.",
+  title: "Cardinal Compass",
+  description: "AI-assisted four-year course planning for Stanford undergraduates.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const page = (
-    <html lang="en" className={`${nunito.variable} ${fredoka.variable} h-full antialiased`}>
+    <html lang="en" className={`${inter.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

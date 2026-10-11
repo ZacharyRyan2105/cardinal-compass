@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { ViewModel } from "@/lib/planTools";
+import { CheckIcon, SendIcon, XIcon } from "../Icons";
 
 interface Msg {
   role: "user" | "model";
@@ -10,13 +11,10 @@ interface Msg {
 }
 
 const SUGGESTIONS = [
-  "Why is CS 161 scheduled when it is?",
   "Make my heaviest quarter lighter",
-  "Which classes should I take before internship recruiting?",
-  "Swap one of my WAYS courses for something more fun",
+  "Which courses should I take before internship recruiting?",
+  "Swap one of my WAYS courses for a lighter option",
 ];
-
-const TOOL_EMOJI: Record<string, string> = { move_course: "↔️", add_course: "➕", remove_course: "🗑️", swap_course: "🔄", set_target_hours: "⏱️" };
 
 /** Tiny markdown: **bold**, `code`, and "- " bullets. */
 function Rich({ text }: { text: string }) {
@@ -24,7 +22,7 @@ function Rich({ text }: { text: string }) {
   const inline = (s: string, k: number) =>
     s.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, i) =>
       part.startsWith("**") ? <strong key={`${k}-${i}`}>{part.slice(2, -2)}</strong>
-      : part.startsWith("`") ? <code key={`${k}-${i}`} className="rounded bg-black/5 px-1">{part.slice(1, -1)}</code>
+      : part.startsWith("`") ? <code key={`${k}-${i}`} className="rounded bg-foreground/10 px-1">{part.slice(1, -1)}</code>
       : part,
     );
   return (
@@ -43,15 +41,7 @@ function Rich({ text }: { text: string }) {
   );
 }
 
-export default function ChatPanel({
-  register,
-  onPlanChanged,
-  greeting,
-}: {
-  register: (fn: (t: string) => void) => void;
-  onPlanChanged: (v: ViewModel) => void;
-  greeting: string;
-}) {
+export default function ChatPanel({ register, onPlanChanged }: { register: (fn: (t: string) => void) => void; onPlanChanged: (v: ViewModel) => void }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -59,7 +49,7 @@ export default function ChatPanel({
   const refreshUsage = () =>
     fetch("/api/usage")
       .then((r) => r.json())
-      .then((d) => setLeft(d.enabled && d.budgetOk ? d.remaining.chat : 0))
+      .then((d) => setLeft(!d.enabled ? null : d.budgetOk ? d.remaining.chat : 0))
       .catch(() => {});
   const scroller = useRef<HTMLDivElement>(null);
 
@@ -87,7 +77,7 @@ export default function ChatPanel({
       setMsgs((m) => [...m, { role: "model", content: data.reply, actions: data.actions }]);
       if (data.view) onPlanChanged(data.view);
     } catch (e) {
-      setMsgs((m) => [...m, { role: "model", content: `⚠️ ${(e as Error).message || "Something went wrong."}` }]);
+      setMsgs((m) => [...m, { role: "model", content: (e as Error).message || "Something went wrong. Please try again." }]);
     } finally {
       setBusy(false);
       refreshUsage();
@@ -107,44 +97,44 @@ export default function ChatPanel({
     <div className="flex min-h-0 flex-1 flex-col">
       <div ref={scroller} className="min-h-0 flex-1 space-y-3 overflow-auto p-3">
         {msgs.length === 0 && (
-          <div className="rounded-2xl bg-[#faf7ff] p-4 text-sm">
-            <div className="text-2xl">🧭</div>
-            <p className="mt-1 font-bold">Hey {greeting}! I&apos;m your planning buddy.</p>
-            <p className="text-muted">
-              Ask me why a class is where it is, or tell me to change things. I can move, add, swap, and remove courses right on your grid.
+          <div className="rounded-md border border-line bg-surface-2 p-3 text-sm">
+            <p className="font-medium">Planning assistant</p>
+            <p className="mt-1 text-muted">
+              Ask why a course is scheduled where it is, or request a change. The assistant can move, add, swap, and remove courses; every edit is checked against offerings, prerequisites, and your workload limit.
             </p>
           </div>
         )}
         {msgs.map((m, i) => (
           <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-            <div className={`max-w-[88%] rounded-3xl px-3.5 py-2 text-sm ${m.role === "user" ? "rounded-br-md bg-accent text-white" : "rounded-bl-md bg-[#f4f0fa]"}`}>
+            <div className={`max-w-[88%] rounded-lg px-3 py-2 text-sm leading-relaxed ${m.role === "user" ? "bg-accent text-accent-fg" : "bg-surface-2"}`}>
               <Rich text={m.content} />
               {m.actions && m.actions.length > 0 && (
-                <div className="mt-2 space-y-1">
+                <ul className="mt-2 space-y-1 border-t border-line pt-2">
                   {m.actions.map((a, j) => (
-                    <div key={j} className={`rounded-xl px-2 py-1 text-[11.5px] font-bold ${a.ok ? "bg-[#e5f7ea] text-[#22703c]" : "bg-[#ffe7e5] text-[#a8352a]"}`}>
-                      {TOOL_EMOJI[a.tool] ?? "🛠️"} {a.message}
-                    </div>
+                    <li key={j} className={`flex items-start gap-1.5 text-xs ${a.ok ? "text-ok" : "text-bad"}`}>
+                      {a.ok ? <CheckIcon className="mt-0.5 h-3 w-3 shrink-0" /> : <XIcon className="mt-0.5 h-3 w-3 shrink-0" />}
+                      <span>{a.message}</span>
+                    </li>
                   ))}
-                </div>
+                </ul>
               )}
             </div>
           </div>
         ))}
         {busy && (
           <div className="flex">
-            <div className="rounded-3xl rounded-bl-md bg-[#f4f0fa] px-4 py-2.5 text-sm font-bold text-muted">
-              <span className="animate-pulse">Thinking about your plan… 🧠</span>
+            <div className="rounded-lg bg-surface-2 px-3 py-2 text-sm text-muted">
+              <span className="animate-pulse">Working…</span>
             </div>
           </div>
         )}
       </div>
 
-      <div className="border-t-2 border-line p-2">
+      <div className="border-t border-line p-2.5">
         {msgs.length < 2 && (
           <div className="mb-2 flex flex-wrap gap-1">
             {SUGGESTIONS.map((s) => (
-              <button key={s} onClick={() => send(s)} className="chip border-2 border-line bg-white text-muted hover:border-accent hover:text-accent">
+              <button key={s} onClick={() => send(s)} className="rounded border border-line px-2 py-1 text-xs text-muted hover:border-accent hover:text-foreground">
                 {s}
               </button>
             ))}
@@ -157,20 +147,20 @@ export default function ChatPanel({
             send(input);
           }}
         >
-          <input className="input" placeholder="e.g. move CS 161 to junior fall" value={input} onChange={(e) => setInput(e.target.value)} disabled={busy} />
-          <button className="btn btn-primary px-4" disabled={busy || !input.trim()}>
-            ➤
+          <input className="input" placeholder="e.g. Move CS 161 to junior autumn" value={input} onChange={(e) => setInput(e.target.value)} disabled={busy} />
+          <button className="btn btn-primary px-3" disabled={busy || !input.trim()} aria-label="Send">
+            <SendIcon />
           </button>
         </form>
-        <div className="mt-1 flex justify-between text-[11px] font-bold text-muted">
+        <div className="mt-1.5 flex justify-between text-[11px] text-muted">
           {msgs.length > 0 ? (
             <button onClick={clear} className="hover:text-foreground">
-              Clear chat
+              Clear conversation
             </button>
           ) : (
             <span />
           )}
-          {left !== null && <span title="Daily limit keeps the shared AI budget alive">✨ {left} AI messages left today</span>}
+          {left !== null && <span title="Daily limit keeps the shared AI budget available">{left} messages left today</span>}
         </div>
       </div>
     </div>

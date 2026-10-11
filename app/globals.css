@@ -1,63 +1,110 @@
 @import "tailwindcss";
 
-/* Cardinal Compass — playful pastel theme */
+/*
+ * Cardinal Compass design tokens: Stanford warm neutrals + Cardinal red.
+ * Palette refs: Cardinal #8C1515, Bright #B1040E, Black #2E2D29, Cool gray #53565A, Stone #7F7776,
+ * Sandstone #D2C295 (https://identity.stanford.edu/design-elements/color/).
+ */
 :root {
-  --background: #fffaf3;
-  --foreground: #2b2340;
-  --muted: #6f6787;
-  --card: #ffffff;
-  --border: #ece4f5;
-  --cardinal: #b83a4b;
-  --accent: #7c5cff;
+  color-scheme: light;
+  --background: #f7f6f2;
+  --surface: #ffffff;
+  --surface-2: #f2f0eb;
+  --foreground: #2e2d29;
+  --muted: #6b6762;
+  --border: #e3dfd7;
+  --accent: #8c1515;
+  --accent-hover: #b1040e;
+  --accent-soft: #f6e9e8;
+  --accent-fg: #ffffff;
+  --accent-text: #8c1515;
+  --ok: #2f7a4a;
+  --ok-soft: #eaf4ee;
+  --warn: #9a6400;
+  --warn-soft: #fbf2e1;
+  --bad: #b1040e;
+  --bad-soft: #fbeaea;
+  --load-light: #9bc4a8;
+  --load-balanced: #7f9fb8;
+  --load-heavy: #d8a94e;
+  --load-over: #c85450;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --background: #181716;
+    --surface: #222120;
+    --surface-2: #2b2927;
+    --foreground: #ecebe7;
+    --muted: #a19c95;
+    --border: #3a3734;
+    --accent: #b8302a;
+    --accent-hover: #cc3b34;
+    --accent-soft: #3a2422;
+    --accent-fg: #ffffff;
+    --accent-text: #ec7a72;
+    --ok: #7cc795;
+    --ok-soft: #1f2f25;
+    --warn: #e2b663;
+    --warn-soft: #332a19;
+    --bad: #f08a85;
+    --bad-soft: #3a2221;
+    --load-light: #5f8f6f;
+    --load-balanced: #5d7b93;
+    --load-heavy: #b88a35;
+    --load-over: #b5504c;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
-  --color-card: var(--card);
   --color-line: var(--border);
-  --color-cardinal: var(--cardinal);
   --color-accent: var(--accent);
-  --font-sans: var(--font-nunito);
-  --font-display: var(--font-fredoka);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-text: var(--accent-text);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --font-sans: var(--font-inter);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-nunito), system-ui, sans-serif;
-}
-
-.font-display {
-  font-family: var(--font-fredoka), var(--font-nunito), system-ui, sans-serif;
-}
-
-/* soft dotted background used on app pages */
-.bg-dots {
-  background-image: radial-gradient(#e9dff7 1.2px, transparent 1.2px);
-  background-size: 22px 22px;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-feature-settings: "cv11", "ss01";
 }
 
 .card {
-  background: var(--card);
-  border: 2px solid var(--border);
-  border-radius: 1.25rem;
-  box-shadow: 0 4px 0 #ece4f5;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
 }
 
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.4rem;
-  border-radius: 999px;
-  padding: 0.55rem 1.1rem;
-  font-weight: 800;
-  transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s;
+  border-radius: 6px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
   cursor: pointer;
-}
-.btn:active {
-  transform: translateY(2px);
+  white-space: nowrap;
 }
 .btn:disabled {
   opacity: 0.5;
@@ -65,53 +112,82 @@ body {
 }
 .btn-primary {
   background: var(--accent);
-  color: white;
-  box-shadow: 0 4px 0 #5a3fd6;
+  color: var(--accent-fg);
 }
-.btn-primary:hover {
-  background: #6b4bf5;
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
 }
 .btn-ghost {
-  background: white;
-  border: 2px solid var(--border);
+  background: var(--surface);
+  border: 1px solid var(--border);
   color: var(--foreground);
-  box-shadow: 0 3px 0 #ece4f5;
 }
-.btn-ghost:hover {
-  background: #f8f4ff;
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+.btn-sm {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.8125rem;
 }
 
 .input {
   width: 100%;
-  border: 2px solid var(--border);
-  border-radius: 0.9rem;
-  padding: 0.6rem 0.85rem;
-  background: white;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  background: var(--surface);
+  color: var(--foreground);
   outline: none;
 }
 .input:focus {
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+select.input {
+  padding: 0.3rem 0.5rem;
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  border-radius: 999px;
-  padding: 0.15rem 0.6rem;
+  border-radius: 4px;
+  padding: 0.1rem 0.45rem;
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 500;
+  background: var(--surface-2);
+  color: var(--muted);
 }
 
-@keyframes pop {
-  0% { transform: scale(0.96); opacity: 0; }
-  100% { transform: scale(1); opacity: 1; }
+.label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
-.pop { animation: pop 0.18s ease-out; }
 
-@keyframes wiggle {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(-6deg); }
-  75% { transform: rotate(6deg); }
+/* Department-tinted course card: set --h (hue) inline. Muted in light, dim in dark. */
+.dept {
+  background: hsl(var(--h) 32% 97%);
+  border: 1px solid hsl(var(--h) 22% 86%);
 }
-.wiggle:hover { animation: wiggle 0.4s ease-in-out; }
+.dept-code {
+  color: hsl(var(--h) 40% 30%);
+}
+@media (prefers-color-scheme: dark) {
+  .dept {
+    background: hsl(var(--h) 12% 17%);
+    border-color: hsl(var(--h) 12% 27%);
+  }
+  .dept-code {
+    color: hsl(var(--h) 45% 76%);
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: none; }
+}
+.fade-in { animation: fade-in 0.15s ease-out; }
