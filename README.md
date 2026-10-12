@@ -221,12 +221,11 @@ The live app is the only thing that spends Gemini credits; all one-time prep (sc
 | Output caps per call | plan 6,000 / chat 1,024 / upload 4,000 tokens | |
 | Prompt trimming | plan: at most 120 candidate courses, one-sentence rationales; chat: last 8 messages, details only for planned courses, at most 4 tool rounds | |
 | Upload: regex first | Gemini only if the regex finds < 3 courses, > 20% unknown codes, or > 30% guessed terms | |
-| Per-user daily limits | `lib/aiBudget.ts` | 5 plan builds, 40 chat messages, 5 AI upload readings |
-| Global daily $ cap | `GEMINI_DAILY_BUDGET_USD` | $0.75/day |
+| Per-user / daily limits | none (removed 2026-10-12 so nobody runs out mid-session) | |
 | All-time $ cap | `GEMINI_TOTAL_BUDGET_USD` | $9 (keeps $1 of headroom) |
-| Fallback when a limit is hit | plan → built-in scheduler; upload → regex parser; chat → friendly pause message | |
+| Fallback when the all-time cap is hit | plan → built-in scheduler; upload → regex parser; chat → friendly pause message | |
 
-Every AI action is logged to the `ai_usage` table (`supabase/migrations/002_ai_usage.sql`) with input/output tokens and cost, computed from `GEMINI_PRICE_INPUT_PER_M` / `GEMINI_PRICE_OUTPUT_PER_M`. The defaults ($0.50 / $3.00 per 1M) are deliberately conservative, so **set them to your model's current list price**. Check spending in Supabase with `select sum(cost_usd) from ai_usage;`. The chat box shows each user how many AI messages they have left today.
+Every AI action is logged to the `ai_usage` table (`supabase/migrations/002_ai_usage.sql`) with input/output tokens and cost, computed from `GEMINI_PRICE_INPUT_PER_M` / `GEMINI_PRICE_OUTPUT_PER_M`. The defaults ($0.50 / $3.00 per 1M) are deliberately conservative, so **set them to your model's current list price**. Check spending in Supabase with `select sum(cost_usd) from ai_usage;`. Every action is still logged; the chat box only shows a notice if the all-time budget runs out.
 
 **Rough cost per action**, from measured prompt sizes at the default prices:
 - **Plan build:** about 5.5k input + 2–3k output tokens, roughly $0.01.
@@ -246,7 +245,7 @@ So $9 covers on the order of 700+ plan builds or 1,000+ chat messages. These are
 | `profiles` | Clerk `user_id` (PK), `assignments` (manual requirement/WAYS choices, jsonb), name, class year, major, industry, career, `target_hours`, 5-year and summer flags, `priority_courses[]`, `starred_professors[]`, `onboarded`, AI `plan_summary` |
 | `plan_items` | one row per course in a student's plan: `course_code`, `year` (1–5), `quarter`, `status` (`taken` or `planned`), Gemini `rationale` |
 | `chat_messages` | chat history per user |
-| `ai_usage` | one row per Gemini action (user, kind, day, input/output tokens, cost), used for daily limits and $ caps |
+| `ai_usage` | one row per Gemini action (user, kind, day, input/output tokens, cost), used for cost tracking and the all-time $ cap |
 | `courses` | mirror of the enriched catalog for SQL analysis (`npm run seed`). The app reads the bundled `data/courses.json` for speed |
 
 Security: all database access happens on the server with the service-role key, scoped to the Clerk user id from `auth()`. RLS is enabled with no public policies, so the anon key can't read anything.
@@ -389,3 +388,4 @@ Updated after each build step.
 | 2026-10-12 | 23. Chat on 2.5 Flash | Assistant switched to gemini-2.5-flash (`STANFORD_AI_CHAT_MODEL`); plans/uploads stay on 2.5 Flash-Lite. Gateway requests send `reasoning_effort: none` (measured: 145 → 0 thinking tokens on a one-line answer). Per-model pricing in the usage log. Live test: a two-part request (swap COLLEGE 103 for a spring EDP course + a workload question) completed correctly in 3.4 s for $0.0034 |
 | 2026-10-12 | 24. All AI on 2.5 Flash | Plan builds and AI table reading moved to gemini-2.5-flash too (`STANFORD_AI_MODEL`; default prices $0.30/$2.50 per 1M). Dry-run plan build for a senior: correct structured output, $0.0014. Prompt label for student-placed courses renamed to `[fixed]` so it doesn't leak into rationales |
 | 2026-10-12 | 25. Chat evaluation | 35-case test plan ([docs/chat-test-plan.md](docs/chat-test-plan.md)) covering questions, plan edits, multi-turn requests and requests to decline; harness `npm run eval:chat` runs each case on a copy of the plan and records reply, tool calls and exact plan diff. Run 1: 21 pass / 9 partial / 5 fail; final: 35/35 ([docs/chat-eval-grades.md](docs/chat-eval-grades.md)). Fixes: richer chat context (DONE / IN PROGRESS / PLANNED / MISSING requirements, NOT YET DONE list, graduation-by-senior-spring check, exact titles), `find_courses` tool, `clear_courses(only_suggested)`, clearer tool errors (current quarter, offerings, missing prereqs, options when a requirement breaks, quarters over a new limit, loads after undo), prompt rules + worked examples, nudge when a command gets only an offer, temperature 0.2. Scope rules decline coursework (Honor Code), off-topic, others' info, registrar actions, official determinations, grading gossip, prompt injection, falsified records, visa/aid; a crisis pre-check answers with 988 / 911 / CAPS without calling the AI. Requirement checker now prefers completed courses; Requirements page warns when migration 003 hasn't run |
+| 2026-10-12 | 26. No usage limits | Removed the per-user daily limits (5 plans / 40 chats / 5 uploads) and the $0.75/day cap so no one is cut off mid-session; usage is still logged per action, and the only stop is the all-time $9 cap (`GEMINI_TOTAL_BUDGET_USD`). Chat box no longer shows "messages left today" |

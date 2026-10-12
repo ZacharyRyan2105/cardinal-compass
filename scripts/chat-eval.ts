@@ -123,8 +123,7 @@ async function main() {
 
   const usageBefore = (await (await fetch(`${url}/rest/v1/ai_usage?select=cost_usd`, { headers: H })).json()).reduce((a: number, r: any) => a + Number(r.cost_usd), 0);
   for (const c of cases) {
-    // eval traffic is metered per case under its own id: never touches the student's daily chat limit, and a full
-    // run (36+ messages) can't hit the 40/day per-user limit itself
+    // eval traffic is metered per case under its own id, so it's kept apart from the student's real usage
     const fresh = () => { const st = structuredClone(base); st.profile.userId = `eval-${RUN_ID}-${c.follows ?? c.id}`; return st; };
     const sess: Session = c.follows && sessions.get(c.follows) ? sessions.get(c.follows)! : { state: fresh(), history: [], snaps: [] };
     const setup = [];

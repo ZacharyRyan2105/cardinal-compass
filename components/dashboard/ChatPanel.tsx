@@ -53,12 +53,12 @@ export default function ChatPanel({
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
-  const [left, setLeft] = useState<number | null>(null);
+  const [budgetGone, setBudgetGone] = useState(false);
   const [canUndo, setCanUndo] = useState(false);
   const refreshUsage = () =>
     fetch("/api/usage")
       .then((r) => r.json())
-      .then((d) => setLeft(!d.enabled ? null : d.budgetOk ? d.remaining.chat : 0))
+      .then((d) => setBudgetGone(d.enabled && !d.budgetOk))
       .catch(() => {});
   const scroller = useRef<HTMLDivElement>(null);
   const asked = useRef(false);
@@ -206,7 +206,7 @@ export default function ChatPanel({
               </button>
             )}
           </span>
-          {left !== null && <span title="Daily limit keeps the shared AI budget available">{left} messages left today</span>}
+          {budgetGone && <span>The AI budget for this prototype is used up</span>}
         </div>
       </div>
     </div>
