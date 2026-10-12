@@ -50,7 +50,7 @@ export interface GeneratedPlan {
 export async function generatePlan(profile: Profile, existing: PlanItem[]): Promise<GeneratedPlan> {
   // completed courses and the student's own planned courses stay; only suggestions are rebuilt
   const taken = existing.filter((i) => i.status !== "planned");
-  const slots = autoSlots(profile, taken); // graduate by senior spring; year 5 is the student's own (coterm)
+  const slots = autoSlots(profile, taken); // graduate by senior spring; year 5 is only for courses the student adds
   const opts = { targetHours: profile.targetHours, slots, allowOverHours: true };
   const slotOk = (s: Slot) => slots.some((x) => slotIndex(x) === slotIndex(s));
 

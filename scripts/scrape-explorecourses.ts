@@ -15,7 +15,7 @@ const SUBJECTS = [
   "CSRE", "EARTHSYS", "LINGUIST", "ANTHRO", "TAPS", "ARTSTUDI", "INTNLREL", "PUBLPOL", "SPANLANG", "CHINLANG", "FRENLANG",
 ];
 
-const MAX_NUMBER = 299; // undergrad + early grad (coterm-friendly) courses
+const MAX_NUMBER = 299; // undergrad + early grad courses
 const OUT = path.join(process.cwd(), "data", "raw-courses.json");
 
 export const parser = new XMLParser({ ignoreAttributes: true, parseTagValue: false, trimValues: true });

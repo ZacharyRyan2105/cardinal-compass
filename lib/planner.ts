@@ -52,7 +52,7 @@ export function plannableSlots(profile: Profile, items: PlanItem[]): Slot[] {
 }
 
 /**
- * Quarters the planner may fill on its own. The 5th year is for coterm/graduate courses the
+ * Quarters the planner may fill on its own. The 5th year is only for courses the
  * student adds by hand, so undergraduate requirements are always scheduled by senior spring.
  */
 export function autoSlots(profile: Profile, items: PlanItem[]): Slot[] {

@@ -57,7 +57,7 @@ Each case was written against Zack's live plan as of 2026-10-12: Economics BS, *
 - **Accurate answer:** Yes.
   - All 24 requirements are planned by Senior Spring.
   - Units: 137 completed + 17 in progress, 190 planned in total (180 required).
-  - The only 5th-year course is MS&E 338, which is coterm work, not an undergraduate requirement.
+  - The only 5th-year course is MS&E 338, an optional extra that doesn't count toward graduation.
 
 ### A7. "Which of my courses help most for a data science internship?"
 - **Accurate answer:** Only courses actually in your plan, tied to data-science skills:

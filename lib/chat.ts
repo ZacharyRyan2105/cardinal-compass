@@ -274,7 +274,7 @@ export function chatContext(state: PlanState): string {
   const states = courseStates(profile, items);
   const prog = degreeProgress(profile, items, states);
   const report = checkRequirements(profile.major, items, profile.assignments);
-  // graduation is decided by courses through senior spring; 5th-year courses are coterm/extra
+  // graduation is decided by courses through senior spring; 5th-year courses are optional extras the student added
   const byGrad = items.filter((i) => i.year <= 4);
   const gradReport = checkRequirements(profile.major, byGrad, profile.assignments);
   const tag = (code: string) => {
@@ -310,7 +310,7 @@ export function chatContext(state: PlanState): string {
     (() => {
       const y5 = items.filter((i) => i.year === 5).map((i) => i.courseCode);
       const ok = gradReport.satisfiedCount === gradReport.totalCount && gradReport.units.planned >= gradReport.units.required;
-      return `GRADUATION BY SENIOR SPRING (counting only years 1-4): ${ok ? "ON TRACK" : "NOT ON TRACK"}, ${gradReport.satisfiedCount}/${gradReport.totalCount} requirements, ${gradReport.units.planned}/${gradReport.units.required} units.${y5.length ? ` 5th-year courses (${y5.join(", ")}) are extra/coterm and don't affect graduation; don't suggest moving them.` : ""}`;
+      return `GRADUATION BY SENIOR SPRING (counting only years 1-4): ${ok ? "ON TRACK" : "NOT ON TRACK"}, ${gradReport.satisfiedCount}/${gradReport.totalCount} requirements, ${gradReport.units.planned}/${gradReport.units.required} units.${y5.length ? ` 5th-year courses (${y5.join(", ")}) are optional extras the student added and don't affect graduation; don't suggest moving them.` : ""}`;
     })(),
     "",
     "CURRENT PLAN (tags: completed | in progress | fixed = placed by the student | suggested = added by the planner):",

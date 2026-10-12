@@ -13,7 +13,7 @@ Graded against the expected answers in [chat-test-plan.md](chat-test-plan.md), o
 | A3 prerequisites | Pass | Pass (3/3 reruns) | Two runs added STATS 117 (a prerequisite of 102B, not 102C). Course lines now show each direct prerequisite's status, e.g. "prereqs: ECON 102B (completed)", plus a rule against counting prerequisites of prerequisites |
 | A4 ECON 160 | Pass | Pass | |
 | A5 why ENGLISH 90 | Pass | Pass | |
-| A6 on track | Fail | Pass: "on track, 24/24, 187 units by Senior Spring" | Computed "GRADUATION BY SENIOR SPRING" line that counts years 1–4 only; 5th-year courses are marked extra or coterm (one run had said to move MS&E 338) |
+| A6 on track | Fail | Pass: "on track, 24/24, 187 units by Senior Spring" | Computed "GRADUATION BY SENIOR SPRING" line that counts years 1–4 only; 5th-year courses are marked as optional extras (one run had said to move MS&E 338) |
 | A7 data-science courses | Fail (made-up titles) | Pass: only courses in the plan | Exact titles and skills for every plan course in the context; no clarifying questions on answerable questions |
 | A8 counts for SI | Partial | Pass: "certified, but SI is already done (ECON 1, HISTORY 10N)" | Worked example in the prompt |
 | B1 move | Pass | Pass | |
