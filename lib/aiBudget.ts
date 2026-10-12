@@ -1,7 +1,7 @@
 import "server-only";
 import type { GenerateContentResponse } from "@google/genai";
 import { getAiUsage, recordAiUsage } from "./db";
-import { generate, geminiEnabled, type GenParams } from "./gemini";
+import { GEMINI_MODEL, generate, geminiEnabled, type GenParams } from "./gemini";
 import type { AiKind } from "./types";
 
 /**
@@ -24,6 +24,15 @@ export const LIMITS = {
   priceInPerM: num(process.env.GEMINI_PRICE_INPUT_PER_M, 0.5),
   priceOutPerM: num(process.env.GEMINI_PRICE_OUTPUT_PER_M, 3),
 };
+
+/** List prices ($ per 1M tokens) for models the app may use; the default model uses GEMINI_PRICE_* env vars. */
+const MODEL_PRICES: Record<string, { in: number; out: number }> = {
+  "gemini-2.5-flash-lite": { in: 0.1, out: 0.4 },
+  "gemini-2.5-flash": { in: 0.3, out: 2.5 },
+};
+function priceFor(model: string | undefined) {
+  return (model && MODEL_PRICES[model]) || { in: LIMITS.priceInPerM, out: LIMITS.priceOutPerM };
+}
 
 export class AiLimitError extends Error {}
 
@@ -60,16 +69,20 @@ export async function startAiAction(userId: string, kind: AiKind) {
 
   let inputTokens = 0;
   let outputTokens = 0;
+  let costUsd = 0;
   return {
     async generate(params: GenParams, maxOutputTokens: number): Promise<GenerateContentResponse> {
       const res = await generate(params, maxOutputTokens);
       const u = res.usageMetadata;
-      inputTokens += u?.promptTokenCount ?? 0;
-      outputTokens += (u?.candidatesTokenCount ?? 0) + (u?.thoughtsTokenCount ?? 0);
+      const inT = u?.promptTokenCount ?? 0;
+      const outT = (u?.candidatesTokenCount ?? 0) + (u?.thoughtsTokenCount ?? 0);
+      const price = priceFor(params.model || GEMINI_MODEL);
+      inputTokens += inT;
+      outputTokens += outT;
+      costUsd += (inT * price.in + outT * price.out) / 1e6;
       return res;
     },
     async commit() {
-      const costUsd = (inputTokens * LIMITS.priceInPerM + outputTokens * LIMITS.priceOutPerM) / 1e6;
       await recordAiUsage({
         id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
         userId, kind, day: today(), inputTokens, outputTokens, costUsd,

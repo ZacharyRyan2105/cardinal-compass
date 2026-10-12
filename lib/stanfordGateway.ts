@@ -92,6 +92,11 @@ export async function stanfordGenerate(params: GenerateContentParameters, maxOut
     stream: false,
   };
   if (cfg.temperature != null) body.temperature = cfg.temperature;
+  // Thinking tokens bill as output and can eat the reply budget. GEMINI_THINKING off/minimal -> none.
+  if (/gemini/i.test(model)) {
+    const mode = (process.env.GEMINI_THINKING || "minimal").toLowerCase();
+    body.reasoning_effort = mode === "low" ? "low" : "none";
+  }
   const tools = toTools(cfg.tools);
   if (tools) body.tools = tools;
   // Gemini's "ANY" function-calling mode = OpenAI's tool_choice "required"
