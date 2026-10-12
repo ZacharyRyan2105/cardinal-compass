@@ -1,15 +1,16 @@
 import "server-only";
 import { FunctionCallingConfigMode, type Content, type FunctionCall, type FunctionDeclaration, type Part } from "@google/genai";
-import { getCourse, normalizeCode, searchCourses } from "./catalog";
+import { COURSES, getCourse, normalizeCode, searchCourses } from "./catalog";
 import { AiLimitError, startAiAction } from "./aiBudget";
 import { geminiEnabled } from "./gemini";
 import { cleanReply } from "./replyClean";
-import { addCourse, clearCourses, moveCourse, removeCourse, setTargetHours, similarCourses, swapCourse, type OpResult, type PlanState } from "./planTools";
+import { addCourse, clearCourses, describeDiff, moveCourse, removeCourse, setTargetHours, similarCourses, swapCourse, type OpResult, type PlanState } from "./planTools";
 import type { PlanSnapshot } from "./db";
-import { slotLoad } from "./planner";
-import { CHAT_SYSTEM, courseLine, planBlock, profileBlock } from "./prompts";
-import { checkRequirements, requirementsSummary } from "./requirements";
-import type { ChatMessage, Quarter } from "./types";
+import { currentQuarter, slotLoad } from "./planner";
+import { courseStates, degreeProgress } from "./progress";
+import { CHAT_SYSTEM, courseLine, profileBlock } from "./prompts";
+import { checkRequirements } from "./requirements";
+import { YEAR_NAMES, type ChatMessage, type Quarter } from "./types";
 
 /** Gemini function-calling tools that let the chat edit the student's plan. */
 const slotProps = {
@@ -50,7 +51,12 @@ export const TOOLS: FunctionDeclaration[] = [
     description: "Remove all planned (not completed) courses in a year, or in one quarter of it, except the codes listed in keep. Use for requests like 'clear out my 5th year except MS&E 338'.",
     parametersJsonSchema: {
       type: "object",
-      properties: { year: slotProps.year, quarter: { ...slotProps.quarter, description: "omit to clear the whole year" }, keep: { type: "array", items: { type: "string" } } },
+      properties: {
+        year: slotProps.year,
+        quarter: { ...slotProps.quarter, description: "omit to clear the whole year" },
+        keep: { type: "array", items: { type: "string" } },
+        only_suggested: { type: "boolean", description: "true = remove only [suggested] courses, keeping the student's [fixed] ones (use for 'remove the suggested courses')" },
+      },
       required: ["year"],
     },
   },
@@ -68,6 +74,21 @@ export const TOOLS: FunctionDeclaration[] = [
     name: "search_courses",
     description: "Search the Stanford catalog by code, title keyword, skill, or professor name.",
     parametersJsonSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] },
+  },
+  {
+    name: "find_courses",
+    description:
+      "Search the catalog with filters, e.g. lighter WAYS courses offered in a given quarter. Returns courses sorted by weekly hours (lightest first). Use this before saying no course exists.",
+    parametersJsonSchema: {
+      type: "object",
+      properties: {
+        ways: { type: "string", enum: ["AII", "SI", "SMA", "CE", "AQR", "FR", "ER", "EDP"] },
+        quarter: { type: "string", enum: ["Aut", "Win", "Spr", "Sum"] },
+        max_hours: { type: "integer", description: "max hrs/week" },
+        subject: { type: "string", description: "department code, e.g. ECON" },
+        query: { type: "string", description: "keyword in title/skills" },
+      },
+    },
   },
   {
     name: "find_similar_courses",
@@ -103,7 +124,7 @@ function guardPinned(state: PlanState, code: string, ctx: ToolCtx, verb: string)
   if (!item || item.status !== "pinned") return null;
   const said = ctx.userText.toUpperCase().replace(/\s+/g, "");
   if (said.includes(c.replace(/\s+/g, ""))) return null;
-  return { ok: false, message: `Kept ${c}: it's from your own plan, so it's only ${verb} if you name it.` };
+  return { ok: false, message: `Kept ${c}: it's from your own plan, so it's only ${verb} if you name it. (Use a [suggested] course instead, or ask the student.)` };
 }
 
 async function runTool(state: PlanState, name: string, args: any, ctx: ToolCtx): Promise<{ output: Record<string, unknown>; op?: OpResult }> {
@@ -123,8 +144,27 @@ async function runTool(state: PlanState, name: string, args: any, ctx: ToolCtx):
       op = guardPinned(state, args.old_code, ctx, "swapped") ?? swapCourse(state, args.old_code, args.new_code, args.rationale);
       break;
     case "clear_courses":
-      op = clearCourses(state, Number(args.year), args.quarter as Quarter | undefined, Array.isArray(args.keep) ? args.keep : []);
+      op = clearCourses(state, Number(args.year), args.quarter as Quarter | undefined, Array.isArray(args.keep) ? args.keep : [], Boolean(args.only_suggested));
       break;
+    case "find_courses": {
+      const tag: Record<string, string> = { AII: "WAY-A-II", SI: "WAY-SI", SMA: "WAY-SMA", CE: "WAY-CE", AQR: "WAY-AQR", FR: "WAY-FR", ER: "WAY-ER", EDP: "WAY-EDP" };
+      const inPlan = new Set(state.items.map((i) => i.courseCode));
+      const q = String(args.query ?? "").toLowerCase();
+      const found = COURSES.filter(
+        (c) =>
+          !inPlan.has(c.code) &&
+          c.terms.length > 0 &&
+          (parseInt(c.number) || 0) < 300 &&
+          (!args.ways || c.ways.includes(tag[args.ways])) &&
+          (!args.quarter || c.terms.includes(args.quarter)) &&
+          (!args.max_hours || c.hrsWeek <= Number(args.max_hours)) &&
+          (!args.subject || c.subject === String(args.subject).toUpperCase()) &&
+          (!q || c.title.toLowerCase().includes(q) || c.skills.some((k) => k.toLowerCase().includes(q))),
+      )
+        .sort((a, b) => a.hrsWeek - b.hrsWeek)
+        .slice(0, 12);
+      return { output: { count: found.length, results: found.map(courseLine) } };
+    }
     case "undo_last_change":
       op = await ctx.undo();
       break;
@@ -163,11 +203,77 @@ async function runTool(state: PlanState, name: string, args: any, ctx: ToolCtx):
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
 const CLAIMS_EDIT = /\b(i('ve| have)?|i just)\s+(moved|added|removed|swapped|scheduled|placed|put|replaced)\b|\bhas been (moved|added|removed|swapped|scheduled)\b|\byou're all set\b/i;
+// The student gave a goal-style command ("make my winter lighter") but the model only offered a change ("I can move...").
+// (Specific requests like "add X" already reach a tool; nudging those made the model second-guess a correct refusal.)
+const COMMAND = /^\s*(please\s+)?(make|lighten|balance|rebalance|fix|free up|reduce)\b/i;
+const ONLY_OFFERS = /\b(i can|i could|would you like me to|want me to|shall i|should i)\b/i;
 
 /** Reply text when the model returns no text: describe what actually happened instead of a bare "Done!". */
 function summarize(actions: ChatAction[]): string {
   if (!actions.length) return "The assistant didn't respond to that one. Please try again, or rephrase with the course codes, e.g. \"swap COLLEGE 103 for SOC 108\". You can also swap or remove a course from its details panel on the plan.";
   return actions.map((a) => (a.ok ? a.message : `Could not complete: ${a.message}`)).join("\n");
+}
+
+/**
+ * Everything the assistant sees about the student. Each course is tagged with its state so the model can
+ * tell completed from planned, and every course carries its real title (so it never has to guess one).
+ */
+export function chatContext(state: PlanState): string {
+  const { profile, items } = state;
+  const states = courseStates(profile, items);
+  const prog = degreeProgress(profile, items, states);
+  const report = checkRequirements(profile.major, items, profile.assignments);
+  // graduation is decided by courses through senior spring; 5th-year courses are coterm/extra
+  const byGrad = items.filter((i) => i.year <= 4);
+  const gradReport = checkRequirements(profile.major, byGrad, profile.assignments);
+  const tag = (code: string) => {
+    const i = items.find((x) => x.courseCode === code)!;
+    const st = states[code];
+    return st === "completed" ? "completed" : st === "inProgress" ? "in progress" : i.status === "pinned" ? "fixed" : "suggested";
+  };
+  const quarters: string[] = [];
+  for (let y = 1; y <= 5; y++)
+    for (const q of ["Aut", "Win", "Spr", "Sum"] as Quarter[]) {
+      const here = items.filter((i) => i.year === y && i.quarter === q);
+      if (!here.length) continue;
+      const load = slotLoad(items, { year: y, quarter: q });
+      quarters.push(`  Y${y} ${q} (${YEAR_NAMES[y - 1]} ${q}) [${load.units}u, ${load.hours}h/wk]: ${here.map((i) => `${i.courseCode} [${tag(i.courseCode)}]`).join(", ")}`);
+    }
+  const reqLine = (s: (typeof report.major)[number]) => {
+    const done = prog.doneReqIds.includes(s.requirement.id);
+    const used = s.matched.slice(0, s.requirement.count ?? 1);
+    const status = done ? "DONE" : !s.satisfied ? "MISSING" : used.every((c) => states[c] !== "planned") ? "IN PROGRESS" : "PLANNED";
+    return `  ${status}: ${s.requirement.label} [${s.detail}]${s.matched.length ? ` via ${s.matched.map((c) => `${c} (${tag(c)})`).join(", ")}` : ""}${!s.satisfied && s.requirement.options ? ` options: ${s.requirement.options.join(", ")}` : ""}`;
+  };
+  const titles = items.map((i) => {
+    const c = getCourse(i.courseCode);
+    return c ? `${courseLine(c)}` : `${i.courseCode} | custom course (not in the catalog) | ${i.units ?? "?"}u`;
+  });
+  return [
+    "STUDENT PROFILE:",
+    profileBlock(profile),
+    `Current quarter: ${YEAR_NAMES[profile.classYear - 1]} ${currentQuarter()} (in progress). Earlier quarters are completed.`,
+    "",
+    `DEGREE PROGRESS: ${prog.completedUnits}/${prog.requiredUnits} units completed (${prog.completedPct}%), ${prog.inProgressUnits} in progress, ${prog.plannedUnits} planned in total (${prog.plannedPct}%). Requirements: ${prog.completedReqs} done, ${prog.plannedReqs} of ${prog.totalReqs} covered by the plan.`,
+    (() => {
+      const y5 = items.filter((i) => i.year === 5).map((i) => i.courseCode);
+      const ok = gradReport.satisfiedCount === gradReport.totalCount && gradReport.units.planned >= gradReport.units.required;
+      return `GRADUATION BY SENIOR SPRING (counting only years 1-4): ${ok ? "ON TRACK" : "NOT ON TRACK"}, ${gradReport.satisfiedCount}/${gradReport.totalCount} requirements, ${gradReport.units.planned}/${gradReport.units.required} units.${y5.length ? ` 5th-year courses (${y5.join(", ")}) are extra/coterm and don't affect graduation; don't suggest moving them.` : ""}`;
+    })(),
+    "",
+    "CURRENT PLAN (tags: completed | in progress | fixed = placed by the student | suggested = added by the planner):",
+    ...quarters,
+    "",
+    "REQUIREMENTS (DONE = met by completed courses; IN PROGRESS = met once this quarter ends; PLANNED = met by future courses; MISSING = not covered):",
+    ...[...report.major, ...report.general].map(reqLine),
+    (() => {
+      const left = [...report.major, ...report.general].filter((s) => !prog.doneReqIds.includes(s.requirement.id));
+      return `NOT YET DONE (${left.length}; this is the full list when asked what's left): ${left.map((s) => s.requirement.label).join("; ") || "none"}`;
+    })(),
+    "",
+    "COURSES IN THE PLAN (use these exact titles and facts; don't describe a course beyond this data):",
+    ...titles,
+  ].join("\n");
 }
 
 const noAI = (reply: string) => ({ reply, actions: [] as ChatAction[], changed: false, profileChanged: false });
@@ -222,19 +328,7 @@ export async function runChat(
     throw e;
   }
 
-  const context = [
-    "STUDENT PROFILE:",
-    profileBlock(state.profile),
-    "",
-    "CURRENT PLAN:",
-    planBlock(state.items),
-    "",
-    "REQUIREMENT STATUS:",
-    requirementsSummary(checkRequirements(state.profile.major, state.items, state.profile.assignments)),
-    "",
-    "Details for planned (not yet taken) courses:",
-    ...state.items.filter((i) => i.status !== "taken").map((i) => getCourse(i.courseCode)).filter(Boolean).map((c) => courseLine(c!)),
-  ].join("\n");
+  const context = chatContext(state);
 
   // cost: only the last 8 messages of history, at most 4 tool rounds, short replies
   const contents: Content[] = [
@@ -252,10 +346,24 @@ export async function runChat(
     undo: async () => {
       const snap = await opts.popSnapshot();
       if (!snap) return { ok: false, message: "There's no earlier change to undo." };
-      state.items = snap.items.map((i) => ({ ...i, userId: state.profile.userId }));
+      const restored = snap.items.map((i) => ({ ...i, userId: state.profile.userId }));
+      const changes = describeDiff(state.items, restored);
+      // quarters whose courses changed, with their loads after the undo (so the reply doesn't reuse stale numbers)
+      const where = (i: { year: number; quarter: Quarter }) => `${i.year}-${i.quarter}`;
+      const before = new Map(state.items.map((i) => [i.courseCode, where(i)]));
+      const after = new Map(restored.map((i) => [i.courseCode, where(i)]));
+      const touched = new Set<string>();
+      for (const [c, w] of before) if (after.get(c) !== w) touched.add(w);
+      for (const [c, w] of after) if (before.get(c) !== w) touched.add(w);
+      state.items = restored;
       if (snap.assignments !== undefined) state.profile.assignments = snap.assignments;
       profileChanged = true;
-      return { ok: true, message: `Restored your plan to before: ${snap.label}` };
+      const loads = [...touched].map((w) => {
+        const [y, q] = w.split("-");
+        const l = slotLoad(restored, { year: Number(y), quarter: q as Quarter });
+        return `${YEAR_NAMES[Number(y) - 1]} ${q} is now ${l.units} units, ${l.hours} hrs/week`;
+      });
+      return { ok: true, message: `Undid ${snap.label}${changes.length ? `: ${changes.join(", ")}` : ""}.${loads.length ? ` ${loads.join("; ")}.` : ""}` };
     },
   };
 
@@ -268,7 +376,7 @@ export async function runChat(
           config: {
             systemInstruction: `${CHAT_SYSTEM}\n\n${context}`,
             tools: [{ functionDeclarations: TOOLS }],
-            temperature: 0.4,
+            temperature: 0.2, // low: the same request should get the same handling every time
             // after an empty reply, require a tool call (models sometimes go silent when a call fails to form)
             ...(forceTool ? { toolConfig: { functionCallingConfig: { mode: FunctionCallingConfigMode.ANY } } } : {}),
           },
@@ -293,6 +401,12 @@ export async function runChat(
           nudged = true;
           contents.push({ role: "model", parts: [{ text: reply }] });
           contents.push({ role: "user", parts: [{ text: "SYSTEM CHECK (not from the student): you described a plan change but did not call a tool, so nothing changed. Call the correct tool now, or tell the student plainly that you could not make the change and why." }] });
+          continue;
+        }
+        if (!nudged && !actions.length && COMMAND.test(userText) && ONLY_OFFERS.test(reply) && turn < 3) {
+          nudged = true;
+          contents.push({ role: "model", parts: [{ text: reply }] });
+          contents.push({ role: "user", parts: [{ text: "SYSTEM CHECK (not from the student): the student's message was an instruction, so they already gave permission. Make the change you offered now with a tool call, then report the result. Only ask if the request is genuinely ambiguous (e.g. which of several courses)." }] });
           continue;
         }
         return { reply: reply || summarize(actions), actions, changed, profileChanged };

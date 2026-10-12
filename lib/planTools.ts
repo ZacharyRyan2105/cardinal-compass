@@ -1,7 +1,7 @@
 import "server-only";
 import { customCourse, getCourse, normalizeCode } from "./catalog";
 import { getPlan, getProfile, replacePlan, saveProfile } from "./db";
-import { autoSlots, canPlace, findSlot, missingPrereqs, newId, plannableSlots, sameSlot, slotIndex, type Slot } from "./planner";
+import { autoSlots, canPlace, currentQuarter, findSlot, slotLoad, missingPrereqs, newId, plannableSlots, sameSlot, slotIndex, type Slot } from "./planner";
 import { checkRequirements, requirementsFor } from "./requirements";
 import { courseStates, degreeProgress } from "./progress";
 import { ELECTIVE_BUCKET, UNAPPLIED_BUCKET, type Assignment, type Course, type PlanItem, type Profile, type Quarter } from "./types";
@@ -35,7 +35,10 @@ function validSlot(state: PlanState, slot: Slot): string | null {
   if (!QUARTERS.includes(slot.quarter)) return `unknown quarter ${slot.quarter}`;
   if (slot.quarter === "Sum" && !state.profile.includeSummer) return "summer quarters are turned off in your profile";
   const open = plannableSlots(state.profile, state.items);
-  if (!open.some((s) => sameSlot(s, slot))) return `${slotLabel(slot)} is in the past (or already logged as taken)`;
+  if (!open.some((s) => sameSlot(s, slot))) {
+    const now = { year: state.profile.classYear, quarter: currentQuarter() };
+    return sameSlot(slot, now) ? `${slotLabel(slot)} is the current quarter (already in progress), so courses can't be added to it` : `${slotLabel(slot)} is already completed`;
+  }
   return null;
 }
 
@@ -75,11 +78,19 @@ export function addCourse(state: PlanState, codeIn: string, slot?: Slot, rationa
   if (state.items.some((i) => i.courseCode === code)) return { ok: false, message: `${code} is already in your plan.` };
   let target = slot;
   let warning: string | undefined;
+  const extra = () => {
+    const names = { Aut: "Autumn", Win: "Winter", Spr: "Spring", Sum: "Summer" } as const;
+    const notes: string[] = [];
+    if (course.terms.length) notes.push(`${code} is offered in ${course.terms.map((t) => names[t]).join("/")}`);
+    const missing = missingPrereqs(code, new Set(state.items.map((i) => i.courseCode)));
+    if (missing.length) notes.push(`its prerequisite${missing.length > 1 ? "s" : ""} ${missing.join(", ")} ${missing.length > 1 ? "aren't" : "isn't"} in the plan`);
+    return notes.length ? ` (${notes.join("; ")})` : "";
+  };
   if (target) {
     const bad = validSlot(state, target);
-    if (bad) return { ok: false, message: `Can't add ${code}: ${bad}.` };
+    if (bad) return { ok: false, message: `Can't add ${code}: ${bad}${extra()}.` };
     const j = judge(code, target, state.items, state);
-    if (j.error) return { ok: false, message: `Can't add ${code} to ${slotLabel(target)}: ${j.error}.` };
+    if (j.error) return { ok: false, message: `Can't add ${code} to ${slotLabel(target)}: ${j.error}${extra()}.` };
     warning = j.warning;
   } else {
     // auto-placement never picks the 5th year; the student or assistant can still name a 5th-year quarter explicitly
@@ -117,15 +128,25 @@ export function removeCourse(state: PlanState, codeIn: string): OpResult {
   return {
     ok: true,
     message: `Removed ${code} from ${slotLabel(item)}.`,
-    warning: broke.length ? `This leaves ${broke.map((b) => b.requirement.label).join(", ")} unmet.` : undefined,
+    warning: broke.length
+      ? `This leaves ${broke.map((b) => b.requirement.label).join(", ")} unmet.` +
+        broke
+          .map((b) => {
+            const opts = (b.requirement.options ?? []).filter((o) => o !== code && !state.items.some((i) => i.courseCode === o));
+            return opts.length ? ` Options for ${b.requirement.label}: ${opts.slice(0, 3).map((o) => `${o} (${getCourse(o)?.terms.join("/") || "?"})`).join(", ")}.` : "";
+          })
+          .join("")
+      : undefined,
   };
 }
 
 /** Remove every planned course in a year (optionally one quarter), keeping completed courses and `except`. */
-export function clearCourses(state: PlanState, year: number, quarter?: Quarter, except: string[] = []): OpResult {
+export function clearCourses(state: PlanState, year: number, quarter?: Quarter, except: string[] = [], onlySuggested = false): OpResult {
   const keep = new Set(except.map(normalizeCode));
-  const gone = state.items.filter((i) => i.status !== "taken" && i.year === year && (!quarter || i.quarter === quarter) && !keep.has(i.courseCode));
-  if (!gone.length) return { ok: false, message: `Nothing to remove in ${quarter ? slotLabel({ year, quarter }) : `year ${year}`}.` };
+  const gone = state.items.filter(
+    (i) => i.status !== "taken" && (!onlySuggested || i.status === "planned") && i.year === year && (!quarter || i.quarter === quarter) && !keep.has(i.courseCode),
+  );
+  if (!gone.length) return { ok: false, message: `Nothing to remove in ${quarter ? slotLabel({ year, quarter }) : `year ${year}`}${onlySuggested ? " (no suggested courses there)" : ""}.` };
   const ids = new Set(gone.map((i) => i.id));
   state.items = state.items.filter((i) => !ids.has(i.id));
   return { ok: true, message: `Removed ${gone.map((i) => `${i.courseCode} (${slotLabel(i)})`).join(", ")}.` };
@@ -151,7 +172,26 @@ export function swapCourse(state: PlanState, oldIn: string, newIn: string, ratio
 export function setTargetHours(state: PlanState, hours: number): OpResult {
   const h = Math.round(Math.min(70, Math.max(20, hours)));
   state.profile.targetHours = h;
-  return { ok: true, message: `Set your max workload to ${h} hrs/week per quarter.` };
+  const now = slotIndex({ year: state.profile.classYear, quarter: currentQuarter() });
+  const over: string[] = [];
+  for (let y = 1; y <= 5; y++)
+    for (const q of ["Aut", "Win", "Spr", "Sum"] as Quarter[]) {
+      if (slotIndex({ year: y, quarter: q }) < now) continue;
+      const l = slotLoad(state.items, { year: y, quarter: q });
+      if (l.hours > h) over.push(`${slotLabel({ year: y, quarter: q })} (${l.hours}h)`);
+    }
+  return { ok: true, message: `Set your max workload to ${h} hrs/week per quarter.`, warning: over.length ? `Now over the new limit: ${over.join(", ")}.` : undefined };
+}
+
+/** Human-readable diff between two plan states, e.g. "ENGLISH 90 back to Senior Winter". */
+export function describeDiff(before: PlanItem[], after: PlanItem[]): string[] {
+  const b = new Map(before.map((i) => [i.courseCode, i]));
+  const a = new Map(after.map((i) => [i.courseCode, i]));
+  const out: string[] = [];
+  for (const [c, i] of a) if (!b.has(c)) out.push(`${c} restored to ${slotLabel(i)}`);
+  for (const [c] of b) if (!a.has(c)) out.push(`${c} removed`);
+  for (const [c, i] of a) if (b.has(c) && !sameSlot(b.get(c)!, i)) out.push(`${c} back to ${slotLabel(i)}`);
+  return out;
 }
 
 // ---------- requirement assignments (Requirements page drag & drop) ----------

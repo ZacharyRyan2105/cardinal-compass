@@ -108,6 +108,12 @@ function check<T>(res: { data: T; error: { message: string } | null }): T {
 }
 
 // ---------- profiles ----------
+/** False when migration 003 hasn't been applied, so manual requirement assignments can't be saved. */
+export async function assignmentsColumnReady(): Promise<boolean> {
+  if (!usingSupabase) return true;
+  const res = await sb().from("profiles").select("assignments").limit(1);
+  return !(res.error && /assignments/.test(res.error.message));
+}
 export async function getProfile(userId: string): Promise<Profile | null> {
   if (!usingSupabase) return readLocal().profiles[userId] ?? null;
   const data = check(await sb().from("profiles").select("*").eq("user_id", userId).maybeSingle());

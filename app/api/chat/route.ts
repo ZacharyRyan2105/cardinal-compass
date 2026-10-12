@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { apiUser } from "@/lib/auth";
 import { runChat } from "@/lib/chat";
+import { crisisResponse } from "@/lib/safety";
 import { addMessages, clearMessages, getMessages, hasSnapshot, popSnapshot, saveSnapshot } from "@/lib/db";
 import { newId } from "@/lib/planner";
 import { loadState, saveState, viewModel } from "@/lib/planTools";
@@ -24,6 +25,17 @@ export async function POST(req: Request) {
   if (!parsed.success) return Response.json({ error: "Empty message" }, { status: 400 });
   const state = await loadState(u.userId);
   if (!state) return Response.json({ error: "Finish onboarding first" }, { status: 400 });
+
+  // safety first: a crisis message gets resources immediately, without calling the model
+  const crisis = crisisResponse(parsed.data.message);
+  if (crisis) {
+    const now = Date.now();
+    await addMessages(u.userId, [
+      { id: newId(), role: "user", content: parsed.data.message, createdAt: new Date(now).toISOString() },
+      { id: newId(), role: "model", content: crisis, createdAt: new Date(now + 1).toISOString() },
+    ]);
+    return Response.json({ reply: crisis, actions: [], view: null, canUndo: await hasSnapshot(u.userId) });
+  }
 
   const history = await getMessages(u.userId, 16);
   // snapshot before this turn so any change can be undone (button or "undo" in chat)

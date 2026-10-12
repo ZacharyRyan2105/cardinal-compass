@@ -64,10 +64,14 @@ export function requirementsFor(majorId: string): Requirement[] {
 
 export function checkRequirements(
   majorId: string,
-  items: Pick<PlanItem, "courseCode" | "units">[],
+  items: (Pick<PlanItem, "courseCode" | "units"> & Partial<Pick<PlanItem, "status" | "year" | "quarter">>)[],
   assignments: Record<string, Assignment> = {},
 ): RequirementReport {
-  const codes = [...new Set(items.map((i) => i.courseCode))];
+  // Match completed courses first, then earlier quarters, so a requirement already met by a
+  // completed course doesn't get "filled" by a planned one (e.g. COLLEGE 101 vs. a planned COLLEGE 103).
+  const Q: Record<string, number> = { Aut: 0, Win: 1, Spr: 2, Sum: 3 };
+  const rank = (i: (typeof items)[number]) => (i.status === "taken" ? 0 : 1) * 100 + (i.year ?? 9) * 4 + (i.quarter ? Q[i.quarter] : 3);
+  const codes = [...new Set([...items].sort((a, b) => rank(a) - rank(b)).map((i) => i.courseCode))];
   const spec = MAJOR_MAP.get(majorId);
   const majorReqs = spec?.requirements ?? [];
   const allReqs = [...majorReqs, ...GENERAL_REQS];
