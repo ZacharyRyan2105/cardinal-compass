@@ -51,12 +51,12 @@ export function plannableSlots(profile: Profile, items: PlanItem[]): Slot[] {
   return allSlots(profile).filter((s) => slotIndex(s) > s0 || (slotIndex(s) === s0 && !takenNow));
 }
 
-/**
- * Quarters the planner may fill on its own. The 5th year is only for courses the
- * student adds by hand, so undergraduate requirements are always scheduled by senior spring.
- */
+/** The student's graduation year: 4 (Senior Spring), or 5 when they chose a fifth year. */
+export const gradYear = (profile: Pick<Profile, "fiveYear">) => (profile.fiveYear ? 5 : 4);
+
+/** Quarters the planner may fill on its own: every remaining quarter through graduation (a 5-year plan graduates in year 5). */
 export function autoSlots(profile: Profile, items: PlanItem[]): Slot[] {
-  return plannableSlots(profile, items).filter((s) => s.year <= 4);
+  return plannableSlots(profile, items).filter((s) => s.year <= gradYear(profile));
 }
 
 export const hoursOf = (code: string, units?: number) => COURSE_MAP.get(code)?.hrsWeek ?? Math.round((units ?? 3) * 2.9);

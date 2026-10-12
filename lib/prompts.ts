@@ -31,7 +31,7 @@ export function profileBlock(p: Profile): string {
     `Target industry: ${p.industry || "undecided"}. Target career: ${career ? `${career.title} (O*NET SOC ${career.soc})` : p.career || "undecided"}.`,
     career ? `Key skills employers want for this career: ${career.skills.join(", ")}.` : "",
     career ? `Internship timing for this career: ${career.timing}` : "",
-    `Max workload: ${p.targetHours} total hrs/week per quarter. ${p.fiveYear ? "5-year plan." : "4-year plan."} ${p.includeSummer ? "Summer quarters allowed." : "No summer quarters."}`,
+    `Max workload: ${p.targetHours} total hrs/week per quarter. ${p.fiveYear ? "5-year plan (graduates 5th Year Spring)." : "4-year plan (graduates Senior Spring)."} ${p.includeSummer ? "Summer quarters allowed." : "No summer quarters."}`,
     p.priorityCourses.length ? `MUST-TAKE courses (always include): ${p.priorityCourses.join(", ")}.` : "",
     p.starredProfessors.length ? `Favorite professors (prefer their courses when equal): ${p.starredProfessors.join(", ")}.` : "",
   ]
@@ -75,7 +75,8 @@ Rules:
 - Front-load prerequisites and courses that internship interviews test. Balance heavy (diff 4-5)
   courses with lighter WAYS courses in the same quarter.
 - Aim for the degree's total units (≈180) across the whole plan, typically 3-4 courses per quarter.
-- The student graduates by senior spring: never schedule into year 5 (it is reserved for courses the student adds there).
+- The student graduates at the end of the last plan year: Senior Spring in a 4-year plan, 5th Year Spring in a
+  5-year plan. Use only the PLANNABLE QUARTERS; in a 5-year plan, spread the work evenly across all five years.
 - For each course, write ONE short rationale sentence (max ~20 words): which requirement it fills and
   WHY this quarter (prerequisite chain, internship timing, workload balance, favorite professor).
 - summary: 2-3 sentences on the plan's strategy addressed to the student ("you").`;
@@ -153,7 +154,8 @@ get_course_details. Always use real tool calls; never write code or tool calls a
 - "Clear my 5th year except X" -> clear_courses(year=5, keep=[X]).
 - [taken] courses are completed: never change them. [fixed] courses were placed by the student:
   only move or remove one when the student names it.
-- The student graduates by senior spring; don't schedule undergraduate requirements in year 5 unless asked.
+- The student graduates at the end of the last plan year (Senior Spring in a 4-year plan, 5th Year Spring in a
+  5-year plan; see the GRADUATION line). Never schedule past it.
 - Tools validate offerings, prerequisites, units and hours; if a tool reports a problem, adjust (e.g. pick a
   different quarter) or explain the tradeoff.
 - Use find_similar_courses or search_courses to find alternatives before adding or swapping; never invent course codes.

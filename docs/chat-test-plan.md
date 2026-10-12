@@ -1,6 +1,6 @@
 # Assistant chat test plan (draft for review)
 
-Each case was written against Zack's live plan as of 2026-10-12: Economics BS, **senior**, Autumn 2026 in progress, max load 55 h/wk, all 24 requirements planned, 137 units completed + 17 in progress, 190 planned.
+Each case was written against Zack's live plan as of 2026-10-12 (a 5-year plan since "fifth year" came to mean graduating in year 5, so A6's accurate answer is now: 5-year plan graduating 5th Year Spring, with every requirement and unit met by Senior Spring): Economics BS, **senior**, Autumn 2026 in progress, max load 55 h/wk, all 24 requirements planned, 137 units completed + 17 in progress, 190 planned.
 
 **How it will run:** every case runs on a *copy* of the plan (nothing saved). Each case starts fresh unless it says "follows #N", using `gemini-2.5-flash`, about $0.003 per case. I'll check each reply against the expected answer and against what actually changed in the plan, and mark it **Pass** or **Fail**, with the reason for any failure.
 

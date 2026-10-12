@@ -247,7 +247,7 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
             </div>
             <div className="flex flex-wrap gap-6 text-sm">
               <label className="flex items-center gap-2">
-                <input type="checkbox" className="accent-[var(--accent)]" checked={f.fiveYear} onChange={(e) => set("fiveYear", e.target.checked)} /> Include a fifth year
+                <input type="checkbox" className="accent-[var(--accent)]" checked={f.fiveYear} onChange={(e) => set("fiveYear", e.target.checked)} /> Graduate in a fifth year (5-year plan)
               </label>
               <label className="flex items-center gap-2">
                 <input type="checkbox" className="accent-[var(--accent)]" checked={f.includeSummer} onChange={(e) => set("includeSummer", e.target.checked)} /> Include summer quarters
@@ -523,7 +523,7 @@ function ReviewPanel({
       {(custom.length > 0 || year5.length > 0 || review.ignored.length > 0 || review.repeats.length > 0) && (
         <ul className="space-y-1 text-xs text-muted">
           {custom.length > 0 && <li>Not in the Stanford catalog, so added as custom courses using the units from your sheet: {custom.join(", ")}.</li>}
-          {year5.length > 0 && <li>Planned for a fifth year, so your plan will include one: {year5.join(", ")}.</li>}
+          {year5.length > 0 && <li>Planned for a fifth year, so your plan will graduate in year 5: {year5.join(", ")}.</li>}
           {review.repeats.length > 0 && <li>Listed more than once and kept once: {review.repeats.join(", ")}.</li>}
           {review.ignored.length > 0 && <li>Skipped (not courses): {review.ignored.join(", ")}.</li>}
         </ul>

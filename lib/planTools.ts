@@ -135,7 +135,7 @@ export function addCourse(state: PlanState, codeIn: string, slot?: Slot, rationa
     if (j.error) return { ok: false, message: `Can't add ${code} to ${slotLabel(target)}: ${j.error}${extra()}.` };
     warning = j.warning;
   } else {
-    // auto-placement never picks the 5th year; the student or assistant can still name a 5th-year quarter explicitly
+    // auto-placement uses every remaining quarter through graduation
     const found = findSlot(code, state.items, { targetHours: state.profile.targetHours, slots: autoSlots(state.profile, state.items), allowOverHours: true });
     if (!found) return { ok: false, message: noRoomReason(state, code, course) };
     target = found;
@@ -154,10 +154,7 @@ function noRoomReason(state: PlanState, code: string, course: Course): string {
   const terms = course.terms.map((t) => names[t]).join("/") || "irregularly";
   const remaining = autoSlots(state.profile, state.items);
   const offered = remaining.filter((s) => !course.terms.length || course.terms.includes(s.quarter));
-  if (!offered.length) {
-    const fifth = plannableSlots(state.profile, state.items).find((s) => s.year === 5 && (!course.terms.length || course.terms.includes(s.quarter)));
-    return `${code} is only offered in ${terms}, and none of your remaining quarters before graduation are ${terms} quarters.${fifth ? ` It could go in your ${slotLabel(fifth)} if you want it there.` : ""}`;
-  }
+  if (!offered.length) return `${code} is only offered in ${terms}, and none of your remaining quarters before graduation are ${terms} quarters.`;
   return `${code} is offered in ${terms}, but every remaining ${terms} quarter (${offered.map(slotLabel).join(", ")}) is at the 20-unit limit or over your hours target.`;
 }
 

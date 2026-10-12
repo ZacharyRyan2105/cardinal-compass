@@ -6,7 +6,7 @@ import { geminiEnabled } from "./gemini";
 import { cleanReply } from "./replyClean";
 import { addCourse, clearCourses, describeDiff, lightenQuarter, moveCourse, removeCourse, setTargetHours, similarCourses, swapCourse, type OpResult, type PlanState } from "./planTools";
 import type { PlanSnapshot } from "./db";
-import { currentQuarter, slotLoad } from "./planner";
+import { currentQuarter, gradYear, slotLoad } from "./planner";
 import { courseStates, degreeProgress } from "./progress";
 import { CHAT_SYSTEM, courseLine, profileBlock } from "./prompts";
 import { checkRequirements } from "./requirements";
@@ -68,7 +68,7 @@ export const TOOLS: FunctionDeclaration[] = [
   {
     name: "lighten_quarter",
     description:
-      "Lighten a quarter: moves the best [suggested] course out of it to another quarter before graduation (checks offerings, prerequisites, units and hours; never drops a course). Use this for 'make X lighter' requests.",
+      "Lighten a quarter: moves the best [suggested] course out of it to another quarter up to graduation (checks offerings, prerequisites, units and hours; never drops a course). Use this for 'make X lighter' requests.",
     parametersJsonSchema: { type: "object", properties: slotProps, required: ["year", "quarter"] },
   },
   {
@@ -274,8 +274,9 @@ export function chatContext(state: PlanState): string {
   const states = courseStates(profile, items);
   const prog = degreeProgress(profile, items, states);
   const report = checkRequirements(profile.major, items, profile.assignments);
-  // graduation is decided by courses through senior spring; 5th-year courses are optional extras the student added
-  const byGrad = items.filter((i) => i.year <= 4);
+  // graduation is at the end of the last plan year: Senior Spring, or 5th Year Spring in a 5-year plan
+  const grad = gradYear(profile);
+  const byGrad = items.filter((i) => i.year <= grad);
   const gradReport = checkRequirements(profile.major, byGrad, profile.assignments);
   const tag = (code: string) => {
     const i = items.find((x) => x.courseCode === code)!;
@@ -308,9 +309,19 @@ export function chatContext(state: PlanState): string {
     "",
     `DEGREE PROGRESS: ${prog.completedUnits}/${prog.requiredUnits} units completed (${prog.completedPct}%), ${prog.inProgressUnits} in progress, ${prog.plannedUnits} planned in total (${prog.plannedPct}%). Requirements: ${prog.completedReqs} done, ${prog.plannedReqs} of ${prog.totalReqs} covered by the plan.`,
     (() => {
-      const y5 = items.filter((i) => i.year === 5).map((i) => i.courseCode);
       const ok = gradReport.satisfiedCount === gradReport.totalCount && gradReport.units.planned >= gradReport.units.required;
-      return `GRADUATION BY SENIOR SPRING (counting only years 1-4): ${ok ? "ON TRACK" : "NOT ON TRACK"}, ${gradReport.satisfiedCount}/${gradReport.totalCount} requirements, ${gradReport.units.planned}/${gradReport.units.required} units.${y5.length ? ` 5th-year courses (${y5.join(", ")}) are optional extras the student added and don't affect graduation; don't suggest moving them.` : ""}`;
+      // earliest quarter by which every requirement and the unit total are met (e.g. a 5-year plan that could finish early)
+      let doneBy = "";
+      for (let y = 1; y <= grad && !doneBy; y++)
+        for (const q of ["Aut", "Win", "Spr", "Sum"] as Quarter[]) {
+          const upTo = items.filter((i) => i.year < y || (i.year === y && ["Aut", "Win", "Spr", "Sum"].indexOf(i.quarter) <= ["Aut", "Win", "Spr", "Sum"].indexOf(q)));
+          const r = checkRequirements(profile.major, upTo, profile.assignments);
+          if (r.satisfiedCount === r.totalCount && r.units.planned >= r.units.required) {
+            doneBy = `${YEAR_NAMES[y - 1]} ${q}`;
+            break;
+          }
+        }
+      return `GRADUATION: ${grad}-year plan, graduates ${YEAR_NAMES[grad - 1]} Spring. ${ok ? "ON TRACK" : "NOT ON TRACK"}: ${gradReport.satisfiedCount}/${gradReport.totalCount} requirements, ${gradReport.units.planned}/${gradReport.units.required} units by then.${doneBy ? ` All requirements and units are met by ${doneBy}.` : ""}`;
     })(),
     "",
     "CURRENT PLAN (tags: completed | in progress | fixed = placed by the student | suggested = added by the planner):",
