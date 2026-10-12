@@ -8,5 +8,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ code: string }
   const { code } = await ctx.params;
   const [profile, plan] = await Promise.all([getProfile(u.userId), getPlan(u.userId)]);
   const exclude = new Set(plan.map((i) => i.courseCode));
-  return Response.json({ courses: similarCourses(decodeURIComponent(code), profile, exclude, 6) });
+  const target = decodeURIComponent(code);
+  const at = plan.find((i) => i.courseCode === target);
+  return Response.json({ courses: similarCourses(target, profile, exclude, 6, at?.quarter) });
 }

@@ -75,6 +75,7 @@ async function post(body: any): Promise<any> {
   });
   const text = await res.text();
   if (!res.ok) throw new Error(`Stanford AI Gateway ${res.status}: ${text.slice(0, 300)}`);
+  if (process.env.DEBUG_AI) console.error("[gateway raw]", text.slice(0, 2000));
   return JSON.parse(text);
 }
 
@@ -93,6 +94,9 @@ export async function stanfordGenerate(params: GenerateContentParameters, maxOut
   if (cfg.temperature != null) body.temperature = cfg.temperature;
   const tools = toTools(cfg.tools);
   if (tools) body.tools = tools;
+  // Gemini's "ANY" function-calling mode = OpenAI's tool_choice "required"
+  const mode = (cfg.toolConfig as any)?.functionCallingConfig?.mode;
+  if (tools && (mode === "ANY" || mode === "any")) body.tool_choice = "required";
 
   const wantsJSON = cfg.responseMimeType === "application/json";
   let data: any;

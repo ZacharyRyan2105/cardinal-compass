@@ -84,13 +84,26 @@ export function addCourse(state: PlanState, codeIn: string, slot?: Slot, rationa
   } else {
     // auto-placement never picks the 5th year; the student or assistant can still name a 5th-year quarter explicitly
     const found = findSlot(code, state.items, { targetHours: state.profile.targetHours, slots: autoSlots(state.profile, state.items), allowOverHours: true });
-    if (!found) return { ok: false, message: `No quarter has room for ${code} (offered ${course.terms.join("/")}).` };
+    if (!found) return { ok: false, message: noRoomReason(state, code, course) };
     target = found;
   }
   state.items.push({ id: newId(), userId: state.profile.userId, courseCode: code, year: target.year, quarter: target.quarter, status: "planned", rationale });
   const missing = missingPrereqs(code, new Set(state.items.map((i) => i.courseCode)));
   if (missing.length) warning = [warning, `prerequisite ${missing.join(", ")} isn't in the plan yet; add it to an earlier quarter`].filter(Boolean).join("; ");
   return { ok: true, message: `Added ${code} (${course.title}) to ${slotLabel(target)}.`, warning };
+}
+
+/** Explain why a course couldn't be placed: not offered in any remaining quarter vs. all such quarters full. */
+function noRoomReason(state: PlanState, code: string, course: Course): string {
+  const names = { Aut: "Autumn", Win: "Winter", Spr: "Spring", Sum: "Summer" } as const;
+  const terms = course.terms.map((t) => names[t]).join("/") || "irregularly";
+  const remaining = autoSlots(state.profile, state.items);
+  const offered = remaining.filter((s) => !course.terms.length || course.terms.includes(s.quarter));
+  if (!offered.length) {
+    const fifth = plannableSlots(state.profile, state.items).find((s) => s.year === 5 && (!course.terms.length || course.terms.includes(s.quarter)));
+    return `${code} is only offered in ${terms}, and none of your remaining quarters before graduation are ${terms} quarters.${fifth ? ` It could go in your ${slotLabel(fifth)} if you want it there.` : ""}`;
+  }
+  return `${code} is offered in ${terms}, but every remaining ${terms} quarter (${offered.map(slotLabel).join(", ")}) is at the 20-unit limit or over your hours target.`;
 }
 
 export function removeCourse(state: PlanState, codeIn: string): OpResult {

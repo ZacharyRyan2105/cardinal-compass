@@ -1,5 +1,5 @@
 import "server-only";
-import type { Content, FunctionCall, FunctionDeclaration, Part } from "@google/genai";
+import { FunctionCallingConfigMode, type Content, type FunctionCall, type FunctionDeclaration, type Part } from "@google/genai";
 import { getCourse, normalizeCode, searchCourses } from "./catalog";
 import { AiLimitError, startAiAction } from "./aiBudget";
 import { geminiEnabled } from "./gemini";
@@ -135,7 +135,8 @@ async function runTool(state: PlanState, name: string, args: any, ctx: ToolCtx):
       return { output: { results: searchCourses(String(args.query ?? ""), 10).map(courseLine) } };
     case "find_similar_courses": {
       const exclude = new Set(state.items.map((i) => i.courseCode));
-      return { output: { results: similarCourses(normalizeCode(String(args.code)), state.profile, exclude, 8).map((c) => `${courseLine(c)} | why: ${c.why}`) } };
+      const at = state.items.find((i) => i.courseCode === normalizeCode(String(args.code)));
+      return { output: { results: similarCourses(normalizeCode(String(args.code)), state.profile, exclude, 8, at?.quarter).map((c) => `${courseLine(c)} | why: ${c.why}`) } };
     }
     case "get_course_details": {
       const c = getCourse(String(args.code));
@@ -165,7 +166,7 @@ const CLAIMS_EDIT = /\b(i('ve| have)?|i just)\s+(moved|added|removed|swapped|sch
 
 /** Reply text when the model returns no text: describe what actually happened instead of a bare "Done!". */
 function summarize(actions: ChatAction[]): string {
-  if (!actions.length) return "Sorry, I didn't catch that. Could you rephrase? For example: \"move CS 106B to sophomore winter\".";
+  if (!actions.length) return "The assistant didn't respond to that one. Please try again, or rephrase with the course codes, e.g. \"swap COLLEGE 103 for SOC 108\". You can also swap or remove a course from its details panel on the plan.";
   return actions.map((a) => (a.ok ? a.message : `Could not complete: ${a.message}`)).join("\n");
 }
 
@@ -245,6 +246,7 @@ export async function runChat(
   let profileChanged = false;
   let nudged = false;
   let nudgedEmpty = false;
+  let forceTool = false;
   const ctx: ToolCtx = {
     userText,
     undo: async () => {
@@ -260,9 +262,20 @@ export async function runChat(
   try {
     for (let turn = 0; turn < 4; turn++) {
       const res = await meter.generate(
-        { model: process.env.STANFORD_AI_CHAT_MODEL || undefined, contents, config: { systemInstruction: `${CHAT_SYSTEM}\n\n${context}`, tools: [{ functionDeclarations: TOOLS }], temperature: 0.4 } },
+        {
+          model: process.env.STANFORD_AI_CHAT_MODEL || undefined,
+          contents,
+          config: {
+            systemInstruction: `${CHAT_SYSTEM}\n\n${context}`,
+            tools: [{ functionDeclarations: TOOLS }],
+            temperature: 0.4,
+            // after an empty reply, require a tool call (models sometimes go silent when a call fails to form)
+            ...(forceTool ? { toolConfig: { functionCallingConfig: { mode: FunctionCallingConfigMode.ANY } } } : {}),
+          },
+        },
         600,
       );
+      forceTool = false;
       let calls = res.functionCalls ?? [];
       const textCalls = calls.length ? [] : parseTextCalls(res.text ?? "");
       if (textCalls.length) calls = textCalls; // model wrote the calls as text: run them for real
@@ -271,6 +284,7 @@ export async function runChat(
         // Empty reply: ask once more instead of showing a generic error.
         if (!reply && !actions.length && !nudgedEmpty && turn < 3) {
           nudgedEmpty = true;
+          forceTool = true;
           contents.push({ role: "user", parts: [{ text: "SYSTEM CHECK (not from the student): your last reply was empty. Use the tools to make the change the student asked for, or answer them directly." }] });
           continue;
         }

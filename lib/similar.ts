@@ -1,13 +1,13 @@
 import { COURSES, MAJOR_MAP, getCourse } from "./catalog";
 import { careerFor } from "./planner";
-import type { Course, Profile } from "./types";
+import type { Course, Profile, Quarter } from "./types";
 
 /**
  * "Find similar" for swap suggestions: courses that can fill the same requirement slot
  * (same option list / subject range / WAYS), ranked by skill overlap, workload closeness,
  * career fit, and favorite professors.
  */
-export function similarCourses(code: string, profile: Profile | null, exclude: Set<string>, limit = 6): (Course & { why: string })[] {
+export function similarCourses(code: string, profile: Profile | null, exclude: Set<string>, limit = 6, quarter?: Quarter): (Course & { why: string })[] {
   const base = getCourse(code);
   if (!base) return [];
   const reqs = profile ? MAJOR_MAP.get(profile.major)?.requirements ?? [] : [];
@@ -35,6 +35,13 @@ export function similarCourses(code: string, profile: Profile | null, exclude: S
     score -= Math.abs(c.hrsWeek - base.hrsWeek) * 0.15;
     if (c.skills.some((s) => careerSkills.has(s.toLowerCase()))) score += 1;
     if (profile && c.instructors.some((i) => profile.starredProfessors.includes(i))) { score += 2; reasons.push("taught by a favorite prof"); }
+    if (quarter && c.terms.length) {
+      if (c.terms.includes(quarter)) score += 3;
+      else {
+        score -= 6;
+        reasons.push(`not offered in ${quarter}`);
+      }
+    }
     if (c.hrsWeek < base.hrsWeek - 2) reasons.push(`lighter (${c.hrsWeek} vs ${base.hrsWeek} hrs/wk)`);
     scored.push({ c, score, why: reasons.slice(0, 3).join(" · ") || "related topic" });
   }
