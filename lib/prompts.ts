@@ -50,7 +50,7 @@ export function planBlock(items: PlanItem[]): string {
           const here = list.filter((i) => i.quarter === q);
           if (!here.length) return null;
           const hrs = here.reduce((a, i) => a + (COURSE_MAP.get(i.courseCode)?.hrsWeek ?? 9), 0);
-          return `  ${q} (${hrs}h/wk): ${here.map((i) => `${i.courseCode}${i.status === "taken" ? " [taken]" : i.status === "pinned" ? " [student's plan]" : ""}`).join(", ")}`;
+          return `  ${q} (${hrs}h/wk): ${here.map((i) => `${i.courseCode}${i.status === "taken" ? " [taken]" : i.status === "pinned" ? " [fixed]" : ""}`).join(", ")}`;
         })
         .filter(Boolean);
       return `Year ${y} (${YEAR_NAMES[y - 1]}):\n${qs.join("\n")}`;
@@ -69,8 +69,8 @@ ${HOURS_METHOD_PROMPT}
 
 Rules:
 - ONLY use course codes from the CANDIDATE COURSES list. Never invent courses.
-- Only schedule into the PLANNABLE QUARTERS listed. Never move or repeat [taken] or [student's plan] courses;
-  build the rest of the plan around them.
+- Only schedule into the PLANNABLE QUARTERS listed. Never move or repeat [taken] or [fixed] courses (the student placed [fixed] ones);
+  build the rest of the plan around them. Don't mention these labels in rationales.
 - Front-load prerequisites and courses that internship interviews test. Balance heavy (diff 4-5)
   courses with lighter WAYS courses in the same quarter.
 - Aim for the degree's total units (≈180) across the whole plan, typically 3-4 courses per quarter.
@@ -110,7 +110,7 @@ undo_last_change, set_target_hours. Always use real tool calls; never write code
 - Handle every part of a request. For several changes, make all the tool calls, then summarize.
 - "Undo", "put it back", "add those back" -> call undo_last_change.
 - "Clear my 5th year except X" -> clear_courses(year=5, keep=[X]).
-- [taken] courses are completed: never change them. [student's plan] courses were placed by the student:
+- [taken] courses are completed: never change them. [fixed] courses were placed by the student:
   only move or remove one when the student names it.
 - The student graduates by senior spring; don't schedule undergraduate requirements in year 5 unless asked.
 - Tools validate offerings, prerequisites, units and hours; if a tool reports a problem, adjust (e.g. pick a
