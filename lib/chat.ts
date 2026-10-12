@@ -4,13 +4,13 @@ import { COURSES, getCourse, normalizeCode, searchCourses } from "./catalog";
 import { AiLimitError, startAiAction } from "./aiBudget";
 import { geminiEnabled } from "./gemini";
 import { cleanReply } from "./replyClean";
-import { addCourse, clearCourses, describeDiff, moveCourse, removeCourse, setTargetHours, similarCourses, swapCourse, type OpResult, type PlanState } from "./planTools";
+import { addCourse, clearCourses, describeDiff, lightenQuarter, moveCourse, removeCourse, setTargetHours, similarCourses, swapCourse, type OpResult, type PlanState } from "./planTools";
 import type { PlanSnapshot } from "./db";
 import { currentQuarter, slotLoad } from "./planner";
 import { courseStates, degreeProgress } from "./progress";
 import { CHAT_SYSTEM, courseLine, profileBlock } from "./prompts";
 import { checkRequirements } from "./requirements";
-import { YEAR_NAMES, type ChatMessage, type Quarter } from "./types";
+import { YEAR_NAMES, type ChatMessage, type PlanItem, type Quarter } from "./types";
 
 /** Gemini function-calling tools that let the chat edit the student's plan. */
 const slotProps = {
@@ -66,6 +66,12 @@ export const TOOLS: FunctionDeclaration[] = [
     parametersJsonSchema: { type: "object", properties: {} },
   },
   {
+    name: "lighten_quarter",
+    description:
+      "Lighten a quarter: moves the best [suggested] course out of it to another quarter before graduation (checks offerings, prerequisites, units and hours; never drops a course). Use this for 'make X lighter' requests.",
+    parametersJsonSchema: { type: "object", properties: slotProps, required: ["year", "quarter"] },
+  },
+  {
     name: "set_target_hours",
     description: "Change the student's max workload target (total hrs/week per quarter).",
     parametersJsonSchema: { type: "object", properties: { hours: { type: "integer" } }, required: ["hours"] },
@@ -102,7 +108,7 @@ export const TOOLS: FunctionDeclaration[] = [
   },
 ];
 
-const EDIT_TOOLS = new Set(["move_course", "add_course", "remove_course", "swap_course", "set_target_hours", "clear_courses", "undo_last_change"]);
+const EDIT_TOOLS = new Set(["lighten_quarter", "move_course", "add_course", "remove_course", "swap_course", "set_target_hours", "clear_courses", "undo_last_change"]);
 
 export interface ChatAction {
   tool: string;
@@ -127,18 +133,52 @@ function guardPinned(state: PlanState, code: string, ctx: ToolCtx, verb: string)
   return { ok: false, message: `Kept ${c}: it's from your own plan, so it's only ${verb} if you name it. (Use a [suggested] course instead, or ask the student.)` };
 }
 
+/** The assistant may not remove a course the student didn't name if that would leave a requirement unmet
+ *  (e.g. dropping ENGLISH 90 to "lighten" a quarter breaks Creative Expression). Named removals still go through,
+ *  with the usual warning. */
+function guardRequirements(state: PlanState, code: string, ctx: ToolCtx): OpResult | null {
+  const c = normalizeCode(code);
+  if (!state.items.some((i) => i.courseCode === c)) return null;
+  if (ctx.userText.toUpperCase().replace(/\s+/g, "").includes(c.replace(/\s+/g, ""))) return null;
+  const req = (items: PlanItem[]) => checkRequirements(state.profile.major, items, state.profile.assignments).missing.map((m) => m.requirement.label);
+  const now = new Set(req(state.items));
+  const broken = req(state.items.filter((i) => i.courseCode !== c)).filter((l) => !now.has(l));
+  if (!broken.length) return null;
+  return { ok: false, message: `Kept ${c}: removing it would leave ${broken.join(", ")} unmet, and the student didn't ask to remove it. Move it to another quarter or swap it for a course that covers the same requirement instead.` };
+}
+
+/** New units and hours of every quarter whose courses changed, so replies never reuse stale numbers. */
+function loadsNote(before: PlanItem[], after: PlanItem[]): string {
+  const where = (i: PlanItem) => `${i.year}-${i.quarter}`;
+  const b = new Map(before.map((i) => [i.courseCode, where(i)]));
+  const a = new Map(after.map((i) => [i.courseCode, where(i)]));
+  const touched = new Set<string>();
+  for (const [c, w] of b) if (a.get(c) !== w) touched.add(w);
+  for (const [c, w] of a) if (b.get(c) !== w) touched.add(w);
+  const loads = [...touched].sort().map((w) => {
+    const [y, q] = w.split("-");
+    const l = slotLoad(after, { year: Number(y), quarter: q as Quarter });
+    return `${YEAR_NAMES[Number(y) - 1]} ${q} is now ${l.units} units, ${l.hours} hrs/week`;
+  });
+  return loads.length ? ` ${loads.join("; ")}.` : "";
+}
+
 async function runTool(state: PlanState, name: string, args: any, ctx: ToolCtx): Promise<{ output: Record<string, unknown>; op?: OpResult }> {
   const slot = args.year && args.quarter ? { year: Number(args.year), quarter: args.quarter as Quarter } : undefined;
   let op: OpResult | undefined;
+  const before = state.items.map((i) => ({ ...i }));
   switch (name) {
     case "move_course":
       op = guardPinned(state, args.code, ctx, "moved") ?? (slot ? moveCourse(state, args.code, slot) : { ok: false, message: "move_course needs year and quarter" });
+      break;
+    case "lighten_quarter":
+      op = slot ? lightenQuarter(state, slot) : { ok: false, message: "lighten_quarter needs year and quarter" };
       break;
     case "add_course":
       op = addCourse(state, args.code, slot, args.rationale);
       break;
     case "remove_course":
-      op = guardPinned(state, args.code, ctx, "removed") ?? removeCourse(state, args.code);
+      op = guardPinned(state, args.code, ctx, "removed") ?? guardRequirements(state, args.code, ctx) ?? removeCourse(state, args.code);
       break;
     case "swap_course":
       op = guardPinned(state, args.old_code, ctx, "swapped") ?? swapCourse(state, args.old_code, args.new_code, args.rationale);
@@ -161,7 +201,8 @@ async function runTool(state: PlanState, name: string, args: any, ctx: ToolCtx):
           (!args.subject || c.subject === String(args.subject).toUpperCase()) &&
           (!q || c.title.toLowerCase().includes(q) || c.skills.some((k) => k.toLowerCase().includes(q))),
       )
-        .sort((a, b) => a.hrsWeek - b.hrsWeek)
+        // undergraduate-level (< 200) courses first, then lightest
+        .sort((a, b) => Number((parseInt(a.number) || 0) >= 200) - Number((parseInt(b.number) || 0) >= 200) || a.hrsWeek - b.hrsWeek)
         .slice(0, 12);
       return { output: { count: found.length, results: found.map((c) => courseLine(c, prereqStatusFor(state))) } };
     }
@@ -187,15 +228,14 @@ async function runTool(state: PlanState, name: string, args: any, ctx: ToolCtx):
   }
   // after an edit, give the model fresh context on the affected quarters + requirements
   const report = checkRequirements(state.profile.major, state.items, state.profile.assignments);
-  const touched = state.items.find((i) => i.courseCode === normalizeCode(String(args.code ?? args.new_code ?? "")));
-  const load = touched ? slotLoad(state.items, touched) : undefined;
+  if (op.ok && EDIT_TOOLS.has(name)) op.message += loadsNote(before, state.items);
   return {
     op,
     output: {
       ok: op.ok,
       message: op.message,
       warning: op.warning,
-      quarterLoad: load && touched ? `Y${touched.year} ${touched.quarter}: ${load.hours} hrs/wk, ${load.units} units (target ${state.profile.targetHours}h)` : undefined,
+      hoursTarget: `${state.profile.targetHours} hrs/week per quarter`,
       unmetRequirements: report.missing.map((m) => m.requirement.label),
     },
   };
@@ -340,7 +380,17 @@ export async function runChat(
     throw e;
   }
 
-  const context = chatContext(state);
+  // catalog courses the student names that aren't in the plan, so questions like "when is ECON 160 offered?"
+  // are answered from data even if the model skips get_course_details
+  const inPlan = new Set(state.items.map((i) => i.courseCode));
+  const named = [...new Set([...userText.toUpperCase().replace(/MS\s*&\s*E/g, "MS&E").matchAll(/\b([A-Z][A-Z&]{1,9})\s?(\d{1,3}[A-Z]{0,4})\b/g)].map((m) => `${m[1]} ${m[2]}`))]
+    .filter((c) => !inPlan.has(c))
+    .map((c) => getCourse(c))
+    .filter((c): c is NonNullable<typeof c> => Boolean(c))
+    .slice(0, 5);
+  const context =
+    chatContext(state) +
+    (named.length ? `\n\nCOURSES THE STUDENT MENTIONED (not in the plan; catalog data):\n${named.map((c) => courseLine(c, prereqStatusFor(state))).join("\n")}` : "");
 
   // cost: only the last 8 messages of history, at most 4 tool rounds, short replies
   const contents: Content[] = [
@@ -360,22 +410,10 @@ export async function runChat(
       if (!snap) return { ok: false, message: "There's no earlier change to undo." };
       const restored = snap.items.map((i) => ({ ...i, userId: state.profile.userId }));
       const changes = describeDiff(state.items, restored);
-      // quarters whose courses changed, with their loads after the undo (so the reply doesn't reuse stale numbers)
-      const where = (i: { year: number; quarter: Quarter }) => `${i.year}-${i.quarter}`;
-      const before = new Map(state.items.map((i) => [i.courseCode, where(i)]));
-      const after = new Map(restored.map((i) => [i.courseCode, where(i)]));
-      const touched = new Set<string>();
-      for (const [c, w] of before) if (after.get(c) !== w) touched.add(w);
-      for (const [c, w] of after) if (before.get(c) !== w) touched.add(w);
       state.items = restored;
       if (snap.assignments !== undefined) state.profile.assignments = snap.assignments;
       profileChanged = true;
-      const loads = [...touched].map((w) => {
-        const [y, q] = w.split("-");
-        const l = slotLoad(restored, { year: Number(y), quarter: q as Quarter });
-        return `${YEAR_NAMES[Number(y) - 1]} ${q} is now ${l.units} units, ${l.hours} hrs/week`;
-      });
-      return { ok: true, message: `Undid ${snap.label}${changes.length ? `: ${changes.join(", ")}` : ""}.${loads.length ? ` ${loads.join("; ")}.` : ""}` };
+      return { ok: true, message: `Undid ${snap.label}${changes.length ? `: ${changes.join(", ")}` : ""}.` };
     },
   };
 

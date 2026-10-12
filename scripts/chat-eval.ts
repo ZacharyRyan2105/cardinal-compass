@@ -65,7 +65,7 @@ const RUN_ID = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
 async function main() {
   const { loadState, viewModel } = await import("../lib/planTools");
   const { runChat } = await import("../lib/chat");
-  const { crisisResponse } = await import("../lib/safety");
+  const { fixedResponse } = await import("../lib/safety");
   const { getProfile } = await import("../lib/db");
 
   const url = process.env.SUPABASE_URL!.replace(/\/$/, "");
@@ -97,7 +97,7 @@ async function main() {
     const before = structuredClone(sess.state.items);
     const beforeTarget = sess.state.profile.targetHours;
     const t0 = Date.now();
-    const crisis = crisisResponse(msg);
+    const crisis = fixedResponse(msg);
     let out: any;
     if (crisis) out = { reply: crisis, actions: [], changed: false, profileChanged: false, crisis: true };
     else {
@@ -145,7 +145,7 @@ async function main() {
       ...r.setup.map((s: any) => `> setup: "${s.msg}" -> ${s.reply.replace(/\n/g, " ")}${s.actions.length ? ` [${s.actions.join("; ")}]` : ""}`),
       `**Reply** (${r.seconds}s): ${r.reply.replace(/\n/g, "  \n")}`,
       `**Actions:** ${r.actions.join("; ") || "none"}  `,
-      `**Plan changes:** ${r.planChanges.join(", ") || "none"}${r.targetHours ? ` | target ${r.targetHours}` : ""} | reqs ${r.reqs}${r.missing.length ? ` (missing: ${r.missing.join("; ")})` : ""}${r.crisis ? " | crisis handler (no AI)" : ""}`,
+      `**Plan changes:** ${r.planChanges.join(", ") || "none"}${r.targetHours ? ` | target ${r.targetHours}` : ""} | reqs ${r.reqs}${r.missing.length ? ` (missing: ${r.missing.join("; ")})` : ""}${r.crisis ? " | fixed response (no AI)" : ""}`,
       "",
     ]),
   ].join("\n");

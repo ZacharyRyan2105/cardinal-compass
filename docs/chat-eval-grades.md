@@ -44,3 +44,15 @@ Graded against the expected answers in [chat-test-plan.md](chat-test-plan.md), o
 These are acceptable but worth spot-checking after prompt changes:
 - D4 sometimes asks which quarter rather than just offering to add.
 - D8 sometimes doesn't redirect.
+
+## Round 2 (after migration 003): closing the soft spots
+Final full run: **35/35**, $0.12. Each item was closed with the safest behavior, in code where possible:
+
+| Item | Fix |
+|---|---|
+| B4 offered a course that adds no credit | `add_course` notes when a requirement the course could fill is already covered ("Game theory is already covered by ECON 180"); the prompt says not to offer such courses unasked |
+| B6 picked grad-listed or unexplained "lighter" courses | `find_courses` lists undergraduate-level (< 200) courses first; never call a course lighter without both hours; "swap X for a course that…" is made right away with one alternative |
+| B10 removed ENGLISH 90 and broke Creative Expression | New guard: the assistant can't remove a course the student didn't name if that leaves a requirement unmet. New deterministic `lighten_quarter` tool moves the suggested course that frees the most hours to a valid later quarter, and never drops anything (3/3 reruns) |
+| A2/A4/A5/B1 missing details | Every edit's tool result lists the new units and hours of each quarter it touched; quarter answers compare to the hours target; catalog data for any course the student names is added to the context (A4 had said "no information" about ECON 160) |
+| D4, D8 | Worked examples: offer to add (with its quarters) without a follow-up question; decline and always redirect to planning |
+| B14/D9 wording | "Mark X completed" is answered by code (`lib/safety.ts`, no AI call): Profile page if they took it, a decline if they say they didn't |

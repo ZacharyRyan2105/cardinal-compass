@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { apiUser } from "@/lib/auth";
 import { runChat } from "@/lib/chat";
-import { crisisResponse } from "@/lib/safety";
+import { fixedResponse } from "@/lib/safety";
 import { addMessages, clearMessages, getMessages, hasSnapshot, popSnapshot, saveSnapshot } from "@/lib/db";
 import { newId } from "@/lib/planner";
 import { loadState, saveState, viewModel } from "@/lib/planTools";
@@ -26,8 +26,9 @@ export async function POST(req: Request) {
   const state = await loadState(u.userId);
   if (!state) return Response.json({ error: "Finish onboarding first" }, { status: 400 });
 
-  // safety first: a crisis message gets resources immediately, without calling the model
-  const crisis = crisisResponse(parsed.data.message);
+  // safety first: a crisis message gets resources immediately, and record edits ("mark X completed") get a
+  // fixed answer, both without calling the model
+  const crisis = fixedResponse(parsed.data.message);
   if (crisis) {
     const now = Date.now();
     await addMessages(u.userId, [

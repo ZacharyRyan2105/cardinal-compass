@@ -71,6 +71,46 @@ export function moveCourse(state: PlanState, codeIn: string, slot: Slot): OpResu
   return { ok: true, message: `Moved ${code} to ${slotLabel(slot)}.`, warning };
 }
 
+/** Requirements this course is an option for that other courses already fill, e.g. "Game theory (ECON 160 or 180)
+ *  is already covered by ECON 180", so the student isn't nudged into a course that adds no requirement credit. */
+function alreadyCoveredNote(state: PlanState, code: string): string | undefined {
+  const report = checkRequirements(state.profile.major, state.items, state.profile.assignments);
+  const covered = report.major.filter((s) => s.requirement.options?.includes(code) && s.satisfied && !s.matched.includes(code));
+  if (!covered.length) return undefined;
+  return covered.map((s) => `${s.requirement.label} is already covered by ${s.matched.join(", ")}, so ${code} wouldn't add credit there`).join("; ");
+}
+
+/**
+ * Lighten one quarter deterministically: try moving each [suggested] course there to every remaining quarter
+ * before graduation (respecting offerings, prerequisites, 20 units, and the hours target) and make the move that
+ * frees the most hours. Never drops a course, so requirements stay met. Student-placed and completed courses
+ * aren't touched.
+ */
+export function lightenQuarter(state: PlanState, slot: Slot): OpResult {
+  const here = state.items.filter((i) => sameSlot(i, slot) && i.status === "planned");
+  const before = slotLoad(state.items, slot).hours;
+  let best: { code: string; to: Slot; freed: number } | null = null;
+  for (const item of here) {
+    for (const to of autoSlots(state.profile, state.items)) {
+      if (sameSlot(to, slot)) continue;
+      const trial: PlanState = { ...state, items: state.items.map((i) => ({ ...i })) };
+      const r = moveCourse(trial, item.courseCode, to);
+      if (!r.ok || r.warning) continue; // skip moves that would push the other quarter over the hours target
+      const freed = before - slotLoad(trial.items, slot).hours;
+      if (!best || freed > best.freed || (freed === best.freed && slotIndex(to) < slotIndex(best.to))) best = { code: item.courseCode, to, freed };
+    }
+  }
+  if (!best) {
+    const names = here.map((i) => i.courseCode);
+    return {
+      ok: false,
+      message: `No suggested course in ${slotLabel(slot)} can move to another quarter before graduation without breaking offerings, prerequisites, the 20-unit limit or the hours target${names.length ? ` (tried ${names.join(", ")})` : " (it has no suggested courses; the rest were placed by the student)"}. Use find_courses to look for a lighter replacement to swap in.`,
+    };
+  }
+  const r = moveCourse(state, best.code, best.to);
+  return { ...r, message: `${r.message} ${slotLabel(slot)} drops from ${before} to ${before - best.freed} hrs/week.` };
+}
+
 export function addCourse(state: PlanState, codeIn: string, slot?: Slot, rationale?: string): OpResult {
   const code = normalizeCode(codeIn);
   const course = getCourse(code);
@@ -84,6 +124,8 @@ export function addCourse(state: PlanState, codeIn: string, slot?: Slot, rationa
     if (course.terms.length) notes.push(`${code} is offered in ${course.terms.map((t) => names[t]).join("/")}`);
     const missing = missingPrereqs(code, new Set(state.items.map((i) => i.courseCode)));
     if (missing.length) notes.push(`its prerequisite${missing.length > 1 ? "s" : ""} ${missing.join(", ")} ${missing.length > 1 ? "aren't" : "isn't"} in the plan`);
+    const covered = alreadyCoveredNote(state, code);
+    if (covered) notes.push(covered);
     return notes.length ? ` (${notes.join("; ")})` : "";
   };
   if (target) {
@@ -101,6 +143,8 @@ export function addCourse(state: PlanState, codeIn: string, slot?: Slot, rationa
   state.items.push({ id: newId(), userId: state.profile.userId, courseCode: code, year: target.year, quarter: target.quarter, status: "planned", rationale });
   const missing = missingPrereqs(code, new Set(state.items.map((i) => i.courseCode)));
   if (missing.length) warning = [warning, `prerequisite ${missing.join(", ")} isn't in the plan yet; add it to an earlier quarter`].filter(Boolean).join("; ");
+  const covered = alreadyCoveredNote(state, code);
+  if (covered) warning = [warning, covered].filter(Boolean).join("; ");
   return { ok: true, message: `Added ${code} (${course.title}) to ${slotLabel(target)}.`, warning };
 }
 
