@@ -163,7 +163,7 @@ async function runTool(state: PlanState, name: string, args: any, ctx: ToolCtx):
       )
         .sort((a, b) => a.hrsWeek - b.hrsWeek)
         .slice(0, 12);
-      return { output: { count: found.length, results: found.map(courseLine) } };
+      return { output: { count: found.length, results: found.map((c) => courseLine(c, prereqStatusFor(state))) } };
     }
     case "undo_last_change":
       op = await ctx.undo();
@@ -172,7 +172,7 @@ async function runTool(state: PlanState, name: string, args: any, ctx: ToolCtx):
       op = setTargetHours(state, Number(args.hours));
       break;
     case "search_courses":
-      return { output: { results: searchCourses(String(args.query ?? ""), 10).map(courseLine) } };
+      return { output: { results: searchCourses(String(args.query ?? ""), 10).map((c) => courseLine(c, prereqStatusFor(state))) } };
     case "find_similar_courses": {
       const exclude = new Set(state.items.map((i) => i.courseCode));
       const at = state.items.find((i) => i.courseCode === normalizeCode(String(args.code)));
@@ -180,7 +180,7 @@ async function runTool(state: PlanState, name: string, args: any, ctx: ToolCtx):
     }
     case "get_course_details": {
       const c = getCourse(String(args.code));
-      return { output: c ? { course: courseLine(c), description: c.description, prereqText: c.prereqText } : { error: "Course not found" } };
+      return { output: c ? { course: courseLine(c, prereqStatusFor(state)), description: c.description, prereqText: c.prereqText } : { error: "Course not found" } };
     }
     default:
       return { output: { error: `Unknown tool ${name}` } };
@@ -218,6 +218,17 @@ function summarize(actions: ChatAction[]): string {
  * Everything the assistant sees about the student. Each course is tagged with its state so the model can
  * tell completed from planned, and every course carries its real title (so it never has to guess one).
  */
+/** Where a prerequisite stands for this student: completed / in progress / planned <quarter> / not in your plan. */
+function prereqStatusFor(state: PlanState): (code: string) => string {
+  const states = courseStates(state.profile, state.items);
+  return (code) => {
+    const i = state.items.find((x) => x.courseCode === code);
+    if (!i) return "not in your plan";
+    const st = states[code];
+    return st === "completed" ? "completed" : st === "inProgress" ? "in progress" : `planned ${YEAR_NAMES[i.year - 1]} ${i.quarter}`;
+  };
+}
+
 export function chatContext(state: PlanState): string {
   const { profile, items } = state;
   const states = courseStates(profile, items);
@@ -245,9 +256,10 @@ export function chatContext(state: PlanState): string {
     const status = done ? "DONE" : !s.satisfied ? "MISSING" : used.every((c) => states[c] !== "planned") ? "IN PROGRESS" : "PLANNED";
     return `  ${status}: ${s.requirement.label} [${s.detail}]${s.matched.length ? ` via ${s.matched.map((c) => `${c} (${tag(c)})`).join(", ")}` : ""}${!s.satisfied && s.requirement.options ? ` options: ${s.requirement.options.join(", ")}` : ""}`;
   };
+  const prereqOf = prereqStatusFor(state);
   const titles = items.map((i) => {
     const c = getCourse(i.courseCode);
-    return c ? `${courseLine(c)}` : `${i.courseCode} | custom course (not in the catalog) | ${i.units ?? "?"}u`;
+    return c ? courseLine(c, prereqOf) : `${i.courseCode} | custom course (not in the catalog) | ${i.units ?? "?"}u`;
   });
   return [
     "STUDENT PROFILE:",

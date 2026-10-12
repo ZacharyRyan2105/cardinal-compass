@@ -77,7 +77,7 @@ export async function generatePlan(profile: Profile, existing: PlanItem[]): Prom
         `PLANNABLE QUARTERS: ${slots.map((s) => `Y${s.year} ${s.quarter}`).join(", ")}`,
         "",
         `CANDIDATE COURSES (${pool.length}):`,
-        ...pool.map(courseLine),
+        ...pool.map((c) => courseLine(c)),
       ].join("\n");
       const res = await meter.generate(
         { contents: prompt, config: { systemInstruction: PLANNER_SYSTEM, responseMimeType: "application/json", responseJsonSchema: PLAN_SCHEMA, temperature: 0.5 } },

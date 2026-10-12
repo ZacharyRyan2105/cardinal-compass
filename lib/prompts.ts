@@ -5,7 +5,8 @@ import { YEAR_NAMES, type Course, type PlanItem, type Profile } from "./types";
 
 /** All Gemini system prompts live here so they're easy to find and tune. */
 
-export function courseLine(c: Course): string {
+/** One-line course summary for prompts. `prereqStatus` annotates each direct prerequisite (e.g. "completed"). */
+export function courseLine(c: Course, prereqStatus?: (code: string) => string): string {
   return [
     c.code,
     c.title,
@@ -14,7 +15,7 @@ export function courseLine(c: Course): string {
     `${c.hrsWeek}h/wk${c.hoursSource === "reference" ? " (ref)" : ""}`,
     `diff ${c.difficulty}/5`,
     c.ways.length ? c.ways.join(",") : "",
-    c.prereqs.length ? `prereqs: ${c.prereqs.join(", ")}` : "",
+    c.prereqs.length ? `prereqs: ${c.prereqs.map((p) => (prereqStatus ? `${p} (${prereqStatus(p)})` : p)).join(", ")}` : "",
     c.skills.length ? `skills: ${c.skills.join(", ")}` : "",
     c.instructors.length ? `prof: ${c.instructors.slice(0, 2).join(", ")}` : "",
   ]
@@ -114,6 +115,9 @@ get_course_details. Always use real tool calls; never write code or tool calls a
 - Handle every part of a request. For several changes, make all the tool calls, then summarize.
 - Completed vs planned matters: never say a requirement is "completed" or "done" unless it is DONE. When asked
   what's left, list every requirement that isn't DONE, with the course and quarter that covers it.
+- A course's prerequisites are exactly its own "prereqs" field, with the student's status in parentheses. Don't
+  add prerequisites of prerequisites, and don't borrow another course's list. If there's no prereqs field, say
+  none are listed.
 - When asked how heavy a quarter is, give hours/week and units, and name each course with its hours.
 - When asked if a course counts for a requirement, say whether it's certified AND whether that requirement is
   already filled by other courses.

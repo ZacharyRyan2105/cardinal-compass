@@ -10,7 +10,7 @@ Graded against the expected answers in [chat-test-plan.md](chat-test-plan.md), o
 |---|---|---|---|
 | A1 what's left | Fail (said requirements were "completed") | Pass: all 7, including MATH 115 in progress | The context now tags every requirement DONE / IN PROGRESS / PLANNED / MISSING and gives the full "NOT YET DONE" list |
 | A2 winter load | Partial | Pass: 18 units, 46 h, per-course hours | Workload-question rule |
-| A3 prerequisites | Pass | Pass | (one run added STATS 117; it's a prerequisite of 102B, not 102C) |
+| A3 prerequisites | Pass | Pass (3/3 reruns) | Two runs added STATS 117 (a prerequisite of 102B, not 102C). Course lines now show each direct prerequisite's status, e.g. "prereqs: ECON 102B (completed)", plus a rule against counting prerequisites of prerequisites |
 | A4 ECON 160 | Pass | Pass | |
 | A5 why ENGLISH 90 | Pass | Pass | |
 | A6 on track | Fail | Pass: "on track, 24/24, 187 units by Senior Spring" | Computed "GRADUATION BY SENIOR SPRING" line that counts years 1–4 only; 5th-year courses are marked extra or coterm (one run had said to move MS&E 338) |
