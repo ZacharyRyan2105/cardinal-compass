@@ -36,25 +36,35 @@ export function StateLegend({ suggested = false }: { suggested?: boolean }) {
   );
 }
 
-/** Degree progress in one plain line plus a bar: units done, in progress, where the plan ends up, requirements. */
+/** Degree progress as four short labeled figures plus a bar: done, in progress, plan total, requirements. */
 export function ProgressTracker({ p }: { p: DegreeProgress }) {
   const w = (u: number) => `${Math.min(100, (u / p.requiredUnits) * 100)}%`;
   const plannedOnly = Math.max(0, p.plannedUnits - p.completedUnits - p.inProgressUnits);
   const allCovered = p.plannedReqs >= p.totalReqs;
+  const stats: { label: string; value: string; sub: string; bad?: boolean }[] = [
+    { label: "Units Completed", value: `${p.completedUnits} of ${p.requiredUnits}`, sub: `${p.completedPct}% of your degree` },
+    { label: "In Progress", value: `${p.inProgressUnits} units`, sub: "This quarter" },
+    { label: "Plan Total", value: `${p.plannedUnits} units`, sub: p.plannedUnits >= p.requiredUnits ? "Meets the unit total" : `${p.requiredUnits - p.plannedUnits} units short` },
+    {
+      label: "Requirements",
+      value: allCovered ? `All ${p.totalReqs} covered` : `${p.plannedReqs} of ${p.totalReqs} covered`,
+      sub: `${p.completedReqs} completed`,
+      bad: !allCovered,
+    },
+  ];
   return (
     <div>
-      <p className="text-sm text-muted">
-        <span className="font-semibold text-foreground">
-          {p.completedUnits} of {p.requiredUnits} units done ({p.completedPct}%)
-        </span>
-        {p.inProgressUnits > 0 && <> · {p.inProgressUnits} in progress</>} · your plan reaches {p.plannedUnits} ·{" "}
-        <span className={`font-semibold ${allCovered ? "text-foreground" : "text-bad"}`}>
-          {allCovered ? `all ${p.totalReqs} requirements covered` : `${p.plannedReqs} of ${p.totalReqs} requirements covered`}
-        </span>{" "}
-        ({p.completedReqs} done)
-      </p>
-      <div className="mt-2 flex h-2 overflow-hidden rounded-full bg-surface-2" role="img" aria-label={`${p.completedPct}% completed, ${p.plannedPct}% planned`}>
-        <div className="bg-accent" style={{ width: w(p.completedUnits) }} title={`Done: ${p.completedUnits} units`} />
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+        {stats.map((s) => (
+          <div key={s.label}>
+            <dt className="label">{s.label}</dt>
+            <dd className={`mt-0.5 text-base font-semibold ${s.bad ? "text-bad" : ""}`}>{s.value}</dd>
+            <dd className="text-xs text-muted">{s.sub}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-surface-2" role="img" aria-label={`${p.completedPct}% completed, ${p.plannedPct}% planned`}>
+        <div className="bg-accent" style={{ width: w(p.completedUnits) }} title={`Completed: ${p.completedUnits} units`} />
         <div className="bg-accent/45" style={{ width: w(p.inProgressUnits) }} title={`In progress: ${p.inProgressUnits} units`} />
         <div className="bg-accent/15" style={{ width: w(plannedOnly) }} title={`Planned: ${plannedOnly} units`} />
       </div>

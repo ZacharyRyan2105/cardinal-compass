@@ -92,7 +92,7 @@ export default function CourseHoverCard({
 
       <dl className="mt-3 grid grid-cols-3 gap-px overflow-hidden rounded-md border border-line bg-line text-sm">
         <div className="bg-surface p-2">
-          <dt className="label">Hours / week</dt>
+          <dt className="label">Hours / Week</dt>
           <dd className="mt-0.5 font-semibold">
             {course.hrsWeek} <span className="text-xs font-normal text-muted">({course.hrsLow ?? "?"}–{course.hrsHigh ?? "?"})</span>
           </dd>
@@ -115,7 +115,7 @@ export default function CourseHoverCard({
         {course.hoursSource === "estimate" && course.anchors && course.anchors.length > 0 && <span>· based on similar courses ({course.anchors.join(", ")})</span>}
       </div>
 
-      <Section title="Key skills">
+      <Section title="Key Skills">
         {course.skills.length ? (
           <div className="flex flex-wrap gap-1">{course.skills.map((s) => <span key={s} className="chip">{s}</span>)}</div>
         ) : (
@@ -160,7 +160,7 @@ export default function CourseHoverCard({
       )}
 
       {item.rationale && (
-        <Section title="Why this quarter">
+        <Section title="Why This Quarter">
           <p className="text-sm leading-relaxed">{item.rationale}</p>
         </Section>
       )}

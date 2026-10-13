@@ -57,13 +57,37 @@ export default function BrowseClient({
     return () => clearTimeout(t);
   }, [q, mode]);
 
-  async function openDept(code: string) {
+  // Each browse step (department list -> a department -> courses/professors) is a browser history entry,
+  // so the back arrow and the browser's back button step back through them, and reloads keep your place.
+  async function show(code: string | null, v: Mode) {
     setOpen(code);
-    setView(mode);
+    setView(v);
+    if (!code) return;
     setDeptData(null);
     const res = await fetch(`/api/browse?dept=${encodeURIComponent(code)}`);
     if (res.ok) setDeptData(await res.json());
   }
+  const [steps, setSteps] = useState(0); // browse steps pushed in this visit (so Back never leaves the site)
+  function go(code: string | null, v: Mode) {
+    setSteps((n) => n + 1);
+    const url = code ? `?dept=${encodeURIComponent(code)}${v !== mode ? `&view=${v}` : ""}` : window.location.pathname;
+    window.history.pushState({ dept: code, view: v }, "", url);
+    show(code, v);
+  }
+  const openDept = (code: string) => go(code, mode);
+  useEffect(() => {
+    const fromUrl = (e?: PopStateEvent) => {
+      if (e) setSteps((n) => Math.max(0, n - 1));
+      const sp = new URLSearchParams(window.location.search);
+      const v = sp.get("view") === "professors" ? "professors" : sp.get("view") === "courses" ? "courses" : mode;
+      show(sp.get("dept"), v);
+    };
+    if (new URLSearchParams(window.location.search).get("dept")) fromUrl();
+    const onPop = (e: PopStateEvent) => fromUrl(e);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function toggleCourse(c: BrowseCourse) {
     const on = !savedCourseCodes.has(c.code);
@@ -93,12 +117,17 @@ export default function BrowseClient({
 
   return (
     <main className="mx-auto w-full max-w-5xl space-y-4 px-4 py-6">
+      {open && (
+        <button className="btn btn-ghost btn-sm -mb-2" onClick={() => (steps > 0 ? window.history.back() : go(null, mode))} aria-label="Back">
+          ← Back
+        </button>
+      )}
       <section className="card p-5">
-        <h1 className="text-2xl font-semibold tracking-tight">{isCourses ? "Browse courses" : "Browse professors"}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{isCourses ? "Browse Courses" : "Browse Professors"}</h1>
         <p className="mt-1 text-sm text-muted">
           {isCourses
-            ? "Search Stanford courses or open a department. Save the ones you want, and we'll put them in your plan."
-            : "Search professors or open a department. Star the ones you like, and we'll favor their classes in your plan."}
+            ? "Search Stanford courses or browse by department. Save the ones you want, and we'll put them in your plan."
+            : "Search professors or browse by department. Star the ones you like, and we'll favor their classes in your plan."}
         </p>
         <input
           className="input mt-4"
@@ -117,7 +146,7 @@ export default function BrowseClient({
 
       <section className="card p-5">
         <h2 className="font-semibold">
-          {isCourses ? "Saved courses" : "Saved professors"} ({isCourses ? savedCourses.length : savedProfs.length})
+          {isCourses ? "Saved Courses" : "Saved Professors"} ({isCourses ? savedCourses.length : savedProfs.length})
         </h2>
         {isCourses ? (
           savedCourses.length ? (
@@ -138,7 +167,7 @@ export default function BrowseClient({
         {!open ? (
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-semibold">Browse by department</h2>
+              <h2 className="font-semibold">Browse by Department</h2>
               <input className="input w-56 py-1.5 text-sm" placeholder="Filter departments" value={filter} onChange={(e) => setFilter(e.target.value)} />
             </div>
             <div className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -156,15 +185,15 @@ export default function BrowseClient({
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-3">
-              <button className="btn btn-ghost btn-sm" onClick={() => setOpen(null)}>
-                ← All departments
+              <button className="btn btn-ghost btn-sm" onClick={() => go(null, mode)}>
+                ← All Departments
               </button>
               <h2 className="font-semibold">
                 {open} <span className="font-normal text-muted">· {openInfo?.name}</span>
               </h2>
               <div className="ml-auto inline-flex overflow-hidden rounded-md border border-line text-xs">
                 {(["courses", "professors"] as Mode[]).map((m) => (
-                  <button key={m} onClick={() => setView(m)} className={`px-3 py-1.5 ${view === m ? "bg-surface-2 font-medium" : "text-muted hover:text-foreground"}`}>
+                  <button key={m} onClick={() => m !== view && go(open, m)} className={`px-3 py-1.5 ${view === m ? "bg-surface-2 font-medium" : "text-muted hover:text-foreground"}`}>
                     {m === "courses" ? `Courses (${openInfo?.courses ?? 0})` : `Professors (${openInfo?.professors ?? 0})`}
                   </button>
                 ))}
@@ -251,7 +280,7 @@ function UpcomingTeachers({ list, saved, onToggle }: { list: BrowseProfessor[]; 
   const shown = all ? list : list.slice(0, 8);
   return (
     <section className="card p-5">
-      <h2 className="font-semibold">Teaching your upcoming classes</h2>
+      <h2 className="font-semibold">Teaching Your Upcoming Classes</h2>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {shown.map((p) => {
           const on = saved.has(p.name);

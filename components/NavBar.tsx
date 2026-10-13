@@ -6,10 +6,10 @@ import Logo from "./Logo";
 
 const links = [
   { href: "/dashboard", label: "Plan" },
-  { href: "/courses", label: "Browse courses" },
-  { href: "/professors", label: "Browse professors" },
+  { href: "/courses", label: "Browse Courses" },
+  { href: "/professors", label: "Browse Professors" },
   { href: "/requirements", label: "Requirements" },
-  { href: "/career", label: "Career fit" },
+  { href: "/career", label: "Career Fit" },
   { href: "/onboarding", label: "Profile" },
 ];
 

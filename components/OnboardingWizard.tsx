@@ -65,7 +65,7 @@ export interface WizardProps {
   isEdit: boolean;
 }
 
-const STEPS = ["About you", "Career goals", "Courses so far", "Saved courses", "Review"];
+const STEPS = ["About You", "Career Goals", "Courses So Far", "Saved Courses", "Review"];
 
 export default function OnboardingWizard({ initial, taken: initialTaken, imported: initialImported, majors, careers, industries, isEdit }: WizardProps) {
   const router = useRouter();
@@ -196,7 +196,7 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
         <p className="label">
           Step {step + 1} of {STEPS.length}
         </p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight">{isEdit ? "Edit your profile" : "Set up your plan"}</h1>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight">{isEdit ? "Edit Your Profile" : "Set Up Your Plan"}</h1>
         <ol className="mt-4 grid grid-cols-5 gap-2">
           {STEPS.map((s, i) => (
             <li key={s}>
@@ -217,7 +217,7 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
               <input className="input mt-1.5" value={f.name} onChange={(e) => set("name", e.target.value)} />
             </label>
             <div>
-              <span className="text-sm font-medium">Class year</span>
+              <span className="text-sm font-medium">Class Year</span>
               <div className="mt-1.5 flex flex-wrap gap-2">
                 {YEAR_NAMES.map((y, i) => (
                   <button key={y} className={pill(f.classYear === i + 1)} onClick={() => set("classYear", i + 1)}>
@@ -227,7 +227,7 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
               </div>
             </div>
             <div>
-              <span className="text-sm font-medium">Your major (or the one you&apos;re leaning toward)</span>
+              <span className="text-sm font-medium">Your Major <span className="font-normal text-muted">(or the one you&apos;re leaning toward)</span></span>
               {/* alphabetical, searchable, compact: the description shows only for the selected major */}
               <input className="input mt-1.5" placeholder="Search majors" value={majorQuery} onChange={(e) => setMajorQuery(e.target.value)} />
               <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
@@ -275,7 +275,7 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
         {step === 1 && (
           <div className="space-y-6">
             <div>
-              <span className="text-sm font-medium">What field interests you?</span> <span className="text-xs text-muted">(optional)</span>
+              <span className="text-sm font-medium">Field of Interest</span> <span className="text-xs text-muted">(optional)</span>
               <div className="mt-1.5 flex flex-wrap gap-2">
                 {industries.map((ind) => (
                   <button key={ind} className={pill(f.industry === ind)} onClick={() => set("industry", f.industry === ind ? "" : ind)}>
@@ -285,7 +285,7 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
               </div>
             </div>
             <div>
-              <span className="text-sm font-medium">Target career</span>
+              <span className="text-sm font-medium">Target Career</span>
               <p className="text-xs text-muted">Careers that fit your major, with the skills employers look for.</p>
               <div className="mt-2 grid gap-2 sm:grid-cols-2">
                 {careerOptions.map((c) => (
@@ -310,7 +310,7 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
             </div>
             <label className="block">
               <div className="flex justify-between text-sm">
-                <span className="font-medium">How busy do you want to be?</span>
+                <span className="font-medium">Weekly Workload</span>
                 <span className="text-muted">{f.targetHours} hours a week</span>
               </div>
               <p className="text-xs text-muted">Class time plus homework. 35 is light, 45 is typical, 55+ is intense.</p>
@@ -323,7 +323,7 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
           <div className="space-y-5">
             <div className="rounded-md border border-dashed border-line bg-surface-2 p-5 text-center">
               <UploadIcon className="mx-auto h-5 w-5 text-muted" />
-              <p className="mt-2 text-sm font-medium">Have a four-year planner spreadsheet?</p>
+              <p className="mt-2 text-sm font-medium">Import a Four-Year Planner Spreadsheet</p>
               <p className="text-xs text-muted">Upload it (Excel or CSV) and we&apos;ll fill this in for you.</p>
               <div className="mt-3 flex items-center justify-center gap-3">
                 <label className="btn btn-primary btn-sm">
@@ -340,7 +340,7 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
             {uploadReview && <ReviewPanel review={uploadReview} setReview={setUploadReview} classYear={f.classYear} setClassYear={(y) => set("classYear", y)} opt={opt} setOpt={setOpt} onApply={applyUpload} hasExisting={taken.length + imported.length > 0} />}
 
             <div>
-              <p className="text-sm font-medium">Add classes one at a time</p>
+              <p className="text-sm font-medium">Add Classes One at a Time</p>
               <div className="mt-1.5">
                 <CourseSearch
                   exclude={[...taken, ...imported].map((t) => t.code)}
@@ -351,7 +351,7 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
             </div>
             {taken.length > 0 ? (
               <div>
-                <p className="label mb-1">Completed and in progress ({taken.length})</p>
+                <p className="label mb-1">Completed and In Progress ({taken.length})</p>
                 <CourseTable rows={taken} setRows={setTaken} yearOptions={Array.from({ length: f.classYear }, (_, i) => i + 1)} classYear={f.classYear} />
               </div>
             ) : (
@@ -359,7 +359,7 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
             )}
             {imported.length > 0 && (
               <div>
-                <p className="label mb-1">Planned, from your sheet ({imported.length})</p>
+                <p className="label mb-1">Planned From Your Sheet ({imported.length})</p>
                 <p className="mb-1.5 text-xs text-muted">Kept in place when your plan is built; the planner fills in around them.</p>
                 <CourseTable rows={imported} setRows={setImported} yearOptions={[1, 2, 3, 4, 5]} classYear={f.classYear} />
               </div>
@@ -370,7 +370,7 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
         {step === 3 && (
           <div className="space-y-4">
             <div>
-              <p className="text-sm font-medium">Any classes you want to take?</p>
+              <p className="text-sm font-medium">Saved Courses</p>
               <p className="text-xs text-muted">Save them here and we&apos;ll put them in your plan. You can save more anytime in Browse courses.</p>
             </div>
             <CourseSearch
@@ -399,11 +399,11 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
             <dl className="divide-y divide-line rounded-md border border-line text-sm">
               <Summary k="Major" v={majors.find((m) => m.id === f.major)?.name ?? "—"} />
               <Summary k="Career" v={careers.find((c) => c.id === f.career)?.title ?? "—"} />
-              <Summary k="Weekly limit" v={`${f.targetHours} hours a week`} />
-              <Summary k="Courses so far" v={`${taken.length} courses`} />
-              {imported.length > 0 && <Summary k="Planned, from your sheet" v={`${imported.length} courses (kept in place)`} />}
-              <Summary k="Saved courses" v={f.priorityCourses.map((p) => p.code).join(", ") || "None"} />
-              <Summary k="Plan length" v={`${f.fiveYear ? 5 : 4} years${f.includeSummer ? ", including summers" : ""}`} />
+              <Summary k="Weekly Limit" v={`${f.targetHours} hours a week`} />
+              <Summary k="Courses So Far" v={`${taken.length} courses`} />
+              {imported.length > 0 && <Summary k="Planned From Your Sheet" v={`${imported.length} courses (kept in place)`} />}
+              <Summary k="Saved Courses" v={f.priorityCourses.map((p) => p.code).join(", ") || "None"} />
+              <Summary k="Plan Length" v={`${f.fiveYear ? 5 : 4} years${f.includeSummer ? ", including summers" : ""}`} />
             </dl>
             {isEdit && <p className="text-xs text-muted">Rebuilding replaces our suggestions; your own and completed courses stay.</p>}
           </div>
@@ -493,7 +493,7 @@ function ReviewPanel({
   return (
     <div className="space-y-4 rounded-md border border-line p-4">
       <div>
-        <p className="text-sm font-medium">Which year are you in now?</p>
+        <p className="text-sm font-medium">Current Class Year</p>
         <p className="text-xs text-muted">Courses before this quarter are marked completed, this quarter in progress, and later ones planned.</p>
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           {YEAR_NAMES.map((y, i) => (

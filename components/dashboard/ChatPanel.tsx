@@ -139,7 +139,7 @@ export default function ChatPanel({
       <div ref={scroller} className="min-h-0 flex-1 space-y-3 overflow-auto p-3">
         {msgs.length === 0 && (
           <div className="rounded-md border border-line bg-surface-2 p-3 text-sm">
-            <p className="font-medium">Planning assistant</p>
+            <p className="font-medium">Planning Assistant</p>
             <p className="mt-1 text-muted">
               Ask me anything about your plan, or tell me what to change. I&apos;ll check every change for you.
             </p>

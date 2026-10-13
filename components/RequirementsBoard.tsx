@@ -9,6 +9,7 @@ import { ELECTIVE_BUCKET, UNAPPLIED_BUCKET, type RequirementStatus } from "@/lib
 import { CheckIcon, CircleIcon, HalfCircleIcon, RefreshIcon, XIcon } from "./Icons";
 import type { CourseState } from "@/lib/progress";
 import { ProgressTracker, STATE_CLASS, STATE_LABEL, StateIcon, StateLegend } from "./Progress";
+import { titleCase } from "@/lib/text";
 
 interface Toast {
   text: string;
@@ -79,7 +80,7 @@ export default function RequirementsBoard({ initial }: { initial: ViewModel }) {
       <main className="mx-auto w-full max-w-[1400px] space-y-4 px-4 py-6">
         <section className="card flex flex-wrap items-center gap-6 p-5">
           <div className="min-w-[260px] flex-1">
-            <h1 className="text-2xl font-semibold tracking-tight">Degree requirements</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">Degree Requirements</h1>
             <p className="mt-1 text-sm text-muted">
               See what each class counts for. Drag a class to count it somewhere else. <span className="text-muted">WAYS are Stanford&apos;s general-education areas; take courses in each.</span>
             </p>
@@ -132,7 +133,7 @@ export default function RequirementsBoard({ initial }: { initial: ViewModel }) {
               tall
               header={
                 <>
-                  <span className="flex-1 text-[13px] font-medium">General electives</span>
+                  <span className="flex-1 text-[13px] font-medium">General Electives</span>
                   <span className="text-xs text-muted">{r.electives.length}</span>
                 </>
               }
@@ -147,7 +148,7 @@ export default function RequirementsBoard({ initial }: { initial: ViewModel }) {
               tall
               header={
                 <>
-                  <span className="flex-1 text-[13px] font-medium">Not yet applied</span>
+                  <span className="flex-1 text-[13px] font-medium">Not Yet Applied</span>
                   <span className="text-xs text-muted">{r.unapplied.length}</span>
                 </>
               }
@@ -205,7 +206,7 @@ function ReqHeader({ s, done, states }: { s: RequirementStatus; done: boolean; s
       ) : (
         <CircleIcon className="h-3.5 w-3.5 shrink-0 text-muted" />
       )}
-      <span className="flex-1 text-[13px] font-medium">{s.requirement.label}</span>
+      <span className="flex-1 text-[13px] font-medium">{titleCase(s.requirement.label)}</span>
       <span className={`text-[11px] ${done ? "text-ok" : !s.satisfied ? "font-medium text-bad" : "text-muted"}`} title={`${nDone} of ${need} completed; ${Math.min(s.matched.length, need)} of ${need} including planned`}>
         {status}
       </span>

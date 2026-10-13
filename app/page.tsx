@@ -3,19 +3,19 @@ import { LandingCTA } from "@/components/AuthBits";
 
 const features = [
   {
-    title: "Every requirement, scheduled",
+    title: "Every Requirement, Scheduled",
     body: "Add your major and the classes you want. We fit in every requirement, quarter by quarter.",
   },
   {
-    title: "Realistic weekly hours",
+    title: "Realistic Weekly Hours",
     body: "Real weekly hours from student reviews, so no quarter gets overloaded.",
   },
   {
-    title: "Just ask",
+    title: "Just Ask",
     body: "\u201cMake my winter lighter.\u201d The assistant updates your plan and double-checks every change.",
   },
   {
-    title: "Built around your career",
+    title: "Built Around Your Career",
     body: "See which classes build the skills employers want, and what to finish before recruiting starts.",
   },
 ];
@@ -129,7 +129,7 @@ export default function Home() {
               For Stanford undergraduates
             </p>
             <h1 className="mt-3 max-w-3xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
-              Plan your Stanford degree around the career you want.
+              Plan Your Stanford Degree Around the Career You Want
             </h1>
             <p className="mt-5 max-w-2xl text-lg text-muted">
               Tell us your major and goals. We&apos;ll build a four-year plan

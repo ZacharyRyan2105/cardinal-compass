@@ -123,7 +123,7 @@ export default function Dashboard({ initial, greeting, subtitle, careerTitle, in
         <section className="card p-4">
           <div className="flex flex-wrap items-start gap-4">
             <div className="min-w-[260px] flex-1">
-              <h1 className="text-xl font-semibold tracking-tight">Four-year plan</h1>
+              <h1 className="text-xl font-semibold tracking-tight">Four-Year Plan</h1>
               <p className="text-sm text-muted">{[greeting, subtitle].filter(Boolean).join(" · ")}</p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -162,26 +162,32 @@ export default function Dashboard({ initial, greeting, subtitle, careerTitle, in
         </section>
 
         {showTip && (
-          <section className="card flex items-start justify-between gap-3 border-accent/30 bg-accent-soft p-3 text-sm">
-            <ul className="space-y-0.5">
-              <li>
-                <span className="font-medium">Move a class:</span> drag it to another quarter.
-              </li>
-              <li>
-                <span className="font-medium">See details:</span> click any class for hours, prerequisites, and why it&apos;s there.
-              </li>
-              <li>
-                <span className="font-medium">Change anything:</span> ask the assistant, e.g. &quot;make my winter lighter&quot;.
-              </li>
-            </ul>
-            <button className="btn btn-ghost btn-sm" onClick={dismissTip}>
-              Got it
-            </button>
+          <section className="card border-accent/30 bg-accent-soft p-3">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="label text-accent-text">How to Use Your Plan</h2>
+              <button className="btn btn-ghost btn-sm" onClick={dismissTip}>
+                Dismiss
+              </button>
+            </div>
+            <dl className="mt-2 grid gap-1.5 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-3">
+              {[
+                ["Move", "Drag a class to another quarter."],
+                ["Details", "Click a class to see its hours, prerequisites, and why it is planned there."],
+                ["Edit", 'Use the assistant. Example: "Make my winter lighter."'],
+              ].map(([k, v]) => (
+                <div key={k} className="contents">
+                  <dt>
+                    <span className="inline-block min-w-16 rounded border border-accent/30 bg-surface px-1.5 py-0.5 text-center text-[11px] font-semibold uppercase tracking-wide text-accent-text">{k}</span>
+                  </dt>
+                  <dd className="text-muted">{v}</dd>
+                </div>
+              ))}
+            </dl>
           </section>
         )}
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           <StateLegend suggested />
-          <p className="text-xs text-muted">Drag a class to move it · Click any class for details</p>
+          <p className="text-xs text-muted">Drag a class to move it. Click a class for details.</p>
         </div>
         <DndContext id="plan-grid" sensors={sensors} onDragEnd={onDragEnd} onDragStart={() => setHover(null)}>
           <PlanGrid
