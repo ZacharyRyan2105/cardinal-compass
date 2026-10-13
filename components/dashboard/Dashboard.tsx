@@ -18,7 +18,7 @@ interface Toast {
 
 export default function Dashboard({ initial, greeting, subtitle, careerTitle, initialAsk }: { initial: ViewModel; greeting: string; subtitle?: string; careerTitle?: string; initialAsk?: string }) {
   const [vm, setVm] = useState(initial);
-  const [hover, setHover] = useState<{ code: string; rect: DOMRect; pinned: boolean } | null>(null);
+  const [hover, setHover] = useState<{ code: string; itemId?: string; rect: DOMRect; pinned: boolean } | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const [regenerating, setRegenerating] = useState(false);
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -43,26 +43,26 @@ export default function Dashboard({ initial, greeting, subtitle, careerTitle, in
   function onDragEnd(e: DragEndEvent) {
     if (!e.over) return;
     const [year, quarter] = String(e.over.id).split("-");
-    const code = String(e.active.id);
-    const item = vm.items.find((i) => i.courseCode === code);
+    // cards are dragged by plan-item id, so repeated courses (e.g. ATHLETIC 10) move one instance at a time
+    const item = vm.items.find((i) => i.id === String(e.active.id));
     if (!item || (item.year === Number(year) && item.quarter === quarter)) return;
     // optimistic move; server validates and returns the truth
-    setVm({ ...vm, items: vm.items.map((i) => (i.courseCode === code ? { ...i, year: Number(year), quarter: quarter as Quarter } : i)) });
+    setVm({ ...vm, items: vm.items.map((i) => (i.id === item.id ? { ...i, year: Number(year), quarter: quarter as Quarter } : i)) });
     setHover(null);
-    op({ op: "move", code, year: Number(year), quarter });
+    op({ op: "move", code: item.courseCode, itemId: item.id, year: Number(year), quarter });
   }
 
   const cancelLeave = () => leaveTimer.current && clearTimeout(leaveTimer.current);
   const handlers = {
-    onHover: (code: string, el: HTMLElement) => {
+    onHover: (code: string, el: HTMLElement, itemId?: string) => {
       cancelLeave();
-      if (!hover?.pinned) setHover({ code, rect: el.getBoundingClientRect(), pinned: false });
+      if (!hover?.pinned) setHover({ code, itemId, rect: el.getBoundingClientRect(), pinned: false });
     },
     onLeave: () => {
       cancelLeave();
       leaveTimer.current = setTimeout(() => setHover((h) => (h?.pinned ? h : null)), 180);
     },
-    onClick: (code: string, el: HTMLElement) => setHover({ code, rect: el.getBoundingClientRect(), pinned: true }),
+    onClick: (code: string, el: HTMLElement, itemId?: string) => setHover({ code, itemId, rect: el.getBoundingClientRect(), pinned: true }),
     onAdd: (code: string, year: number, quarter: Quarter) => op({ op: "add", code, year, quarter }),
   };
 
@@ -89,7 +89,7 @@ export default function Dashboard({ initial, greeting, subtitle, careerTitle, in
 
   const p = vm.profile;
   const quarters: Quarter[] = p.includeSummer ? ["Aut", "Win", "Spr", "Sum"] : ["Aut", "Win", "Spr"];
-  const hoverItem = hover && vm.items.find((i) => i.courseCode === hover.code);
+  const hoverItem = hover && (vm.items.find((i) => i.id === hover.itemId) ?? vm.items.find((i) => i.courseCode === hover.code));
   const hoverCourse = hover && vm.courses[hover.code];
   const heavy = vm.openSlots.filter((s) => vm.items.filter((i) => i.year === s.year && i.quarter === s.quarter).reduce((a, i) => a + (vm.courses[i.courseCode]?.hrsWeek ?? 0), 0) > p.targetHours).length;
 
@@ -140,6 +140,7 @@ export default function Dashboard({ initial, greeting, subtitle, careerTitle, in
             openSlots={vm.openSlots}
             handlers={handlers}
             states={vm.states}
+            itemStates={vm.itemStates}
             warnings={vm.timingWarnings}
           />
         </DndContext>
@@ -161,10 +162,10 @@ export default function Dashboard({ initial, greeting, subtitle, careerTitle, in
 
       {hover && hoverItem && hoverCourse && (
         <CourseHoverCard
-          key={hover.code}
+          key={hover.itemId ?? hover.code}
           course={hoverCourse}
           item={hoverItem}
-          state={vm.states[hover.code] ?? "planned"}
+          state={(hoverItem && vm.itemStates?.[hoverItem.id]) ?? vm.states[hover.code] ?? "planned"}
           rect={hover.rect}
           pinned={hover.pinned}
           starred={p.starredProfessors}
@@ -173,11 +174,11 @@ export default function Dashboard({ initial, greeting, subtitle, careerTitle, in
           onClose={() => setHover(null)}
           onRemove={() => {
             setHover(null);
-            op({ op: "remove", code: hover.code });
+            op({ op: "remove", code: hover.code, itemId: hoverItem.id });
           }}
           onSwap={(newCode) => {
             setHover(null);
-            op({ op: "swap", code: hover.code, newCode });
+            op({ op: "swap", code: hover.code, itemId: hoverItem.id, newCode });
           }}
           onToggleStar={toggleStar}
         />

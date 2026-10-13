@@ -1,5 +1,5 @@
 import { HOURS_METHOD_PROMPT } from "./hours";
-import { COURSE_MAP, MAJOR_MAP } from "./catalog";
+import { COURSE_MAP, MAJOR_MAP, REPEATABLE } from "./catalog";
 import { careerFor } from "./planner";
 import { YEAR_NAMES, type Course, type PlanItem, type Profile } from "./types";
 
@@ -19,6 +19,7 @@ export function courseLine(c: Course, prereqStatus?: (code: string) => string): 
     c.skills.length ? `skills: ${c.skills.join(", ")}` : "",
     c.instructors.length ? `prof: ${c.instructors.slice(0, 2).join(", ")}` : "",
     c.offeredNote ? `NOTE: ${c.offeredNote}` : "",
+    REPEATABLE[c.code] ? `repeatable for credit (one per quarter, up to ${REPEATABLE[c.code].maxUnits} units)` : "",
   ]
     .filter(Boolean)
     .join(" | ");

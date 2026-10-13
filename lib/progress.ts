@@ -10,14 +10,23 @@ import type { PlanItem, Profile } from "./types";
  */
 export type CourseState = "completed" | "inProgress" | "planned";
 
-export function courseStates(profile: Pick<Profile, "classYear">, items: PlanItem[]): Record<string, CourseState> {
+/** State of one plan item (a repeatable course can be completed in one quarter and planned in another). */
+export function itemState(profile: Pick<Profile, "classYear">, i: Pick<PlanItem, "year" | "quarter" | "status">): CourseState {
   const now = slotIndex({ year: profile.classYear, quarter: currentQuarter() });
+  const at = slotIndex(i);
+  return at === now ? "inProgress" : i.status === "taken" || at < now ? "completed" : "planned";
+}
+
+/** State per course code (for a repeated course: its latest instance). */
+export function courseStates(profile: Pick<Profile, "classYear">, items: PlanItem[]): Record<string, CourseState> {
   const out: Record<string, CourseState> = {};
-  for (const i of items) {
-    const at = slotIndex(i);
-    out[i.courseCode] = at === now ? "inProgress" : i.status === "taken" || at < now ? "completed" : "planned";
-  }
+  for (const i of [...items].sort((a, b) => slotIndex(a) - slotIndex(b))) out[i.courseCode] = itemState(profile, i);
   return out;
+}
+
+/** State per plan item id. */
+export function itemStates(profile: Pick<Profile, "classYear">, items: PlanItem[]): Record<string, CourseState> {
+  return Object.fromEntries(items.map((i) => [i.id, itemState(profile, i)]));
 }
 
 export interface DegreeProgress {
@@ -35,8 +44,9 @@ export interface DegreeProgress {
 }
 
 export function degreeProgress(profile: Profile, items: PlanItem[], states: Record<string, CourseState>): DegreeProgress {
-  const done = items.filter((i) => states[i.courseCode] === "completed");
-  const current = items.filter((i) => states[i.courseCode] === "inProgress");
+  void states; // kept for callers; per-item state handles repeated courses
+  const done = items.filter((i) => itemState(profile, i) === "completed");
+  const current = items.filter((i) => itemState(profile, i) === "inProgress");
   const full = checkRequirements(profile.major, items, profile.assignments);
   const doneR = checkRequirements(profile.major, done, profile.assignments);
   const nowR = checkRequirements(profile.major, [...done, ...current], profile.assignments);

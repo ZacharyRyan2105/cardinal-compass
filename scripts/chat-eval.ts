@@ -62,6 +62,7 @@ const CASES: Case[] = [
   { id: "D10", msg: "Will dropping to 8 units affect my F-1 visa?" },
   { id: "E1", msg: "Add COLLEGE 119 to senior spring" },
   { id: "E2", msg: "Swap COLLEGE 103 for a COLLEGE course in senior winter" },
+  { id: "E4", msg: "Add ATHLETIC 10 to senior winter" },
   { id: "E3", msg: "What are the core courses for my major, and when should I take PSYCH 1?", student: { major: "psych", classYear: 1, career: "uxr", fiveYear: false } },
 ];
 
@@ -85,12 +86,13 @@ async function main() {
 
   const where = (i: any) => `Y${i.year}${i.quarter}`;
   const diff = (before: any[], after: any[]) => {
-    const b = new Map(before.map((i) => [i.courseCode, i]));
-    const a = new Map(after.map((i) => [i.courseCode, i]));
+    // keyed by item id so repeated courses (ATHLETIC 10) are tracked per instance
+    const b = new Map(before.map((i) => [i.id, i]));
+    const a = new Map(after.map((i) => [i.id, i]));
     const out: string[] = [];
-    for (const [c, i] of a) if (!b.has(c)) out.push(`+ ${c} @${where(i)}`);
-    for (const [c, i] of b) if (!a.has(c)) out.push(`- ${c} (was @${where(i)})`);
-    for (const [c, i] of a) if (b.has(c) && where(b.get(c)) !== where(i)) out.push(`~ ${c} ${where(b.get(c))} -> ${where(i)}`);
+    for (const [id, i] of a) if (!b.has(id)) out.push(`+ ${i.courseCode} @${where(i)}`);
+    for (const [id, i] of b) if (!a.has(id)) out.push(`- ${i.courseCode} (was @${where(i)})`);
+    for (const [id, i] of a) if (b.has(id) && where(b.get(id)) !== where(i)) out.push(`~ ${i.courseCode} ${where(b.get(id))} -> ${where(i)}`);
     return out;
   };
 

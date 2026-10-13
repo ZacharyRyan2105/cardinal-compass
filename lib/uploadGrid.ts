@@ -1,3 +1,4 @@
+import { repeatable } from "./repeatable";
 import type { Quarter } from "./types";
 
 /**
@@ -121,11 +122,13 @@ export function parseGrid(rows: string[][]): GridResult | null {
           ignored.push(text);
           continue;
         }
-        if (seen.has(code)) {
+        // a repeatable course (ATHLETIC 10) is kept once per quarter; anything else once
+        const key = repeatable(code) ? `${code}@${b.year}${q}` : code;
+        if (seen.has(key)) {
           repeats.push(code);
           continue;
         }
-        seen.add(code);
+        seen.add(key);
         courses.push({
           code,
           year: b.year,

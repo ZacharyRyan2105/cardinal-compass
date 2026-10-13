@@ -1,4 +1,4 @@
-import { COURSE_MAP, GENERAL_REQS, MAJOR_MAP, courseUnits } from "./catalog";
+import { COURSE_MAP, GENERAL_REQS, MAJOR_MAP, REPEATABLE, courseUnits } from "./catalog";
 import { ELECTIVE_BUCKET, UNAPPLIED_BUCKET, type Assignment, type PlanItem, type Requirement, type RequirementStatus } from "./types";
 
 /**
@@ -145,7 +145,18 @@ export function checkRequirements(
 
   const major = majorReqs.map((r) => status(r, matched.get(r.id) ?? []));
   const general = GENERAL_REQS.map((r) => status(r, matched.get(r.id) ?? []));
-  const units = items.filter((i) => !unapplied.includes(i.courseCode)).reduce((sum, i) => sum + courseUnits(i.courseCode, i.units), 0);
+  // repeatable courses (e.g. ATHLETIC 10) count each time, up to their unit cap
+  const repeatUnits: Record<string, number> = {};
+  const units = items
+    .filter((i) => !unapplied.includes(i.courseCode))
+    .reduce((sum, i) => {
+      const u = courseUnits(i.courseCode, i.units);
+      const cap = REPEATABLE[i.courseCode]?.maxUnits;
+      if (cap == null) return sum + u;
+      const add = Math.max(0, Math.min(u, cap - (repeatUnits[i.courseCode] ?? 0)));
+      repeatUnits[i.courseCode] = (repeatUnits[i.courseCode] ?? 0) + add;
+      return sum + add;
+    }, 0);
   const all = [...major, ...general];
   return {
     major,

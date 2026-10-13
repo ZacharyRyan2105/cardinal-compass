@@ -99,6 +99,8 @@ export function searchCourses(q: string, limit = 20): Course[] {
   return scored.sort((a, b) => b[0] - a[0]).slice(0, limit).map((x) => x[1]);
 }
 
+export { REPEATABLE, repeatable } from "./repeatable";
+
 export function courseUnits(code: string, override?: number): number {
   if (override) return override;
   const c = getCourse(code);

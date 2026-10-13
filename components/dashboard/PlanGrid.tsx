@@ -6,14 +6,15 @@ import CourseSearch from "../CourseSearch";
 import { PlusIcon } from "../Icons";
 import type { CourseState } from "@/lib/progress";
 import CourseCard from "./CourseCard";
+import { repeatable } from "@/lib/repeatable";
 import WorkloadBar from "./WorkloadBar";
 import { typicalUnits } from "@/lib/hours";
 import { QUARTER_NAMES, YEAR_NAMES, type Course, type PlanItem, type Quarter } from "@/lib/types";
 
 export interface GridHandlers {
-  onHover: (code: string, el: HTMLElement) => void;
+  onHover: (code: string, el: HTMLElement, itemId?: string) => void;
   onLeave: () => void;
-  onClick: (code: string, el: HTMLElement) => void;
+  onClick: (code: string, el: HTMLElement, itemId?: string) => void;
   onAdd: (code: string, year: number, quarter: Quarter) => void;
 }
 
@@ -27,9 +28,11 @@ export default function PlanGrid({
   openSlots,
   handlers,
   states,
+  itemStates = {},
   warnings = {},
 }: {
   states: Record<string, CourseState>;
+  itemStates?: Record<string, CourseState>;
   warnings?: Record<string, string>;
   items: PlanItem[];
   courses: Record<string, Course>;
@@ -66,8 +69,10 @@ export default function PlanGrid({
                   open={openSlots.some((s) => s.year === year && s.quarter === q)}
                   handlers={handlers}
                   states={states}
+                  itemStates={itemStates}
                   warnings={warnings}
-                  exclude={items.map((i) => i.courseCode)}
+                  // repeatable courses (ATHLETIC 10) stay addable in quarters that don't have them yet
+                  exclude={items.filter((i) => !repeatable(i.courseCode) || (i.year === year && i.quarter === q)).map((i) => i.courseCode)}
                 />
               ))}
             </div>
@@ -89,9 +94,11 @@ function QuarterCell({
   handlers,
   exclude,
   states,
+  itemStates = {},
   warnings = {},
 }: {
   states: Record<string, CourseState>;
+  itemStates?: Record<string, CourseState>;
   warnings?: Record<string, string>;
   year: number;
   quarter: Quarter;
@@ -114,7 +121,7 @@ function QuarterCell({
     >
       <div className="mb-1 flex items-center justify-between px-0.5 text-[11px] font-medium text-muted">
         <span>{QUARTER_NAMES[quarter]}</span>
-        {items.some((i) => states[i.courseCode] === "inProgress") ? (
+        {items.some((i) => (itemStates[i.id] ?? states[i.courseCode]) === "inProgress") ? (
           <span className="font-medium text-accent-text">In progress</span>
         ) : (
           !open && items.length > 0 && <span>Completed</span>
@@ -127,7 +134,7 @@ function QuarterCell({
             item={i}
             course={courses[i.courseCode]}
             priority={priority.includes(i.courseCode)}
-            state={states[i.courseCode] ?? "planned"}
+            state={itemStates[i.id] ?? states[i.courseCode] ?? "planned"}
             warning={warnings[i.courseCode]}
             onHover={handlers.onHover}
             onLeave={handlers.onLeave}

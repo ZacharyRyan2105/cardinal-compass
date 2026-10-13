@@ -1,9 +1,9 @@
 import "server-only";
-import { customCourse, getCourse, normalizeCode } from "./catalog";
+import { courseUnits, customCourse, getCourse, normalizeCode, repeatable } from "./catalog";
 import { getPlan, getProfile, replacePlan, saveProfile } from "./db";
 import { autoSlots, canPlace, currentQuarter, earlyOnlyIssue, findSlot, slotLoad, missingPrereqs, newId, plannableSlots, sameSlot, slotIndex, type Slot } from "./planner";
 import { checkRequirements, requirementsFor } from "./requirements";
-import { courseStates, degreeProgress } from "./progress";
+import { courseStates, degreeProgress, itemStates } from "./progress";
 import { ELECTIVE_BUCKET, UNAPPLIED_BUCKET, type Assignment, type Course, type PlanItem, type Profile, type Quarter } from "./types";
 import { similarCourses } from "./similar";
 
@@ -60,9 +60,14 @@ function judge(code: string, slot: Slot, items: PlanItem[], state: PlanState, by
   return warning ? { warning } : {};
 }
 
-export function moveCourse(state: PlanState, codeIn: string, slot: Slot, by: EditBy = "assistant"): OpResult {
+/** The plan item to edit: a specific instance when `itemId` is given (repeated courses), else the first with that code. */
+function findItem(state: PlanState, code: string, itemId?: string): PlanItem | undefined {
+  return (itemId && state.items.find((i) => i.id === itemId && i.courseCode === code)) || state.items.find((i) => i.courseCode === code && i.status !== "taken") || state.items.find((i) => i.courseCode === code);
+}
+
+export function moveCourse(state: PlanState, codeIn: string, slot: Slot, by: EditBy = "assistant", itemId?: string): OpResult {
   const code = normalizeCode(codeIn);
-  const item = state.items.find((i) => i.courseCode === code);
+  const item = findItem(state, code, itemId);
   if (!item) return { ok: false, message: `${code} isn't in your plan.` };
   if (item.status === "taken") return { ok: false, message: `${code} is already taken, so it can't move.` };
   const bad = validSlot(state, slot);
@@ -97,15 +102,15 @@ function alreadyCoveredNote(state: PlanState, code: string): string | undefined 
 export function lightenQuarter(state: PlanState, slot: Slot): OpResult {
   const here = state.items.filter((i) => sameSlot(i, slot) && i.status === "planned");
   const before = slotLoad(state.items, slot).hours;
-  let best: { code: string; to: Slot; freed: number } | null = null;
+  let best: { code: string; id: string; to: Slot; freed: number } | null = null;
   for (const item of here) {
     for (const to of autoSlots(state.profile, state.items)) {
       if (sameSlot(to, slot)) continue;
       const trial: PlanState = { ...state, items: state.items.map((i) => ({ ...i })) };
-      const r = moveCourse(trial, item.courseCode, to);
+      const r = moveCourse(trial, item.courseCode, to, "assistant", item.id);
       if (!r.ok || r.warning) continue; // skip moves that would push the other quarter over the hours target
       const freed = before - slotLoad(trial.items, slot).hours;
-      if (!best || freed > best.freed || (freed === best.freed && slotIndex(to) < slotIndex(best.to))) best = { code: item.courseCode, to, freed };
+      if (!best || freed > best.freed || (freed === best.freed && slotIndex(to) < slotIndex(best.to))) best = { code: item.courseCode, id: item.id, to, freed };
     }
   }
   if (!best) {
@@ -115,7 +120,7 @@ export function lightenQuarter(state: PlanState, slot: Slot): OpResult {
       message: `No suggested course in ${slotLabel(slot)} can move to another quarter before graduation without breaking offerings, prerequisites, the 20-unit limit or the hours target${names.length ? ` (tried ${names.join(", ")})` : " (it has no suggested courses; the rest were placed by the student)"}. Use find_courses to look for a lighter replacement to swap in.`,
     };
   }
-  const r = moveCourse(state, best.code, best.to);
+  const r = moveCourse(state, best.code, best.to, "assistant", best.id);
   return { ...r, message: `${r.message} ${slotLabel(slot)} drops from ${before} to ${before - best.freed} hrs/week.` };
 }
 
@@ -123,7 +128,15 @@ export function addCourse(state: PlanState, codeIn: string, slot?: Slot, rationa
   const code = normalizeCode(codeIn);
   const course = getCourse(code);
   if (!course) return { ok: false, message: `${codeIn} isn't in the current Stanford catalog.` };
-  if (state.items.some((i) => i.courseCode === code)) return { ok: false, message: `${code} is already in your plan.` };
+  const rep = repeatable(code);
+  const copies = state.items.filter((i) => i.courseCode === code);
+  if (copies.length && !rep) return { ok: false, message: `${code} is already in your plan.` };
+  if (rep) {
+    const used = copies.reduce((a, i) => a + courseUnits(code, i.units), 0);
+    if (used + courseUnits(code) > rep.maxUnits)
+      return { ok: false, message: `${code} can be repeated for credit up to ${rep.maxUnits} units, and your plan already has ${used} units of it.` };
+    if (slot && copies.some((i) => sameSlot(i, slot))) return { ok: false, message: `${code} is already in ${slotLabel(slot)}; it can be taken once per quarter.` };
+  }
   let target = slot;
   let warning: string | undefined;
   const extra = () => {
@@ -166,9 +179,9 @@ function noRoomReason(state: PlanState, code: string, course: Course): string {
   return `${code} is offered in ${terms}, but every remaining ${terms} quarter (${offered.map(slotLabel).join(", ")}) is at the 20-unit limit or over your hours target.`;
 }
 
-export function removeCourse(state: PlanState, codeIn: string): OpResult {
+export function removeCourse(state: PlanState, codeIn: string, itemId?: string): OpResult {
   const code = normalizeCode(codeIn);
-  const item = state.items.find((i) => i.courseCode === code);
+  const item = findItem(state, code, itemId);
   if (!item) return { ok: false, message: `${code} isn't in your plan.` };
   if (item.status === "taken") return { ok: false, message: `${code} is a taken course; edit taken courses in your profile.` };
   state.items = state.items.filter((i) => i.id !== item.id);
@@ -201,9 +214,9 @@ export function clearCourses(state: PlanState, year: number, quarter?: Quarter, 
   return { ok: true, message: `Removed ${gone.map((i) => `${i.courseCode} (${slotLabel(i)})`).join(", ")}.` };
 }
 
-export function swapCourse(state: PlanState, oldIn: string, newIn: string, rationale?: string, by: EditBy = "assistant"): OpResult {
+export function swapCourse(state: PlanState, oldIn: string, newIn: string, rationale?: string, by: EditBy = "assistant", itemId?: string): OpResult {
   const oldCode = normalizeCode(oldIn);
-  const item = state.items.find((i) => i.courseCode === oldCode);
+  const item = findItem(state, oldCode, itemId);
   if (!item) return { ok: false, message: `${oldCode} isn't in your plan.` };
   if (item.status === "taken") return { ok: false, message: `${oldCode} is already taken.` };
   const slot = { year: item.year, quarter: item.quarter };
@@ -234,12 +247,13 @@ export function setTargetHours(state: PlanState, hours: number): OpResult {
 
 /** Human-readable diff between two plan states, e.g. "ENGLISH 90 back to Senior Winter". */
 export function describeDiff(before: PlanItem[], after: PlanItem[]): string[] {
-  const b = new Map(before.map((i) => [i.courseCode, i]));
-  const a = new Map(after.map((i) => [i.courseCode, i]));
+  // keyed by item id, so a repeated course (e.g. ATHLETIC 10 in several quarters) is tracked per instance
+  const b = new Map(before.map((i) => [i.id, i]));
+  const a = new Map(after.map((i) => [i.id, i]));
   const out: string[] = [];
-  for (const [c, i] of a) if (!b.has(c)) out.push(`${c} restored to ${slotLabel(i)}`);
-  for (const [c] of b) if (!a.has(c)) out.push(`${c} removed`);
-  for (const [c, i] of a) if (b.has(c) && !sameSlot(b.get(c)!, i)) out.push(`${c} back to ${slotLabel(i)}`);
+  for (const [id, i] of a) if (!b.has(id)) out.push(`${i.courseCode} restored to ${slotLabel(i)}`);
+  for (const [id, i] of b) if (!a.has(id)) out.push(`${i.courseCode} removed`);
+  for (const [id, i] of a) if (b.has(id) && !sameSlot(b.get(id)!, i)) out.push(`${i.courseCode} back to ${slotLabel(i)}`);
   return out;
 }
 
@@ -325,6 +339,7 @@ export function viewModel(state: PlanState) {
     report: checkRequirements(state.profile.major, state.items, state.profile.assignments),
     openSlots: plannableSlots(state.profile, state.items),
     states,
+    itemStates: itemStates(state.profile, state.items),
     progress: degreeProgress(state.profile, state.items, states),
     /** Planned COLLEGE/PWR courses placed outside frosh/sophomore year against the timing rule, with the reason. */
     timingWarnings: Object.fromEntries(

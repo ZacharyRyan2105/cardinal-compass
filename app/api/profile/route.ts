@@ -4,6 +4,7 @@ import { getPlan, getProfile, replacePlan, saveProfile } from "@/lib/db";
 import { normalizeCode } from "@/lib/catalog";
 import { newId } from "@/lib/planner";
 import type { PlanItem, Profile } from "@/lib/types";
+import { repeatable } from "@/lib/repeatable";
 
 const Row = z.object({ code: z.string(), year: z.number().int().min(1).max(5), quarter: z.enum(["Aut", "Win", "Spr", "Sum"]), units: z.number().min(0).max(20).optional() });
 
@@ -65,17 +66,20 @@ export async function POST(req: Request) {
 
   const existing = await getPlan(u.userId);
   const seen = new Set<string>();
+  const codes = new Set<string>();
   const rows = (list: typeof taken, status: PlanItem["status"]) =>
     list.flatMap((t) => {
       const code = normalizeCode(t.code);
-      if (seen.has(code)) return [];
-      seen.add(code);
+      const key = repeatable(code) ? `${code}@${t.year}${t.quarter}` : code; // ATHLETIC 10: once per quarter
+      if (seen.has(key)) return [];
+      seen.add(key);
+      codes.add(code);
       return [{ id: newId(), userId: u.userId, courseCode: code, year: t.year, quarter: t.quarter, status, units: t.units || undefined, rationale: status === "pinned" ? "From your uploaded plan." : undefined } as PlanItem];
     });
   const takenItems = rows(taken, "taken");
   const pinnedItems = rows(imported, "pinned");
   // keep earlier planned / pinned courses unless this save replaces them
-  const kept = replace ? [] : existing.filter((i) => i.status !== "taken" && !seen.has(i.courseCode));
+  const kept = replace ? [] : existing.filter((i) => i.status !== "taken" && !codes.has(i.courseCode));
   await replacePlan(u.userId, [...takenItems, ...pinnedItems, ...kept]);
   return Response.json({ ok: true });
 }

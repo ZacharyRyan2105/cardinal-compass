@@ -162,8 +162,8 @@ function guardEarlyOnly(state: PlanState, code: string, year: number | undefined
 /** New units and hours of every quarter whose courses changed, so replies never reuse stale numbers. */
 function loadsNote(before: PlanItem[], after: PlanItem[]): string {
   const where = (i: PlanItem) => `${i.year}-${i.quarter}`;
-  const b = new Map(before.map((i) => [i.courseCode, where(i)]));
-  const a = new Map(after.map((i) => [i.courseCode, where(i)]));
+  const b = new Map(before.map((i) => [i.id, where(i)]));
+  const a = new Map(after.map((i) => [i.id, where(i)]));
   const touched = new Set<string>();
   for (const [c, w] of b) if (a.get(c) !== w) touched.add(w);
   for (const [c, w] of a) if (b.get(c) !== w) touched.add(w);

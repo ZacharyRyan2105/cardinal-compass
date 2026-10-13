@@ -6,6 +6,7 @@ import { academicYearStart } from "./planner";
 import { UPLOAD_SCHEMA, UPLOAD_SYSTEM } from "./prompts";
 import type { Quarter } from "./types";
 import { parseGrid } from "./uploadGrid";
+import { repeatable } from "./repeatable";
 
 export interface MappedCourse {
   code: string;
@@ -108,18 +109,20 @@ export async function mapUploadedRows(rows: string[][], classYear: number, userI
     const courses: MappedCourse[] = [];
     for (const r of raw) {
       const code = normalizeCode(r.code);
-      if (seen.has(code)) continue;
-      seen.add(code);
+      // a repeatable course (ATHLETIC 10) is kept once per quarter; anything else once
+      const key = repeatable(code) ? `${code}@${r.year}${r.quarter}` : code;
+      if (seen.has(key)) continue;
+      seen.add(key);
       courses.push({ ...r, code, title: title(code), found: Boolean(getCourse(code)) });
     }
     const wishlist = (extra.wishlist ?? [])
       .map((w) => normalizeCode(w.code))
-      .filter((c, i, a) => !seen.has(c) && a.indexOf(c) === i)
+      .filter((c, i, a) => !courses.some((x) => x.code === c) && a.indexOf(c) === i)
       .map((code) => ({ code, title: title(code), found: Boolean(getCourse(code)) }));
     const tag: Record<string, string> = { "way-aii": "WAY-A-II", "way-si": "WAY-SI", "way-sma": "WAY-SMA", "way-ce": "WAY-CE", "way-aqr": "WAY-AQR", "way-fr": "WAY-FR", "way-er": "WAY-ER", "way-edp": "WAY-EDP" };
     const ways = (extra.ways ?? [])
       .map((w) => ({ code: normalizeCode(w.code), way: w.way }))
-      .filter((w) => seen.has(w.code))
+      .filter((w) => courses.some((x) => x.code === w.code))
       .map((w) => {
         const c = getCourse(w.code);
         return { ...w, certified: c ? c.ways.includes(tag[w.way]) : null };

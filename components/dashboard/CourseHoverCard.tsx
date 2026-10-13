@@ -7,6 +7,7 @@ import type { CourseState } from "@/lib/progress";
 import { STATE_LABEL, StateIcon } from "../Progress";
 import type { Course, PlanItem } from "@/lib/types";
 import Difficulty from "./Difficulty";
+import { repeatable } from "@/lib/repeatable";
 
 type Similar = Course & { why: string };
 
@@ -108,6 +109,7 @@ export default function CourseHoverCard({
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
         <span className={`chip ${src.cls}`} title={src.tip}>{src.text}</span>
         <span className={course.offeredNote ? "text-warn" : undefined}>{course.offeredNote ?? `Offered ${course.terms.join(", ")}`}</span>
+        {repeatable(course.code) && <span>Repeatable for credit, up to {repeatable(course.code).maxUnits} units</span>}
         {course.anchors && course.anchors.length > 0 && <span>· compared to {course.anchors.join(", ")}</span>}
       </div>
 

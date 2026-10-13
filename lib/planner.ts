@@ -123,6 +123,7 @@ export function canPlace(code: string, slot: Slot, items: PlanItem[], opts: FitO
   if (load.count >= MAX_COURSES) return "quarter already has 5 courses";
   if (load.units + units > MAX_UNITS) return `would exceed ${MAX_UNITS} units`;
   if (!ignoreHours && load.hours + hoursOf(code) > opts.targetHours) return `would push the quarter over your ${opts.targetHours} hrs/week target`;
+  if (items.some((i) => i.courseCode === code && sameSlot(i, slot))) return `${code} is already in that quarter`;
   if (opts.profile) {
     if (c?.offeredNote) return `${code} can't be scheduled automatically (${c.offeredNote.toLowerCase()})`;
     const early = earlyOnlyIssue(code, slot, opts.profile, items);

@@ -564,7 +564,7 @@ function CourseTable({
           {view.map(({ r, i }) => {
             const st = rowState(r, classYear);
             return (
-              <tr key={r.code} className={st === "completed" ? "text-muted" : ""}>
+              <tr key={`${r.code}-${i}`} className={st === "completed" ? "text-muted" : ""}>
                 <td className="py-1.5 pl-2.5 pr-2">
                   <span className="dept-code font-semibold" style={deptVars(subjectOf(r.code))}>
                     {r.code}

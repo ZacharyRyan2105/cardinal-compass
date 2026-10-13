@@ -24,21 +24,21 @@ export default function CourseCard({
   state: CourseState;
   /** e.g. a COLLEGE course placed after sophomore year */
   warning?: string;
-  onHover: (code: string, el: HTMLElement) => void;
+  onHover: (code: string, el: HTMLElement, itemId?: string) => void;
   onLeave: () => void;
-  onClick: (code: string, el: HTMLElement) => void;
+  onClick: (code: string, el: HTMLElement, itemId?: string) => void;
 }) {
   const taken = item.status === "taken";
-  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: item.courseCode, disabled: taken });
+  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: item.id, disabled: taken });
   const style = { ...deptVars(subjectOf(item.courseCode)), ...(transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : {}) };
   return (
     <div
       ref={setNodeRef}
       {...listeners}
       {...attributes}
-      onMouseEnter={(e) => onHover(item.courseCode, e.currentTarget)}
+      onMouseEnter={(e) => onHover(item.courseCode, e.currentTarget, item.id)}
       onMouseLeave={onLeave}
-      onClick={(e) => onClick(item.courseCode, e.currentTarget)}
+      onClick={(e) => onClick(item.courseCode, e.currentTarget, item.id)}
       className={`dept select-none rounded-md px-2 py-1 transition-shadow ${STATE_CLASS[state]} ${taken ? "" : "cursor-grab hover:shadow-sm active:cursor-grabbing"} ${isDragging ? "z-50 shadow-lg" : ""}`}
       style={style}
       aria-label={`${item.courseCode}, ${STATE_LABEL[state]}`}
