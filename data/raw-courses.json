@@ -104883,5 +104883,28 @@
   "prereqs": [],
   "prereqText": "",
   "offeredNote": "Not offered this year"
+ },
+ {
+  "code": "UAR 56",
+  "subject": "UAR",
+  "number": "56",
+  "title": "Building a Successful Academic Career",
+  "description": "For frosh in expanded advising programs. Techniques for honing academic skills for college, and applying those skills to better define intellectual identity in academic pursuits. May be repeated for credit.",
+  "unitsMin": 1,
+  "unitsMax": 1,
+  "ways": [],
+  "terms": [
+   "Aut",
+   "Win",
+   "Spr"
+  ],
+  "instructors": [
+   "Celeste Maxwell Brown",
+   "Meredith Basil",
+   "Sandra Galeas",
+   "Ihsan Mekki"
+  ],
+  "prereqs": [],
+  "prereqText": ""
  }
 ]
