@@ -104906,5 +104906,24 @@
   ],
   "prereqs": [],
   "prereqText": ""
+ },
+ {
+  "code": "UAR 101O",
+  "subject": "UAR",
+  "number": "101O",
+  "title": "Frosh 101: West Lagunita",
+  "description": "Frosh 101 is a student-led, discussion-style course designed to support you as you transition to Stanford's dynamic campus. In Frosh 101, upperclass students help build community and serve as \"guides\" for the first quarter. Through weekly activities and discussions, they create space for you to establish friendships, gain advice, develop stress-management skills, thrive in a diverse environment, set goals, and reflect in your new community.",
+  "unitsMin": 1,
+  "unitsMax": 1,
+  "ways": [],
+  "terms": [
+   "Aut"
+  ],
+  "instructors": [
+   "Patti Hanlon",
+   "Niles Wilson"
+  ],
+  "prereqs": [],
+  "prereqText": ""
  }
 ]
