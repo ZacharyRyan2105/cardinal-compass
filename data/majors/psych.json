@@ -1,0 +1,118 @@
+{
+ "id": "psych",
+ "name": "Psychology",
+ "degree": "BA",
+ "school": "School of Humanities & Sciences",
+ "totalUnits": 180,
+ "description": "Psychology (70+ units, 60 of them in PSYCH): PSYCH 1 and statistics, five core courses (at least two from Area A and two from Area B), a WIM course, PSYCH electives, and a senior capstone (PsychApplied PSYCH 196 or Honors PSYCH 198). There are no tracks. AP credit does not count toward the major.",
+ "sourceUrl": "https://bulletin.stanford.edu/programs/PSYCH-BA",
+ "requirements": [
+  {
+   "id": "intro",
+   "label": "Introduction to Psychology (PSYCH 1)",
+   "category": "Major core",
+   "options": [
+    "PSYCH 1"
+   ],
+   "count": 1,
+   "note": "AP Psychology does not waive this."
+  },
+  {
+   "id": "stats",
+   "label": "Statistics (PSYCH 10 or approved alternative)",
+   "category": "Major core",
+   "options": [
+    "PSYCH 10",
+    "STATS 60",
+    "BIO 141",
+    "STATS 191",
+    "STATS 203",
+    "HUMBIO 88",
+    "HUMBIO 89",
+    "ECON 102A",
+    "CS 109"
+   ],
+   "count": 1,
+   "note": "PSYCH 10 (cross-listed as STATS 60) is standard. The alternatives are pre-approved mainly for students whose other major requires them."
+  },
+  {
+   "id": "areaa",
+   "label": "Core Area A (2 of PSYCH 30, 35, 45, 50)",
+   "category": "Major core",
+   "options": [
+    "PSYCH 30",
+    "PSYCH 35",
+    "PSYCH 45",
+    "PSYCH 50"
+   ],
+   "count": 2
+  },
+  {
+   "id": "areab",
+   "label": "Core Area B (2 of PSYCH 60-95)",
+   "category": "Major core",
+   "options": [
+    "PSYCH 60",
+    "PSYCH 124",
+    "PSYCH 90",
+    "PSYCH 95",
+    "PSYCH 70",
+    "PSYCH 80"
+   ],
+   "count": 2,
+   "note": "PSYCH 124 can substitute for PSYCH 80 in years when PSYCH 80 isn't offered."
+  },
+  {
+   "id": "core5",
+   "label": "Fifth core course (Area A or B)",
+   "category": "Major core",
+   "options": [
+    "PSYCH 30",
+    "PSYCH 35",
+    "PSYCH 45",
+    "PSYCH 50",
+    "PSYCH 60",
+    "PSYCH 124",
+    "PSYCH 90",
+    "PSYCH 95",
+    "PSYCH 70",
+    "PSYCH 80"
+   ],
+   "count": 1,
+   "note": "Five core courses in total. Core courses can't be taken in summer quarter."
+  },
+  {
+   "id": "wim",
+   "label": "Writing in the Major (PSYCH 164, 175, 180)",
+   "category": "Writing in the Major",
+   "options": [
+    "PSYCH 164",
+    "PSYCH 175",
+    "PSYCH 180"
+   ],
+   "count": 1,
+   "note": "This is the 2026-27 list. Earlier years also included PSYCH 138 and 144."
+  },
+  {
+   "id": "capstone",
+   "label": "Senior capstone (PSYCH 196 or 198)",
+   "category": "Capstone",
+   "options": [
+    "PSYCH 196",
+    "PSYCH 198"
+   ],
+   "count": 1,
+   "note": "PsychApplied (PSYCH 196, taken each quarter of senior year) or Honors (PSYCH 198 in autumn, winter and spring, plus a thesis)."
+  },
+  {
+   "id": "elect",
+   "label": "Psychology electives (about 8 courses)",
+   "category": "Electives",
+   "subjects": [
+    "PSYCH"
+   ],
+   "count": 8,
+   "note": "Electives make up the rest of the 70 units: about 31 units, estimated at about 8 courses of ~4 units. Any PSYCH course of 3+ units counts, except research, independent study and practicum courses (PSYCH 182, 194, 195, 198, 281), which are capped at 10 units combined. Cognates BIO 150, PSYC 135 and PSYC 139 count as PSYCH. Up to 10 units may come from outside the department with approval."
+  }
+ ]
+}

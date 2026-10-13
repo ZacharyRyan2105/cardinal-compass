@@ -27,8 +27,10 @@ export default function PlanGrid({
   openSlots,
   handlers,
   states,
+  warnings = {},
 }: {
   states: Record<string, CourseState>;
+  warnings?: Record<string, string>;
   items: PlanItem[];
   courses: Record<string, Course>;
   years: number;
@@ -64,6 +66,7 @@ export default function PlanGrid({
                   open={openSlots.some((s) => s.year === year && s.quarter === q)}
                   handlers={handlers}
                   states={states}
+                  warnings={warnings}
                   exclude={items.map((i) => i.courseCode)}
                 />
               ))}
@@ -86,8 +89,10 @@ function QuarterCell({
   handlers,
   exclude,
   states,
+  warnings = {},
 }: {
   states: Record<string, CourseState>;
+  warnings?: Record<string, string>;
   year: number;
   quarter: Quarter;
   items: PlanItem[];
@@ -123,6 +128,7 @@ function QuarterCell({
             course={courses[i.courseCode]}
             priority={priority.includes(i.courseCode)}
             state={states[i.courseCode] ?? "planned"}
+            warning={warnings[i.courseCode]}
             onHover={handlers.onHover}
             onLeave={handlers.onLeave}
             onClick={handlers.onClick}

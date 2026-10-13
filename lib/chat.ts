@@ -147,6 +147,18 @@ function guardRequirements(state: PlanState, code: string, ctx: ToolCtx): OpResu
   return { ok: false, message: `Kept ${c}: removing it would leave ${broken.join(", ")} unmet, and the student didn't ask to remove it. Move it to another quarter or swap it for a course that covers the same requirement instead.` };
 }
 
+/** The assistant asked for a COLLEGE/PWR course after sophomore year when that requirement is already met: answer
+ *  with the rule (and what to do instead) before any other check, so it doesn't keep trying other COLLEGE courses. */
+function guardEarlyOnly(state: PlanState, code: string, year: number | undefined): OpResult | null {
+  const c = normalizeCode(code);
+  const req = c.startsWith("COLLEGE ") ? "college" : /^PWR 1/.test(c) ? "pwr1" : /^PWR 2/.test(c) ? "pwr2" : null;
+  if (!req || (year ?? 0) <= 2) return null;
+  const met = checkRequirements(state.profile.major, state.items, state.profile.assignments).general.find((s) => s.requirement.id === req)?.satisfied;
+  if (!met) return null;
+  const name = req === "college" ? "COLLEGE" : req === "pwr1" ? "PWR 1" : "PWR 2";
+  return { ok: false, message: `Not added: ${name} courses are for frosh and sophomore year, and this student's ${name} requirement is already met. Don't try another ${name} course; explain this and offer a non-${name} course that covers the same WAYS (use find_courses).` };
+}
+
 /** New units and hours of every quarter whose courses changed, so replies never reuse stale numbers. */
 function loadsNote(before: PlanItem[], after: PlanItem[]): string {
   const where = (i: PlanItem) => `${i.year}-${i.quarter}`;
@@ -175,13 +187,16 @@ async function runTool(state: PlanState, name: string, args: any, ctx: ToolCtx):
       op = slot ? lightenQuarter(state, slot) : { ok: false, message: "lighten_quarter needs year and quarter" };
       break;
     case "add_course":
-      op = addCourse(state, args.code, slot, args.rationale);
+      op = guardEarlyOnly(state, args.code, slot?.year) ?? addCourse(state, args.code, slot, args.rationale);
       break;
     case "remove_course":
       op = guardPinned(state, args.code, ctx, "removed") ?? guardRequirements(state, args.code, ctx) ?? removeCourse(state, args.code);
       break;
     case "swap_course":
-      op = guardPinned(state, args.old_code, ctx, "swapped") ?? swapCourse(state, args.old_code, args.new_code, args.rationale);
+      op =
+        guardPinned(state, args.old_code, ctx, "swapped") ??
+        guardEarlyOnly(state, args.new_code, state.items.find((i) => i.courseCode === normalizeCode(String(args.old_code)))?.year) ??
+        swapCourse(state, args.old_code, args.new_code, args.rationale);
       break;
     case "clear_courses":
       op = clearCourses(state, Number(args.year), args.quarter as Quarter | undefined, Array.isArray(args.keep) ? args.keep : [], Boolean(args.only_suggested));
@@ -194,6 +209,7 @@ async function runTool(state: PlanState, name: string, args: any, ctx: ToolCtx):
         (c) =>
           !inPlan.has(c.code) &&
           c.terms.length > 0 &&
+          !c.offeredNote &&
           (parseInt(c.number) || 0) < 300 &&
           (!args.ways || c.ways.includes(tag[args.ways])) &&
           (!args.quarter || c.terms.includes(args.quarter)) &&
@@ -295,7 +311,7 @@ export function chatContext(state: PlanState): string {
     const done = prog.doneReqIds.includes(s.requirement.id);
     const used = s.matched.slice(0, s.requirement.count ?? 1);
     const status = done ? "DONE" : !s.satisfied ? "MISSING" : used.every((c) => states[c] !== "planned") ? "IN PROGRESS" : "PLANNED";
-    return `  ${status}: ${s.requirement.label} [${s.detail}]${s.matched.length ? ` via ${s.matched.map((c) => `${c} (${tag(c)})`).join(", ")}` : ""}${!s.satisfied && s.requirement.options ? ` options: ${s.requirement.options.join(", ")}` : ""}`;
+    return `  ${status}: ${s.requirement.label} [${s.detail}]${s.matched.length ? ` via ${s.matched.map((c) => `${c} (${tag(c)})`).join(", ")}` : ""}${!s.satisfied && s.requirement.options ? ` options: ${s.requirement.options.map((o) => (getCourse(o)?.offeredNote ? `${o} (${getCourse(o)!.offeredNote!.toLowerCase()})` : o)).join(", ")}` : ""}`;
   };
   const prereqOf = prereqStatusFor(state);
   const titles = items.map((i) => {

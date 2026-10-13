@@ -1,7 +1,7 @@
 import "server-only";
 import { customCourse, getCourse, normalizeCode } from "./catalog";
 import { getPlan, getProfile, replacePlan, saveProfile } from "./db";
-import { autoSlots, canPlace, currentQuarter, findSlot, slotLoad, missingPrereqs, newId, plannableSlots, sameSlot, slotIndex, type Slot } from "./planner";
+import { autoSlots, canPlace, currentQuarter, earlyOnlyIssue, findSlot, slotLoad, missingPrereqs, newId, plannableSlots, sameSlot, slotIndex, type Slot } from "./planner";
 import { checkRequirements, requirementsFor } from "./requirements";
 import { courseStates, degreeProgress } from "./progress";
 import { ELECTIVE_BUCKET, UNAPPLIED_BUCKET, type Assignment, type Course, type PlanItem, type Profile, type Quarter } from "./types";
@@ -43,16 +43,24 @@ function validSlot(state: PlanState, slot: Slot): string | null {
 }
 
 /** Check a placement; split into hard errors vs. soft (hours) warnings. */
-function judge(code: string, slot: Slot, items: PlanItem[], state: PlanState): { error?: string; warning?: string } {
+/** Who is making an edit: the student's own dashboard edits may override the COLLEGE/PWR timing rule (with a warning). */
+export type EditBy = "student" | "assistant";
+
+function judge(code: string, slot: Slot, items: PlanItem[], state: PlanState, by: EditBy = "assistant"): { error?: string; warning?: string } {
+  const note = getCourse(code)?.offeredNote;
+  const unavailable = note ? `${code}: ${note.toLowerCase()}` : null;
+  if (unavailable && by === "assistant") return { error: `${unavailable}, so it can only be added by you` };
+  const early = earlyOnlyIssue(code, slot, state.profile, items);
+  if (early && by === "assistant") return { error: early };
   const opts = { targetHours: state.profile.targetHours, slots: [slot] };
   const strict = canPlace(code, slot, items, opts);
-  if (!strict) return {};
-  const relaxed = canPlace(code, slot, items, opts, true);
+  const relaxed = strict ? canPlace(code, slot, items, opts, true) : null;
   if (relaxed) return { error: relaxed };
-  return { warning: strict };
+  const warning = [strict, early, unavailable].filter(Boolean).join("; ") || undefined;
+  return warning ? { warning } : {};
 }
 
-export function moveCourse(state: PlanState, codeIn: string, slot: Slot): OpResult {
+export function moveCourse(state: PlanState, codeIn: string, slot: Slot, by: EditBy = "assistant"): OpResult {
   const code = normalizeCode(codeIn);
   const item = state.items.find((i) => i.courseCode === code);
   if (!item) return { ok: false, message: `${code} isn't in your plan.` };
@@ -60,7 +68,7 @@ export function moveCourse(state: PlanState, codeIn: string, slot: Slot): OpResu
   const bad = validSlot(state, slot);
   if (bad) return { ok: false, message: `Can't move ${code}: ${bad}.` };
   const others = state.items.filter((i) => i.id !== item.id);
-  const { error, warning } = judge(code, slot, others, state);
+  const { error, warning } = judge(code, slot, others, state, by);
   if (error) return { ok: false, message: `Can't move ${code} to ${slotLabel(slot)}: ${error}.` };
   // moving a course earlier than a planned course that requires it is fine; later than a dependent is not
   const dependents = others.filter((i) => getCourse(i.courseCode)?.prereqs.includes(code) && slotIndex(i) <= slotIndex(slot));
@@ -111,7 +119,7 @@ export function lightenQuarter(state: PlanState, slot: Slot): OpResult {
   return { ...r, message: `${r.message} ${slotLabel(slot)} drops from ${before} to ${before - best.freed} hrs/week.` };
 }
 
-export function addCourse(state: PlanState, codeIn: string, slot?: Slot, rationale?: string): OpResult {
+export function addCourse(state: PlanState, codeIn: string, slot?: Slot, rationale?: string, by: EditBy = "assistant"): OpResult {
   const code = normalizeCode(codeIn);
   const course = getCourse(code);
   if (!course) return { ok: false, message: `${codeIn} isn't in the current Stanford catalog.` };
@@ -131,12 +139,12 @@ export function addCourse(state: PlanState, codeIn: string, slot?: Slot, rationa
   if (target) {
     const bad = validSlot(state, target);
     if (bad) return { ok: false, message: `Can't add ${code}: ${bad}${extra()}.` };
-    const j = judge(code, target, state.items, state);
+    const j = judge(code, target, state.items, state, by);
     if (j.error) return { ok: false, message: `Can't add ${code} to ${slotLabel(target)}: ${j.error}${extra()}.` };
     warning = j.warning;
   } else {
     // auto-placement uses every remaining quarter through graduation
-    const found = findSlot(code, state.items, { targetHours: state.profile.targetHours, slots: autoSlots(state.profile, state.items), allowOverHours: true });
+    const found = findSlot(code, state.items, { targetHours: state.profile.targetHours, slots: autoSlots(state.profile, state.items), allowOverHours: true, profile: state.profile });
     if (!found) return { ok: false, message: noRoomReason(state, code, course) };
     target = found;
   }
@@ -193,7 +201,7 @@ export function clearCourses(state: PlanState, year: number, quarter?: Quarter, 
   return { ok: true, message: `Removed ${gone.map((i) => `${i.courseCode} (${slotLabel(i)})`).join(", ")}.` };
 }
 
-export function swapCourse(state: PlanState, oldIn: string, newIn: string, rationale?: string): OpResult {
+export function swapCourse(state: PlanState, oldIn: string, newIn: string, rationale?: string, by: EditBy = "assistant"): OpResult {
   const oldCode = normalizeCode(oldIn);
   const item = state.items.find((i) => i.courseCode === oldCode);
   if (!item) return { ok: false, message: `${oldCode} isn't in your plan.` };
@@ -201,8 +209,8 @@ export function swapCourse(state: PlanState, oldIn: string, newIn: string, ratio
   const slot = { year: item.year, quarter: item.quarter };
   const before = state.items;
   state.items = state.items.filter((i) => i.id !== item.id);
-  let res = addCourse(state, newIn, slot, rationale ?? item.rationale);
-  if (!res.ok) res = addCourse(state, newIn, undefined, rationale ?? item.rationale); // different quarter if needed
+  let res = addCourse(state, newIn, slot, rationale ?? item.rationale, by);
+  if (!res.ok) res = addCourse(state, newIn, undefined, rationale ?? item.rationale, by); // different quarter if needed
   if (!res.ok) {
     state.items = before;
     return { ok: false, message: `Couldn't swap: ${res.message}` };
@@ -318,6 +326,13 @@ export function viewModel(state: PlanState) {
     openSlots: plannableSlots(state.profile, state.items),
     states,
     progress: degreeProgress(state.profile, state.items, states),
+    /** Planned COLLEGE/PWR courses placed outside frosh/sophomore year against the timing rule, with the reason. */
+    timingWarnings: Object.fromEntries(
+      state.items
+        .filter((i) => states[i.courseCode] === "planned")
+        .map((i) => [i.courseCode, earlyOnlyIssue(i.courseCode, i, state.profile, state.items)] as const)
+        .filter((x): x is readonly [string, string] => Boolean(x[1])),
+    ) as Record<string, string>,
   };
 }
 export type ViewModel = ReturnType<typeof viewModel>;

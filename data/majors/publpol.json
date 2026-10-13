@@ -1,0 +1,150 @@
+{
+ "id": "publpol",
+ "name": "Public Policy",
+ "degree": "BA",
+ "school": "School of Humanities & Sciences",
+ "totalUnits": 180,
+ "description": "60-unit minimum major: economics/statistics and psychology preparatory courses (24-29 units), a policy core (17-21 units: PUBLPOL 101, 104, advanced empirical methods, ethics), WIM, a practicum or honors capstone, and a 15-unit concentration. Concentrations include Advanced Policy Analysis (encoded as default), Computational Public Policy, Design of Public Institutions, Development & Growth, Discrimination/Crime/Poverty, Education, Health Care, International & National Security, Law & Legal System, Political & Moral Philosophy, Sustainability/Environment/Energy, Urban & Regional, or self-designed. Optional honors (PUBLPOL 200H + 199).",
+ "sourceUrl": "https://bulletin.stanford.edu/programs/PUBPO-BA",
+ "requirements": [
+  {
+   "id": "econ1",
+   "label": "Principles of Economics (ECON 1)",
+   "category": "Math & science",
+   "options": [
+    "ECON 1"
+   ],
+   "count": 1,
+   "note": "MATH 20 or equivalent is a prerequisite for ECON 102A, PUBLPOL 50, and ECON 50 (may add 3-6 units)."
+  },
+  {
+   "id": "stats",
+   "label": "Econ statistics (ECON 102A, 102B)",
+   "category": "Methods",
+   "options": [
+    "ECON 102A",
+    "ECON 102B"
+   ],
+   "count": 2
+  },
+  {
+   "id": "interecon",
+   "label": "Intermediate micro (PUBLPOL 50 or ECON 50)",
+   "category": "Major core",
+   "options": [
+    "PUBLPOL 50",
+    "ECON 50"
+   ],
+   "count": 1
+  },
+  {
+   "id": "psych",
+   "label": "Psychology / organizations",
+   "category": "Major core",
+   "options": [
+    "MS&E 180",
+    "PSYCH 70",
+    "SOC 2",
+    "PSYCH 138"
+   ],
+   "count": 1
+  },
+  {
+   "id": "policyintro",
+   "label": "Policy core (PUBLPOL 101, 104)",
+   "category": "Major core",
+   "options": [
+    "PUBLPOL 101",
+    "PUBLPOL 104"
+   ],
+   "count": 2
+  },
+  {
+   "id": "empirical",
+   "label": "Advanced empirical methods",
+   "category": "Methods",
+   "options": [
+    "PUBLPOL 105",
+    "ECON 102C",
+    "STATS 202"
+   ],
+   "count": 1,
+   "note": "PUBLPOL 105 is preferred."
+  },
+  {
+   "id": "ethics",
+   "label": "Ethics",
+   "category": "Major core",
+   "options": [
+    "CSRE 126C",
+    "ETHICSOC 135F",
+    "ETHICSOC 174L",
+    "PHIL 72",
+    "PHIL 170",
+    "PUBLPOL 103C",
+    "PUBLPOL 182",
+    "PUBLPOL 134"
+   ],
+   "count": 1,
+   "note": "PUBLPOL 134 and CSRE 126C must be 4 units to count alone (or PUBLPOL 134 + PUBLPOL 103F); ETHICSOC 135F at least 4 units."
+  },
+  {
+   "id": "wim",
+   "label": "Writing in the Major",
+   "category": "Writing in the Major",
+   "options": [
+    "PUBLPOL 154",
+    "PUBLPOL 156",
+    "PUBLPOL 200H"
+   ],
+   "count": 1,
+   "note": "3-5 units, letter grade."
+  },
+  {
+   "id": "capstone",
+   "label": "Practicum or honors seminar",
+   "category": "Capstone",
+   "options": [
+    "PUBLPOL 200A",
+    "PUBLPOL 200C",
+    "PUBLPOL 200H",
+    "PUBLPOL 200B"
+   ],
+   "count": 1,
+   "note": "Policy practicum (200A/B/C, autumn/winter/spring) or, for honors students, PUBLPOL 200H plus PUBLPOL 199 thesis research."
+  },
+  {
+   "id": "conc",
+   "label": "Concentration: Advanced Policy Analysis",
+   "category": "Depth",
+   "options": [
+    "ECON 102C",
+    "ECON 108",
+    "ECON 136",
+    "ECON 137",
+    "ECON 140",
+    "ECON 157",
+    "ECON 160",
+    "ECON 202",
+    "EDUC 200B",
+    "EDUC 252",
+    "MS&E 120",
+    "MS&E 152",
+    "MS&E 250A",
+    "MS&E 250B",
+    "MS&E 254",
+    "POLISCI 141",
+    "PUBLPOL 154",
+    "EDUC 316",
+    "EDUC 430A",
+    "MS&E 145",
+    "PUBLPOL 143",
+    "PUBLPOL 301B",
+    "PUBLPOL 308",
+    "URBANST 132"
+   ],
+   "count": 4,
+   "note": "15 units of upper-division, letter-graded coursework (~4 courses at 4 units) approved by the faculty adviser by end of junior spring. The list is the suggested list; other concentrations use their own lists."
+  }
+ ]
+}

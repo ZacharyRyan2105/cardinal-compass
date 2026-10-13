@@ -1,0 +1,268 @@
+{
+ "id": "datasci",
+ "name": "Data Science",
+ "degree": "BS",
+ "school": "School of Humanities & Sciences",
+ "totalUnits": 180,
+ "description": "Data Science BS (2026-27 Bulletin, 65 units): core in programming, linear algebra, probability, statistics, and optimization; extended core in multivariable integration, proof writing, theoretical statistics, stochastic modeling and ethics; WIM (DATASCI 120) and a senior capstone. Encodes the Mathematics & Computation subplan; other subplans are Biology & Medicine, Computational Neuroscience, and Quantitative Finance.",
+ "sourceUrl": "https://bulletin.stanford.edu/programs/DATSC-BS",
+ "requirements": [
+  {
+   "id": "calc",
+   "label": "Calculus prerequisite (MATH 19, 20, 21)",
+   "category": "Math & science",
+   "options": [
+    "MATH 19",
+    "MATH 20",
+    "MATH 21"
+   ],
+   "count": 3,
+   "note": "Prerequisite for MATH 51 (up to 10 extra units). AP Calculus credit can waive these: add them as taken courses."
+  },
+  {
+   "id": "cs106a",
+   "label": "Programming Methodology (CS 106A)",
+   "category": "Major core",
+   "options": [
+    "CS 106A",
+    "CS 193Q"
+   ],
+   "count": 1,
+   "note": "Students with non-Python experience may take CS 193Q instead; CS 106A can be waived for students with Python experience who pass DATASCI 112."
+  },
+  {
+   "id": "cs106b",
+   "label": "Programming Abstractions (CS 106B)",
+   "category": "Major core",
+   "options": [
+    "CS 106B"
+   ],
+   "count": 1
+  },
+  {
+   "id": "linalg",
+   "label": "Linear algebra (MATH 51, 61CM, or 61DM)",
+   "category": "Math & science",
+   "options": [
+    "MATH 51",
+    "MATH 61CM",
+    "MATH 61DM"
+   ],
+   "count": 1
+  },
+  {
+   "id": "multint",
+   "label": "Multivariable integration (MATH 52 or 62CM)",
+   "category": "Math & science",
+   "options": [
+    "MATH 52",
+    "MATH 62CM"
+   ],
+   "count": 1
+  },
+  {
+   "id": "datasci112",
+   "label": "Principles of Data Science (DATASCI 112)",
+   "category": "Major core",
+   "options": [
+    "DATASCI 112"
+   ],
+   "count": 1
+  },
+  {
+   "id": "modeling",
+   "label": "Mathematical modeling (MATH 104 or 113)",
+   "category": "Major core",
+   "options": [
+    "MATH 104",
+    "MATH 113"
+   ],
+   "count": 1
+  },
+  {
+   "id": "prob",
+   "label": "Probability (STATS 117 or equivalent)",
+   "category": "Major core",
+   "options": [
+    "STATS 117",
+    "CS 109",
+    "EE 178",
+    "MS&E 120",
+    "MATH 151"
+   ],
+   "count": 1,
+   "note": "STATS 117 strongly recommended. MATH 151 (accelerated) can replace both STATS 117 and 118."
+  },
+  {
+   "id": "theostats",
+   "label": "Theoretical statistics (STATS 118 or 200)",
+   "category": "Major core",
+   "options": [
+    "STATS 118",
+    "STATS 200",
+    "STATS 200Q"
+   ],
+   "count": 1,
+   "note": "STATS 118 recommended; STATS 200/200Q is the accelerated alternative."
+  },
+  {
+   "id": "appstats",
+   "label": "Applied statistics (STATS 191 or 203)",
+   "category": "Major core",
+   "options": [
+    "STATS 191",
+    "STATS 203"
+   ],
+   "count": 1
+  },
+  {
+   "id": "optim",
+   "label": "Optimization (MS&E 111/111X/111DS or EE 364A)",
+   "category": "Major core",
+   "options": [
+    "MS&E 111DS",
+    "MS&E 111",
+    "MS&E 111X",
+    "EE 364A"
+   ],
+   "count": 1
+  },
+  {
+   "id": "stoch",
+   "label": "Stochastic modeling (MS&E 221 or STATS 217)",
+   "category": "Major core",
+   "options": [
+    "MS&E 221",
+    "STATS 217"
+   ],
+   "count": 1
+  },
+  {
+   "id": "ethics",
+   "label": "Data ethics course",
+   "category": "Major core",
+   "options": [
+    "CS 182",
+    "CS 120",
+    "CS 139",
+    "BIOE 131",
+    "NBIO 101",
+    "POLISCI 145B",
+    "CS 181",
+    "COMM 154"
+   ],
+   "count": 1,
+   "note": "Other data/technology ethics courses may be approved via the Data Science requirement inquiry form."
+  },
+  {
+   "id": "wim",
+   "label": "WIM: Data Narratives (DATASCI 120)",
+   "category": "Writing in the Major",
+   "options": [
+    "DATASCI 120",
+    "DATASCI 192A",
+    "DATASCI 199W"
+   ],
+   "count": 1,
+   "note": "DATASCI 120 is the usual route; the practicum (DATASCI 192A+192B) or honors thesis (199W) also satisfy WIM."
+  },
+  {
+   "id": "capstone",
+   "label": "Capstone (e.g. DATASCI 190 Data Science Experience)",
+   "category": "Capstone",
+   "options": [
+    "DATASCI 190",
+    "DATASCI 192B",
+    "DATASCI 194L",
+    "DATASCI 199",
+    "DATASCI 194B",
+    "DATASCI 194C",
+    "DATASCI 194D",
+    "DATASCI 194N"
+   ],
+   "count": 1,
+   "note": "Senior-year capstone: DATASCI 120 + 190; practicum DATASCI 192A + 192B; DATASCI 120 + an Applications course (194-series); DATASCI 120 + approved research (199); honors DATASCI 199W; or DATASCI 120 + Notation in Science Communication. Plus the spring Capstone Showcase."
+  },
+  {
+   "id": "addl-comp",
+   "label": "Additional computation (2 of CS 107, 145, 154, 161, CME 108)",
+   "category": "Depth",
+   "options": [
+    "CS 107",
+    "CS 145",
+    "CS 154",
+    "CS 161",
+    "CME 108"
+   ],
+   "count": 2,
+   "note": "Mathematics & Computation subplan."
+  },
+  {
+   "id": "stat-learn",
+   "label": "Statistical learning or causality",
+   "category": "Depth",
+   "options": [
+    "STATS 202",
+    "STATS 209",
+    "STATS 263",
+    "STATS 202F",
+    "STATS 202V",
+    "STATS 315A",
+    "STATS 361"
+   ],
+   "count": 1,
+   "note": "Mathematics & Computation subplan: one of STATS 202/202F/202V/315A, STATS 209/361, or STATS 263."
+  },
+  {
+   "id": "proof",
+   "label": "Proof writing course",
+   "category": "Depth",
+   "options": [
+    "CS 103",
+    "CS 154",
+    "MATH 56",
+    "MATH 61CM",
+    "MATH 62CM",
+    "MATH 63CM",
+    "MATH 61DM",
+    "MATH 62DM",
+    "MATH 63DM",
+    "MATH 113",
+    "MATH 115",
+    "MATH 171",
+    "STATS 219"
+   ],
+   "count": 1,
+   "note": "Bulletin allows this to double count with other major requirements; if your proof course was already used elsewhere, this is satisfied (CS 103 is the common choice)."
+  },
+  {
+   "id": "addl-math",
+   "label": "Additional math (MATH 53/63CM/62DM or MATH 100+)",
+   "category": "Depth",
+   "subjects": [
+    "MATH"
+   ],
+   "minNumber": 53,
+   "count": 1,
+   "note": "Mathematics & Computation subplan: MATH 53, 63CM, or 62DM, or any MATH course numbered 100 or above."
+  },
+  {
+   "id": "tech-elec",
+   "label": "Technical electives (2 courses, 3+ units each)",
+   "category": "Electives",
+   "subjects": [
+    "CS",
+    "MATH",
+    "STATS",
+    "CME",
+    "EE",
+    "MS&E",
+    "DATASCI",
+    "ECON"
+   ],
+   "minNumber": 100,
+   "count": 2,
+   "note": "Approved: CS 110+, MATH 100+, DATASCI 100+, STATS 100 and 200+, CME/EE 200+, MS&E 135, 145 and 200+, select ECON (102C, 135-141, 157, 160, 177, 179, 185, 293), plus ARCHLGY 198A, COMM 177I, EARTHSYS 144, PHIL 151/152, POLISCI 150C. Not ECON 102A/B, POLISCI 150A/B, ENGR 108, MS&E 120/140. Matching here is approximate."
+  }
+ ]
+}

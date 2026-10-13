@@ -7,6 +7,18 @@ import econ from "@/data/majors/econ.json";
 import econbs from "@/data/majors/econbs.json";
 import me from "@/data/majors/me.json";
 import humbio from "@/data/majors/humbio.json";
+import symsys from "@/data/majors/symsys.json";
+import datasci from "@/data/majors/datasci.json";
+import ee from "@/data/majors/ee.json";
+import bio from "@/data/majors/bio.json";
+import bioe from "@/data/majors/bioe.json";
+import psych from "@/data/majors/psych.json";
+import design from "@/data/majors/design.json";
+import polisci from "@/data/majors/polisci.json";
+import ir from "@/data/majors/ir.json";
+import publpol from "@/data/majors/publpol.json";
+import english from "@/data/majors/english.json";
+import math from "@/data/majors/math.json";
 import prereqOverrides from "@/data/prereq-overrides.json";
 import { typicalUnits } from "./hours";
 import type { Course, MajorSpec, Requirement } from "./types";
@@ -36,7 +48,7 @@ for (const c of COURSES) {
   for (const p of extra) if (COURSE_MAP.has(p) && !c.prereqs.includes(p)) c.prereqs.push(p);
   c.prereqs = c.prereqs.filter((p) => COURSE_MAP.has(p)); // drop renamed/retired codes
 }
-export const MAJORS = [cs, mse, econ, econbs, me, humbio] as MajorSpec[];
+export const MAJORS = [cs, mse, econ, econbs, me, humbio, symsys, datasci, ee, bio, bioe, psych, design, polisci, ir, publpol, english, math] as MajorSpec[];
 export const MAJOR_MAP = new Map(MAJORS.map((m) => [m.id, m]));
 export const GENERAL_REQS = waysJson.requirements as Requirement[];
 

@@ -86,6 +86,32 @@ export interface FitOptions {
   slots: Slot[];
   /** allow exceeding hours target (still respects units) when nothing else fits */
   allowOverHours?: boolean;
+  /** when set, enforce the frosh/sophomore timing of COLLEGE and PWR courses (see earlyOnlyIssue) */
+  profile?: Profile;
+}
+
+/** General requirement a frosh/sophomore-only course belongs to: COLLEGE courses, PWR 1, PWR 2. */
+function earlyOnlyReq(code: string): { id: string; name: string } | null {
+  if (code.startsWith("COLLEGE ")) return { id: "college", name: "COLLEGE" };
+  if (code === "PWR 1" || /^PWR 1[A-Z]/.test(code)) return { id: "pwr1", name: "PWR 1" };
+  if (code === "PWR 2" || /^PWR 2[A-Z]/.test(code)) return { id: "pwr2", name: "PWR 2" };
+  return null;
+}
+
+/**
+ * COLLEGE and PWR courses belong in frosh or sophomore year. The exception: a junior or older student
+ * whose matching requirement isn't met yet may take one in any remaining quarter. Returns why `code`
+ * can't go in `slot`, or null when it can.
+ */
+export function earlyOnlyIssue(code: string, slot: Slot, profile: Profile, items: Pick<PlanItem, "courseCode" | "units">[]): string | null {
+  const req = earlyOnlyReq(code);
+  if (!req || slot.year <= 2) return null;
+  const others = items.filter((i) => i.courseCode !== code);
+  const met = checkRequirements(profile.major, others, profile.assignments).general.find((s) => s.requirement.id === req.id)?.satisfied;
+  if (profile.classYear >= 3 && !met) return null;
+  return met
+    ? `${req.name} courses are for frosh and sophomore year, and your ${req.name} requirement is already met`
+    : `${req.name} courses are for frosh and sophomore year, so plan ${code} in year 1 or 2`;
 }
 
 /** Can `code` go in `slot` given the current items? Returns reason when not. */
@@ -97,6 +123,11 @@ export function canPlace(code: string, slot: Slot, items: PlanItem[], opts: FitO
   if (load.count >= MAX_COURSES) return "quarter already has 5 courses";
   if (load.units + units > MAX_UNITS) return `would exceed ${MAX_UNITS} units`;
   if (!ignoreHours && load.hours + hoursOf(code) > opts.targetHours) return `would push the quarter over your ${opts.targetHours} hrs/week target`;
+  if (opts.profile) {
+    if (c?.offeredNote) return `${code} can't be scheduled automatically (${c.offeredNote.toLowerCase()})`;
+    const early = earlyOnlyIssue(code, slot, opts.profile, items);
+    if (early) return early;
+  }
   const planCodes = new Set(items.map((i) => i.courseCode));
   for (const p of planPrereqs(code, planCodes)) {
     const pre = items.find((i) => i.courseCode === p)!;
@@ -127,7 +158,7 @@ export function findSlot(code: string, items: PlanItem[], opts: FitOptions, pref
 }
 
 /**
- * Place desired courses into the plan around existing items, in the given priority order.
+ * Place desired courses into the plan around existing items, in the given priority order (COLLEGE/PWR first).
  * Before placing a course, any of its prerequisites that are also desired get placed first.
  */
 export function placeAll(existing: PlanItem[], desired: Desired[], opts: FitOptions, userId: string) {
@@ -157,7 +188,9 @@ export function placeAll(existing: PlanItem[], desired: Desired[], opts: FitOpti
     items.push({ id: newId(), userId, courseCode: d.code, year: slot.year, quarter: slot.quarter, status: "planned", rationale: d.rationale });
     have.add(d.code);
   };
-  desired.forEach(place);
+  // COLLEGE/PWR courses only fit in frosh/sophomore year, so they claim those quarters before major courses fill them
+  const early = (d: Desired) => (earlyOnlyReq(d.code) ? 0 : 1);
+  [...desired].sort((a, b) => early(a) - early(b)).forEach(place);
   return { items, skipped };
 }
 
@@ -217,7 +250,8 @@ export function candidatesFor(req: Requirement, profile: Profile, exclude: Set<s
     });
   } else if (req.ways) pool = COURSES.filter((c) => c.ways.includes(req.ways!) && (parseInt(c.number) || 0) < 200);
   else pool = [];
-  pool = pool.filter((c) => !exclude.has(c.code) && c.terms.length > 0);
+  // requirement alternatives that aren't offered this year / are graduate-level (offeredNote) are never auto-picked
+  pool = pool.filter((c) => !exclude.has(c.code) && c.terms.length > 0 && !c.offeredNote);
   if (req.options) return pool; // keep listed order (canonical sequence)
   return pool.sort((a, b) => relevance(b, skills, profile.starredProfessors) - relevance(a, skills, profile.starredProfessors)).slice(0, limit);
 }

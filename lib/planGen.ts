@@ -23,7 +23,7 @@ function candidatePool(profile: Profile, taken: PlanItem[]): Course[] {
   const have = new Set(taken.map((i) => i.courseCode));
   const report = checkRequirements(profile.major, taken, profile.assignments);
   const pool = new Map<string, Course>();
-  const add = (c?: Course) => c && !have.has(c.code) && c.terms.length && pool.set(c.code, c);
+  const add = (c?: Course) => c && !have.has(c.code) && c.terms.length && !c.offeredNote && pool.set(c.code, c);
   profile.priorityCourses.forEach((c) => add(COURSE_MAP.get(c)));
   for (const s of [...report.major, ...report.general]) {
     if (s.satisfied) continue;
@@ -52,7 +52,7 @@ export async function generatePlan(profile: Profile, existing: PlanItem[]): Prom
   // completed courses and the student's own planned courses stay; only suggestions are rebuilt
   const taken = existing.filter((i) => i.status !== "planned");
   const slots = autoSlots(profile, taken); // every remaining quarter through graduation (year 4, or year 5 for a 5-year plan)
-  const opts = { targetHours: profile.targetHours, slots, allowOverHours: true };
+  const opts = { targetHours: profile.targetHours, slots, allowOverHours: true, profile };
   const slotOk = (s: Slot) => slots.some((x) => slotIndex(x) === slotIndex(s));
 
   let desired: Desired[] = [];

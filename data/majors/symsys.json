@@ -1,0 +1,435 @@
+{
+ "id": "symsys",
+ "name": "Symbolic Systems",
+ "degree": "BS",
+ "school": "School of Humanities & Sciences",
+ "totalUnits": 180,
+ "description": "Symbolic Systems BS (2026-27 Bulletin, 70+ units): gateway SYMSYS 1, calculus/linear algebra, breadth sequences in philosophy, formal methods, computation and empirical cognitive science, a cross-area course, an advanced small seminar, a two-part capstone (practicum + integrative, plus a poster/presentation), and a concentration (subplan). Encodes the Artificial Intelligence concentration; others are Applied Logic, Biomedical Applications, Cognitive Science, Computational Foundations, Computational Social Science, Computer Music, Decision Making & Rationality, Human-Centered AI, HCI, Learning, Mathematical Foundations, Media & Communication, Natural Language, Neurosciences, Philosophical Foundations, and Individually Designed.",
+ "sourceUrl": "https://bulletin.stanford.edu/programs/SYMBO-BS",
+ "requirements": [
+  {
+   "id": "gateway",
+   "label": "Minds and Machines (SYMSYS 1)",
+   "category": "Major core",
+   "options": [
+    "SYMSYS 1"
+   ],
+   "count": 1,
+   "note": "Cross-listed as CS 24 / LINGUIST 35 / PHIL 99 / PSYCH 35."
+  },
+  {
+   "id": "multivar",
+   "label": "Multivariate calc & linear algebra (MATH 51)",
+   "category": "Math & science",
+   "options": [
+    "MATH 51",
+    "MATH 61CM",
+    "MATH 61DM",
+    "CME 100"
+   ],
+   "count": 1,
+   "note": "MATH courses preferred over CME/ENGR."
+  },
+  {
+   "id": "calc",
+   "label": "Single-variable calculus or more math (8 units)",
+   "category": "Math & science",
+   "options": [
+    "MATH 19",
+    "MATH 20",
+    "MATH 21",
+    "MATH 52",
+    "MATH 53",
+    "MATH 62CM",
+    "MATH 62DM",
+    "MATH 63CM",
+    "MATH 104",
+    "MATH 113",
+    "CME 102",
+    "CME 104"
+   ],
+   "count": 2,
+   "note": "8 units (~2 courses). AP/IB credit replacing MATH 19-20 (6 units) or 19-21 (10 units) counts toward the 8 units: add those courses as taken. Math requirements changed effective Sept 1, 2026; check the SymSys site."
+  },
+  {
+   "id": "logic",
+   "label": "Formal logic (CS 157, PHIL 150, or PHIL 151)",
+   "category": "Major core",
+   "options": [
+    "CS 157",
+    "PHIL 150",
+    "PHIL 151"
+   ],
+   "count": 1
+  },
+  {
+   "id": "toc",
+   "label": "Theory of computation (CS 103, CS 154, PHIL 152)",
+   "category": "Major core",
+   "options": [
+    "CS 103",
+    "CS 154",
+    "PHIL 152"
+   ],
+   "count": 1
+  },
+  {
+   "id": "prob",
+   "label": "Probability & statistics (CS 109, STATS 117, ...)",
+   "category": "Major core",
+   "options": [
+    "CS 109",
+    "STATS 117",
+    "CME 106",
+    "EE 178",
+    "MATH 63DM",
+    "MATH 151",
+    "MS&E 120",
+    "MS&E 220"
+   ],
+   "count": 1
+  },
+  {
+   "id": "prog1",
+   "label": "Programming I (CS 106A)",
+   "category": "Major core",
+   "options": [
+    "CS 106A",
+    "CS 106AX"
+   ],
+   "count": 1
+  },
+  {
+   "id": "prog2",
+   "label": "Programming II (CS 106B)",
+   "category": "Major core",
+   "options": [
+    "CS 106B"
+   ],
+   "count": 1
+  },
+  {
+   "id": "ai-prog",
+   "label": "AI concentration: programming (CS 107 or 107E)",
+   "category": "Depth",
+   "options": [
+    "CS 107",
+    "CS 107E"
+   ],
+   "count": 1
+  },
+  {
+   "id": "ai-intro",
+   "label": "AI concentration: intro (CS 221)",
+   "category": "Depth",
+   "options": [
+    "CS 221"
+   ],
+   "count": 1,
+   "note": "CS 161 is urged before CS 221 (as cross-area or contingent elective)."
+  },
+  {
+   "id": "ai-depth",
+   "label": "AI concentration: 2 AI depth courses",
+   "category": "Depth",
+   "options": [
+    "CS 223A",
+    "CS 224N",
+    "CS 224W",
+    "CS 229",
+    "CS 231N",
+    "CS 238",
+    "CS 224S",
+    "CS 224U",
+    "CS 228",
+    "CS 231A",
+    "CS 234"
+   ],
+   "count": 2
+  },
+  {
+   "id": "post106b",
+   "label": "Post-CS 106B computational course",
+   "category": "Major core",
+   "options": [
+    "CS 107",
+    "CS 107E",
+    "CS 129",
+    "CS 146J",
+    "CS 147",
+    "CS 147L",
+    "CS 193P",
+    "CS 221",
+    "CS 229",
+    "CS 230"
+   ],
+   "count": 1,
+   "note": "If this is met by a concentration course (e.g. CS 107), SymSys requires an extra contingent elective instead; this app counts each course once, which has the same effect."
+  },
+  {
+   "id": "psych1",
+   "label": "Introduction to Psychology (PSYCH 1)",
+   "category": "Major core",
+   "options": [
+    "PSYCH 1"
+   ],
+   "count": 1
+  },
+  {
+   "id": "cog-intro",
+   "label": "Intro cognition, language, or neuroscience",
+   "category": "Major core",
+   "options": [
+    "PSYCH 30",
+    "PSYCH 45",
+    "PSYCH 50",
+    "PSYCH 60",
+    "LINGUIST 105",
+    "LINGUIST 120A",
+    "LINGUIST 130A",
+    "LINGUIST 130B",
+    "LINGUIST 145",
+    "LINGUIST 150",
+    "PSYCH 70",
+    "PSYCH 154",
+    "BIO 150"
+   ],
+   "count": 1
+  },
+  {
+   "id": "ling",
+   "label": "Linguistic theory (LINGUIST 110, 130A, ...)",
+   "category": "Major core",
+   "options": [
+    "LINGUIST 110",
+    "LINGUIST 120A",
+    "LINGUIST 120B",
+    "LINGUIST 130A",
+    "LINGUIST 130B",
+    "LINGUIST 145",
+    "LINGUIST 160",
+    "LINGUIST 116A",
+    "LINGUIST 121A",
+    "LINGUIST 121B",
+    "LINGUIST 134A"
+   ],
+   "count": 1
+  },
+  {
+   "id": "wim",
+   "label": "WIM: Mind, Matter, and Meaning (PHIL 80)",
+   "category": "Writing in the Major",
+   "options": [
+    "PHIL 80"
+   ],
+   "count": 1
+  },
+  {
+   "id": "adv-phil",
+   "label": "Advanced philosophy (requires PHIL 80)",
+   "category": "Major core",
+   "options": [
+    "PHIL 107B",
+    "PHIL 180",
+    "PHIL 181A",
+    "PHIL 182H",
+    "PHIL 184",
+    "PHIL 186",
+    "PHIL 187",
+    "SYMSYS 205",
+    "SYMSYS 207",
+    "PHIL 86",
+    "PHIL 132",
+    "PHIL 164",
+    "PHIL 167D",
+    "PHIL 172",
+    "PHIL 173B",
+    "PHIL 175",
+    "PHIL 181",
+    "PHIL 184D",
+    "PHIL 185J",
+    "PHIL 187B",
+    "PHIL 188A",
+    "PHIL 188B",
+    "PHIL 189"
+   ],
+   "count": 1
+  },
+  {
+   "id": "cross",
+   "label": "Cross-area course (e.g. CS 229, PSYCH 209)",
+   "category": "Major core",
+   "options": [
+    "CS 147",
+    "CS 154",
+    "CS 161",
+    "CS 182",
+    "CS 224N",
+    "CS 229",
+    "CS 238",
+    "ECON 178",
+    "LINGUIST 130A",
+    "PHIL 152",
+    "PHIL 154",
+    "PHIL 181A",
+    "PHIL 186",
+    "PSYCH 204A",
+    "PSYCH 221",
+    "PSYCH 240A",
+    "PSYCH 249",
+    "SYMSYS 206",
+    "CS 151",
+    "CS 181",
+    "CS 224C",
+    "CS 257",
+    "CS 281",
+    "CS 347",
+    "CS 448B",
+    "LINGUIST 180",
+    "PHIL 157",
+    "PHIL 162",
+    "PHIL 167D",
+    "PHIL 181",
+    "PSYCH 209",
+    "PSYCH 220A",
+    "PSYCH 242"
+   ],
+   "count": 1,
+   "note": "Non-introductory course combining two breadth areas; Bulletin's suggested lists merged here."
+  },
+  {
+   "id": "seminar",
+   "label": "Advanced small seminar (AI list)",
+   "category": "Capstone",
+   "options": [
+    "EDUC 234",
+    "MUSIC 220C",
+    "SYMSYS 202",
+    "SYMSYS 206",
+    "COMM 324",
+    "COMM 326",
+    "CS 325B",
+    "PHIL 359",
+    "PSYCH 247"
+   ],
+   "count": 1,
+   "note": "Small (20 or fewer), discussion-based seminar. Any concentration's approved ASSR list may be used; AI list shown. May double count with a concentration requirement but not a core one."
+  },
+  {
+   "id": "practicum",
+   "label": "Capstone practicum (research, 195-series, SYMSYS 192)",
+   "category": "Capstone",
+   "options": [
+    "SYMSYS 190",
+    "SYMSYS 192",
+    "SYMSYS 196",
+    "SYMSYS 197",
+    "SYMSYS 195A",
+    "SYMSYS 195B",
+    "SYMSYS 195D",
+    "SYMSYS 195E",
+    "SYMSYS 195G",
+    "SYMSYS 195I",
+    "SYMSYS 195L",
+    "SYMSYS 195N",
+    "SYMSYS 195Q",
+    "SYMSYS 195R",
+    "SYMSYS 195S",
+    "SYMSYS 195U",
+    "SYMSYS 195W",
+    "COMM 199",
+    "CS 197",
+    "CS 199",
+    "EDUC 190",
+    "LINGUIST 199",
+    "MUSIC 220D",
+    "NBIO 199",
+    "PHIL 196",
+    "PHIL 197",
+    "PSYCH 195",
+    "PSYCH 199",
+    "STATS 199",
+    "PSYCH 182",
+    "CS 198",
+    "SYMSYS 195M",
+    "SYMSYS 195T",
+    "SYMSYS 195V",
+    "MATH 360"
+   ],
+   "count": 1,
+   "note": "3+ units, approved by concentration adviser via Capstone Approval Form (due 1st week of winter, junior year). Section leading options: SYMSYS 197, PSYCH 182, CS 198 alongside a core course."
+  },
+  {
+   "id": "integrative",
+   "label": "Capstone integrative course (junior year+)",
+   "category": "Capstone",
+   "options": [
+    "SYMSYS 190",
+    "SYMSYS 192",
+    "SYMSYS 196",
+    "SYMSYS 197",
+    "SYMSYS 195A",
+    "SYMSYS 195B",
+    "SYMSYS 195D",
+    "SYMSYS 195E",
+    "SYMSYS 195G",
+    "SYMSYS 195I",
+    "SYMSYS 195L",
+    "SYMSYS 195N",
+    "SYMSYS 195Q",
+    "SYMSYS 195R",
+    "SYMSYS 195S",
+    "SYMSYS 195U",
+    "SYMSYS 195W",
+    "COMM 199",
+    "CS 197",
+    "CS 199",
+    "EDUC 190",
+    "LINGUIST 199",
+    "MUSIC 220D",
+    "NBIO 199",
+    "PHIL 196",
+    "PHIL 197",
+    "PSYCH 195",
+    "PSYCH 199",
+    "STATS 199",
+    "PSYCH 182",
+    "CS 198",
+    "CS 131",
+    "CS 182",
+    "MUSIC 220C",
+    "PSYCH 164",
+    "PSYCH 249",
+    "SYMSYS 202",
+    "SYMSYS 195M",
+    "SYMSYS 195T",
+    "SYMSYS 195V",
+    "MATH 360",
+    "COMM 324",
+    "COMM 326",
+    "CS 181",
+    "CS 229M",
+    "CS 325B",
+    "CS 329D",
+    "LINGUIST 180",
+    "PHIL 359",
+    "PSYCH 209",
+    "PSYCH 242",
+    "PSYCH 247",
+    "STATS 220"
+   ],
+   "count": 1,
+   "note": "Second research/195-series quarter or an AI subplan-specific integrative course; no earlier than junior year. Also requires a public presentation (poster fair or honors forum)."
+  },
+  {
+   "id": "intro-phil",
+   "label": "Introductory philosophy (any PHIL course)",
+   "category": "Major core",
+   "subjects": [
+    "PHIL"
+   ],
+   "count": 1,
+   "note": "Any PHIL course of 3+ units taught by Philosophy faculty, except PHIL 99/SYMSYS 1."
+  }
+ ]
+}

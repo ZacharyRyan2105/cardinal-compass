@@ -1,5 +1,5 @@
 /**
- * Scrape Stanford ExploreCourses (public XML feed) for the departments the planner needs.
+ * Scrape Stanford ExploreCourses (public XML feed) for every undergraduate-facing department.
  *   npm run scrape            -> writes data/raw-courses.json
  * Then run `npm run enrich` to add hrs/week, difficulty, and skills.
  */
@@ -7,13 +7,30 @@ import fs from "node:fs";
 import path from "node:path";
 import { XMLParser } from "fast-xml-parser";
 
-const SUBJECTS = [
-  // modeled majors + their math/science foundations
-  "CS", "MS&E", "ECON", "ME", "HUMBIO", "MATH", "STATS", "PHYSICS", "CHEM", "BIO", "ENGR", "CME", "EE",
-  // writing, COLLEGE, and departments that carry many WAYS courses
-  "PWR", "COLLEGE", "PSYCH", "PHIL", "HISTORY", "POLISCI", "COMM", "ENGLISH", "SOC", "ARTHIST", "MUSIC",
-  "CSRE", "EARTHSYS", "LINGUIST", "ANTHRO", "TAPS", "ARTSTUDI", "INTNLREL", "PUBLPOL", "SPANLANG", "CHINLANG", "FRENLANG",
+/**
+ * Departments come from ExploreCourses' own department list: every department in the schools undergraduates
+ * take courses in, plus allow-listed undergraduate programs elsewhere. Graduate-only schools (most of the
+ * GSB, Law, most of Medicine), study-abroad sections and ROTC are skipped.
+ */
+const SCHOOLS = ["School of Humanities", "School of Engineering", "Doerr School of Sustainability", "School of Education"];
+const EXTRA_SUBJECTS = [
+  "COLLEGE", "PWR", "ORALCOMM", "ESF", "THINK", "SLE", "ITALIC", // undergraduate education programs
+  "ATHLETIC", "KIN", "OUTDOOR", // athletics & kinesiology
+  "BUSGEN", // GSB courses open to undergraduates
+  "MED", "PEDS", "EPI", "GENE", "SURG", "PATH", // medicine courses common in HumBio / pre-med plans
 ];
+const SKIP_SUBJECTS = new Set(["SCCM", "DESINST", "MLA"]); // graduate programs inside the schools above
+
+export async function fetchSubjects(): Promise<string[]> {
+  const xml = await (await fetch("https://explorecourses.stanford.edu/?view=xml-20200810")).text();
+  const out = new Set<string>();
+  for (const m of xml.matchAll(/<school name="([^"]+)">([\s\S]*?)<\/school>/g)) {
+    if (!SCHOOLS.some((s) => m[1].startsWith(s))) continue;
+    for (const d of m[2].matchAll(/name="([^"]+)"\s*\/>/g)) out.add(decode(d[1]));
+  }
+  for (const s of EXTRA_SUBJECTS) out.add(s);
+  return [...out].filter((s) => !SKIP_SUBJECTS.has(s)).sort();
+}
 
 const MAX_NUMBER = 299; // undergrad + early grad courses
 const OUT = path.join(process.cwd(), "data", "raw-courses.json");
@@ -26,7 +43,9 @@ const TERM_MAP: Record<string, Q> = { Autumn: "Aut", Winter: "Win", Spring: "Spr
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export const arr = (x: any) => (x == null || x === "" ? [] : Array.isArray(x) ? x : [x]);
 
-const CODE_RE = /\b(CS|MS&E|MSE|ECON|ME|HUMBIO|MATH|STATS|PHYSICS|CHEM|BIO|ENGR|CME|EE|PWR|PSYCH|PHIL|SOC)\s?(\d{1,3}[A-Z]{0,3})\b/g;
+// any department code, e.g. "CS 106B", "MS&E 120", "CHEM 31A"; filtered against known subjects below
+const CODE_RE = /\b([A-Z][A-Z&]{1,9})\s?(\d{1,3}[A-Z]{0,3})\b/g;
+let KNOWN_SUBJECTS = new Set<string>();
 
 function parsePrereqs(description: string, self: string): { text: string; codes: string[] } {
   const m = description.match(/Prerequisites?:?\s*([^.]*(?:\.[^A-Z][^.]*)*)\.?/i);
@@ -34,6 +53,7 @@ function parsePrereqs(description: string, self: string): { text: string; codes:
   const codes = new Set<string>();
   for (const hit of text.matchAll(CODE_RE)) {
     const subj = hit[1] === "MSE" ? "MS&E" : hit[1];
+    if (KNOWN_SUBJECTS.size && !KNOWN_SUBJECTS.has(subj)) continue;
     const code = `${subj} ${hit[2]}`;
     if (code !== self) codes.add(code);
   }
@@ -133,6 +153,9 @@ export function toCourse(c: any) {
 
 async function main() {
   const byCode = new Map<string, ReturnType<typeof toCourse>>();
+  const SUBJECTS = await fetchSubjects();
+  KNOWN_SUBJECTS = new Set(SUBJECTS);
+  console.log(`${SUBJECTS.length} departments`);
   for (const subject of SUBJECTS) {
     try {
       const raw = await fetchSubject(subject);
@@ -156,11 +179,14 @@ async function main() {
   // courses added on request (npm run add-courses) survive re-scrapes even if filters would drop them
   const additionsFile = path.join(process.cwd(), "data", "catalog-additions.json");
   if (fs.existsSync(additionsFile)) {
-    const { fetchCourseByCode } = await import("./add-courses");
-    for (const code of JSON.parse(fs.readFileSync(additionsFile, "utf8")).codes as string[]) {
-      if (byCode.has(code)) continue;
-      const c = await fetchCourseByCode(code);
-      if (c) byCode.set(c.code, c);
+    const { fetchCourseByCode, markAlternative } = await import("./add-courses");
+    const file = JSON.parse(fs.readFileSync(additionsFile, "utf8"));
+    for (const [list, alt] of [[file.codes ?? [], false], [file.alternatives ?? [], true]] as [string[], boolean][]) {
+      for (const code of list) {
+        if (byCode.has(code)) continue;
+        const c = await fetchCourseByCode(code);
+        if (c) byCode.set(c.code, alt ? markAlternative(c) : c);
+      }
     }
   }
   // eslint-disable-next-line @typescript-eslint/no-unused-vars

@@ -140,6 +140,7 @@ export default function Dashboard({ initial, greeting, subtitle, careerTitle, in
             openSlots={vm.openSlots}
             handlers={handlers}
             states={vm.states}
+            warnings={vm.timingWarnings}
           />
         </DndContext>
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">

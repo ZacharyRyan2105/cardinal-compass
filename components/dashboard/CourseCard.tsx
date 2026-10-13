@@ -13,6 +13,7 @@ export default function CourseCard({
   course,
   priority,
   state,
+  warning,
   onHover,
   onLeave,
   onClick,
@@ -21,6 +22,8 @@ export default function CourseCard({
   course?: Course;
   priority: boolean;
   state: CourseState;
+  /** e.g. a COLLEGE course placed after sophomore year */
+  warning?: string;
   onHover: (code: string, el: HTMLElement) => void;
   onLeave: () => void;
   onClick: (code: string, el: HTMLElement) => void;
@@ -49,6 +52,11 @@ export default function CourseCard({
         </span>
       </div>
       <div className="truncate text-[11px] text-muted">{course?.title ?? "Unknown course"}</div>
+      {warning && (
+        <div className="truncate text-[10.5px] text-warn" title={warning}>
+          Outside frosh/soph year
+        </div>
+      )}
     </div>
   );
 }

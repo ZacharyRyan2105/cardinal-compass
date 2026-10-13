@@ -58,7 +58,7 @@ export default function CourseSearch({
               </span>
               <span className="truncate text-sm">{c.title}</span>
               <span className="ml-auto shrink-0 text-xs text-muted">
-                {c.unitsMax}u · {c.hrsWeek}h/wk · {c.terms.join("/")}
+                {c.unitsMax}u · {c.hrsWeek}h/wk · {c.offeredNote ?? c.terms.join("/")}
               </span>
             </button>
           ))}

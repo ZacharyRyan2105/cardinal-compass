@@ -1,0 +1,131 @@
+{
+ "id": "english",
+ "name": "English",
+ "degree": "BA",
+ "school": "School of Humanities & Sciences",
+ "totalUnits": 180,
+ "description": "71-unit major: the ENGLISH 10/11/12 literary-history sequence, methodology (ENGLISH 160 Poetry and Poetics, 161 Narrative), a pre-1800 course, a WISE (ENGLISH 5-series) WIM seminar, 35 units of literature electives, and a capstone. Literature is the default emphasis; optional subplans are Creative Writing (prose or poetry), Interdisciplinary Studies, Literature and Philosophy, and Computational Cultural Analytics. Optional honors (ENGLISH 196A + 197).",
+ "sourceUrl": "https://bulletin.stanford.edu/programs/ENGL-BA",
+ "requirements": [
+  {
+   "id": "eng10",
+   "label": "Intro to English I (ENGLISH 10 series)",
+   "category": "Major core",
+   "options": [
+    "ENGLISH 10B",
+    "ENGLISH 10H",
+    "ENGLISH 10E",
+    "ENGLISH 10F",
+    "ENGLISH 10G"
+   ],
+   "count": 1,
+   "note": "Any ENGLISH 10-series section; take before senior year."
+  },
+  {
+   "id": "eng11",
+   "label": "Intro to English II (ENGLISH 11 series)",
+   "category": "Major core",
+   "options": [
+    "ENGLISH 11A",
+    "ENGLISH 11B",
+    "AMSTUD 150",
+    "ENGLISH 11C"
+   ],
+   "count": 1
+  },
+  {
+   "id": "eng12",
+   "label": "Intro to English III (ENGLISH 12 series)",
+   "category": "Major core",
+   "options": [
+    "ENGLISH 12C",
+    "ENGLISH 12E",
+    "ENGLISH 12D"
+   ],
+   "count": 1
+  },
+  {
+   "id": "method",
+   "label": "Methodology (ENGLISH 160, 161)",
+   "category": "Major core",
+   "options": [
+    "ENGLISH 160",
+    "ENGLISH 161"
+   ],
+   "count": 2,
+   "note": "Poetry and Poetics; Narrative and Narrative Theory. Take before senior year."
+  },
+  {
+   "id": "pre1800",
+   "label": "Pre-1800 historical course",
+   "category": "Depth",
+   "options": [
+    "ENGLISH 23N",
+    "ENGLISH 30N",
+    "ENGLISH 45N",
+    "ENGLISH 56",
+    "ENGLISH 58",
+    "ENGLISH 101",
+    "ENGLISH 114B",
+    "ENGLISH 131",
+    "ENGLISH 237",
+    "ENGLISH 238E",
+    "ENGLISH 57",
+    "ENGLISH 104C",
+    "ENGLISH 104D",
+    "ENGLISH 117",
+    "ENGLISH 122C",
+    "ENGLISH 140C",
+    "ENGLISH 168",
+    "ENGLISH 173",
+    "ENGLISH 175",
+    "ENGLISH 180A",
+    "ENGLISH 201",
+    "ENGLISH 303",
+    "ENGLISH 319",
+    "ENGLISH 330",
+    "ENGLISH 332B",
+    "ENGLISH 339",
+    "ENGLISH 344",
+    "ENGLISH 367"
+   ],
+   "count": 1
+  },
+  {
+   "id": "wim",
+   "label": "WISE seminar (ENGLISH 5 series, WIM)",
+   "category": "Writing in the Major",
+   "subjects": [
+    "ENGLISH"
+   ],
+   "minNumber": 5,
+   "maxNumber": 5,
+   "count": 1,
+   "note": "Writing-Intensive Seminars in English (e.g. ENGLISH 5BA, 5CA, 5DA) satisfy WIM; topics change yearly."
+  },
+  {
+   "id": "capstone",
+   "label": "Capstone (seminar or honors)",
+   "category": "Capstone",
+   "options": [
+    "ENGLISH 199",
+    "ENGLISH 196A",
+    "ENGLISH 290",
+    "ENGLISH 291",
+    "ENGLISH 292"
+   ],
+   "count": 1,
+   "note": "Literature emphasis: Capstone Seminar ENGLISH 199 (3 units) or Honors (196A + 197). Creative writing: an advanced workshop (290/291/292)."
+  },
+  {
+   "id": "electives",
+   "label": "Literature electives (35 units)",
+   "category": "Electives",
+   "subjects": [
+    "ENGLISH"
+   ],
+   "count": 7,
+   "note": "35 units (~7 courses at 5 units, each at least 3 units) of approved ENGLISH literature courses; at most one creative writing course. One upper-division foreign-literature course read in the original language may replace one elective."
+  }
+ ]
+}

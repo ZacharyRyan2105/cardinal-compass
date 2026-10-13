@@ -107,7 +107,7 @@ export default function CourseHoverCard({
       </dl>
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
         <span className={`chip ${src.cls}`} title={src.tip}>{src.text}</span>
-        <span>Offered {course.terms.join(", ")}</span>
+        <span className={course.offeredNote ? "text-warn" : undefined}>{course.offeredNote ?? `Offered ${course.terms.join(", ")}`}</span>
         {course.anchors && course.anchors.length > 0 && <span>· compared to {course.anchors.join(", ")}</span>}
       </div>
 

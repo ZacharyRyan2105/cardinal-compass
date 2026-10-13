@@ -65,6 +65,7 @@ export default function RequirementsBoard({ initial }: { initial: ViewModel }) {
       title={vm.courses[code]?.title}
       state={vm.states[code] ?? "planned"}
       manual={isManual(code, bucket)}
+      warning={vm.timingWarnings?.[code]}
       onReset={() => post({ op: "reset", code })}
     />
   );
@@ -239,6 +240,7 @@ function Chip({
   title,
   state,
   manual,
+  warning,
   onReset,
 }: {
   code: string;
@@ -246,6 +248,8 @@ function Chip({
   title?: string;
   state: CourseState;
   manual: boolean;
+  /** e.g. a COLLEGE course placed after sophomore year */
+  warning?: string;
   onReset: () => void;
 }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: `${bucket}::${code}` });
@@ -254,13 +258,14 @@ function Chip({
       ref={setNodeRef}
       {...listeners}
       {...attributes}
-      title={`${title ?? code} · ${STATE_LABEL[state]}`}
+      title={`${title ?? code} · ${STATE_LABEL[state]}${warning ? ` · ${warning}` : ""}`}
       className={`dept inline-flex cursor-grab items-center gap-1 rounded-md py-0.5 pl-2 text-xs font-semibold active:cursor-grabbing ${manual ? "pr-1" : "pr-2"} ${isDragging ? "opacity-30" : STATE_CLASS[state]}`}
       style={deptVars(subjectOf(code))}
     >
       {manual && <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-label="Moved by hand" />}
       <span className="dept-code">{code}</span>
       <StateIcon state={state} className="h-2.5 w-2.5" />
+      {warning && <span className="font-normal text-warn" aria-label={warning}>!</span>}
       {manual && (
         <button
           className="rounded p-0.5 text-muted hover:bg-surface-2 hover:text-foreground"

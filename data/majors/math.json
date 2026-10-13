@@ -1,0 +1,113 @@
+{
+  "id": "math",
+  "name": "Mathematics",
+  "degree": "BS",
+  "school": "School of Humanities & Sciences",
+  "totalUnits": 180,
+  "description": "Mathematics BS (minimum 61 major units; 180 for the degree). Requires 8 Math courses at the 100 level or above including MATH 56, plus 25 more units of Math (usually up to 10 units of single-variable and up to 15 units of multivariable calculus: MATH 50, 60CM or 60DM series), 4 electives, a WIM course (MATH 190 or MATH 195) and a capstone. All core courses must be taken for a letter grade. Encoded here is the general major. Optional paths: Honors (3.3 Math GPA, specified algebra/analysis/geometry-topology courses, seven courses numbered 121+, and a 6-unit MATH 197 thesis) and the Computer Science Theory/Discrete Mathematics subplan (adds required Math and CS theory courses plus combinatorics and probability courses).",
+  "sourceUrl": "https://bulletin.stanford.edu/programs/MATH-BS",
+  "requirements": [
+    {
+      "id": "wim",
+      "label": "Writing in the Major",
+      "category": "Writing in the Major",
+      "options": [
+        "MATH 190",
+        "MATH 195"
+      ],
+      "count": 1,
+      "note": "Letter grade at Stanford. MATH 190 (3 units, application, needs a B in MATH 113 or 115) also counts as an elective, which is why the elective count below is 3. MATH 195 (seniors only) also satisfies the capstone and counts as one of the 8 100-level courses. MATH 109, 110, 120 or 171 taken before Fall 2026 also satisfy WIM."
+    },
+    {
+      "id": "capstone",
+      "label": "Capstone course",
+      "category": "Capstone",
+      "options": [
+        "MATH 117",
+        "MATH 122",
+        "MATH 147",
+        "MATH 154",
+        "MATH 155",
+        "MATH 158",
+        "MATH 173",
+        "PHIL 152",
+        "MATH 205A",
+        "MATH 205B",
+        "MATH 210A",
+        "MATH 210B",
+        "MATH 210C",
+        "MATH 215A",
+        "MATH 215B",
+        "MATH 215C",
+        "MATH 216A",
+        "MATH 230A"
+      ],
+      "count": 1,
+      "note": "One undergraduate or graduate capstone course. Also satisfied by the honors thesis (MATH 197, 6 units) or by MATH 195 used for WIM. A MATH capstone course also counts as one of the 8 100-level courses, so the core count below is 6."
+    },
+    {
+      "id": "multicalc",
+      "label": "Multivariable calculus (MATH 50/60CM/60DM)",
+      "category": "Math & science",
+      "options": [
+        "MATH 51",
+        "MATH 52",
+        "MATH 53",
+        "MATH 61CM",
+        "MATH 62CM",
+        "MATH 63CM",
+        "MATH 61DM",
+        "MATH 62DM",
+        "MATH 63DM"
+      ],
+      "count": 3,
+      "note": "Part of the 25 extra Math units; at most 15 units of multivariable sequences count."
+    },
+    {
+      "id": "singlecalc",
+      "label": "Single-variable calculus",
+      "category": "Math & science",
+      "options": [
+        "MATH 19",
+        "MATH 20",
+        "MATH 21"
+      ],
+      "count": 3,
+      "note": "Up to 10 units of single-variable calculus (Stanford or AP/transfer credit) count toward the 25 extra units. Students with AP credit may skip these; unit-based rule approximated as 3 courses."
+    },
+    {
+      "id": "math56",
+      "label": "Proofs and Modern Mathematics",
+      "category": "Major core",
+      "options": [
+        "MATH 56"
+      ],
+      "count": 1,
+      "note": "Counts as one of the 8 courses at the 100 level or above."
+    },
+    {
+      "id": "core100",
+      "label": "Math courses numbered 101 and above",
+      "category": "Major core",
+      "subjects": [
+        "MATH"
+      ],
+      "minNumber": 101,
+      "maxNumber": 299,
+      "count": 6,
+      "note": "With MATH 56 and the capstone course this makes the 8 required 100-level courses (6 taken at Stanford, letter grade). MATH 190, 193, 193X, 197, 198, 199 and Math Q courses do not count. STATS 118 or STATS 200 (one), PHIL 151 and PHIL 152 may also count but not double count as electives."
+    },
+    {
+      "id": "elect",
+      "label": "Electives",
+      "category": "Electives",
+      "subjects": [
+        "MATH"
+      ],
+      "minNumber": 101,
+      "maxNumber": 299,
+      "count": 3,
+      "note": "4 electives total; the 4th is assumed to be MATH 190 used for WIM (take 4 here if WIM is MATH 195). Any MATH 101+ except 193, 197, 198; MATH 190, 193X, 199 count only as electives. Pre-approved non-MATH electives include many CS (103, 109, 154, 161, 221, 229...), STATS (110, 117, 118, 200...), PHYSICS (41, 61, 100+...), ECON, MS&E, PHIL 151/152 and others listed on the department site. At least 3 for a letter grade."
+    }
+  ]
+}

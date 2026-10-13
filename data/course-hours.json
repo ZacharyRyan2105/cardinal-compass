@@ -1,6 +1,6 @@
 {
  "_about": "Reference courseload table: TOTAL hours/week (lecture + section + homework + studying). Rows with source 'OnCourse course evaluations' use OnCourse's mean weekly hours (rounded; OnCourse medians are 5-hour bin midpoints so the mean is more precise); low/high ranges are scaled from the earlier estimate. These are calibration anchors: the planner shows them directly and Gemini estimates every other course by analogy. Re-run `npm run enrich` after editing.",
- "_lastReviewed": "2026-10-10",
+ "_lastReviewed": "2026-10-12",
  "courses": [
   {
    "code": "CS 106A",
@@ -1086,6 +1086,742 @@
    "source": "OnCourse course evaluations (2026-10-10)",
    "oncourseMedian": 12.5,
    "oncourseMean": 12.1
+  },
+  {
+   "code": "SYMSYS 1",
+   "hrsWeek": 9,
+   "hrsLow": 6,
+   "hrsHigh": 12,
+   "difficulty": 3,
+   "skills": [
+    "Research methods",
+    "Behavioral science"
+   ],
+   "oncourseMedian": 7.5,
+   "oncourseMean": 9.14,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "PHIL 80",
+   "hrsWeek": 10,
+   "hrsLow": 7,
+   "hrsHigh": 13,
+   "difficulty": 3,
+   "skills": [
+    "Analytical writing",
+    "Metaphysics",
+    "Epistemology",
+    "Philosophy of mind"
+   ],
+   "oncourseMedian": 7.5,
+   "oncourseMean": 10.41,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "CS 107E",
+   "hrsWeek": 25,
+   "hrsLow": 18,
+   "hrsHigh": 35,
+   "difficulty": 4,
+   "skills": [
+    "C",
+    "ARM assembly",
+    "Embedded systems",
+    "Raspberry Pi"
+   ],
+   "oncourseMedian": 22.5,
+   "oncourseMean": 25.2,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "PHIL 150",
+   "hrsWeek": 11,
+   "hrsLow": 7,
+   "hrsHigh": 15,
+   "difficulty": 3,
+   "skills": [
+    "Mathematical logic",
+    "Formal proofs",
+    "Modal logic"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 11.45,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "DATASCI 112",
+   "hrsWeek": 13,
+   "hrsLow": 9,
+   "hrsHigh": 17,
+   "difficulty": 3,
+   "skills": [
+    "Python",
+    "pandas",
+    "Data visualization",
+    "Statistics"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 13.25,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "STATS 118",
+   "hrsWeek": 14,
+   "hrsLow": 10,
+   "hrsHigh": 19,
+   "difficulty": 3,
+   "skills": [
+    "Probability theory",
+    "Sampling distributions",
+    "Moment generating functions",
+    "Limit theorems"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 13.82,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "STATS 203",
+   "hrsWeek": 12,
+   "hrsLow": 9,
+   "hrsHigh": 16,
+   "difficulty": 3,
+   "skills": [
+    "Regression",
+    "ANOVA",
+    "R",
+    "Experimental design"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 11.8,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "MATH 61CM",
+   "hrsWeek": 19,
+   "hrsLow": 13,
+   "hrsHigh": 26,
+   "difficulty": 5,
+   "skills": [
+    "Proof writing",
+    "Linear algebra",
+    "Real analysis"
+   ],
+   "oncourseMedian": 17.5,
+   "oncourseMean": 19.46,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "EE 100",
+   "hrsWeek": 3,
+   "hrsLow": 2,
+   "hrsHigh": 4,
+   "difficulty": 1,
+   "skills": [
+    "Engineering ethics",
+    "Intellectual property",
+    "Professional development"
+   ],
+   "oncourseMedian": 2.5,
+   "oncourseMean": 2.77,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "EE 101A",
+   "hrsWeek": 15,
+   "hrsLow": 10,
+   "hrsHigh": 20,
+   "difficulty": 3,
+   "skills": [
+    "Circuit analysis",
+    "Small-signal modeling",
+    "Network theory",
+    "SPICE"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 15.15,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "EE 102A",
+   "hrsWeek": 14,
+   "hrsLow": 9,
+   "hrsHigh": 19,
+   "difficulty": 3,
+   "skills": [
+    "Signals and systems",
+    "Fourier transform",
+    "Convolution",
+    "MATLAB"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 14.02,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "EE 108",
+   "hrsWeek": 23,
+   "hrsLow": 15,
+   "hrsHigh": 32,
+   "difficulty": 4,
+   "skills": [
+    "Verilog",
+    "Digital logic design",
+    "FPGA",
+    "Finite state machines"
+   ],
+   "oncourseMedian": 22.5,
+   "oncourseMean": 23.48,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "ENGR 108",
+   "hrsWeek": 13,
+   "hrsLow": 9,
+   "hrsHigh": 18,
+   "difficulty": 3,
+   "skills": [
+    "Linear algebra",
+    "Least squares",
+    "Julia/Python",
+    "k-means clustering"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 12.8,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "EE 178",
+   "hrsWeek": 13,
+   "hrsLow": 9,
+   "hrsHigh": 18,
+   "difficulty": 3,
+   "skills": [
+    "Probability",
+    "Statistics",
+    "Signal detection",
+    "Python"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 13.08,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "PHYSICS 61",
+   "hrsWeek": 15,
+   "hrsLow": 10,
+   "hrsHigh": 20,
+   "difficulty": 4,
+   "skills": [
+    "Classical mechanics",
+    "Special relativity",
+    "Calculus-based physics",
+    "Problem solving"
+   ],
+   "oncourseMedian": 17.5,
+   "oncourseMean": 15.28,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "BIO 84",
+   "hrsWeek": 10,
+   "hrsLow": 7,
+   "hrsHigh": 14,
+   "difficulty": 3,
+   "skills": [
+    "Physiology",
+    "Homeostasis",
+    "Organ systems",
+    "Data interpretation"
+   ],
+   "oncourseMedian": 7.5,
+   "oncourseMean": 9.54,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "BIO 45",
+   "hrsWeek": 11,
+   "hrsLow": 7,
+   "hrsHigh": 16,
+   "difficulty": 3,
+   "skills": [
+    "Molecular biology techniques",
+    "Yeast genetics",
+    "Scientific writing",
+    "Lab technique"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 11.43,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "CHEM 31B",
+   "hrsWeek": 16,
+   "hrsLow": 12,
+   "hrsHigh": 22,
+   "difficulty": 3,
+   "skills": [
+    "General chemistry",
+    "Thermodynamics",
+    "Kinetics",
+    "Lab technique"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 16.14,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "CHEM 121",
+   "hrsWeek": 17,
+   "hrsLow": 13,
+   "hrsHigh": 23,
+   "difficulty": 4,
+   "skills": [
+    "Organic chemistry",
+    "Reaction mechanisms",
+    "Lab technique",
+    "Spectroscopy"
+   ],
+   "oncourseMedian": 17.5,
+   "oncourseMean": 16.91,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "BIOE 80",
+   "hrsWeek": 8,
+   "hrsLow": 5,
+   "hrsHigh": 11,
+   "difficulty": 3,
+   "skills": [],
+   "oncourseMedian": 7.5,
+   "oncourseMean": 8.47,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "BIOE 101",
+   "hrsWeek": 15,
+   "hrsLow": 10,
+   "hrsHigh": 20,
+   "difficulty": 4,
+   "skills": [
+    "Data analysis",
+    "Behavioral science"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 14.98,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "BIOE 44",
+   "hrsWeek": 14,
+   "hrsLow": 10,
+   "hrsHigh": 19,
+   "difficulty": 3,
+   "skills": [
+    "Design",
+    "Circuits",
+    "Ethics",
+    "Genetics"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 13.84,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "CME 102",
+   "hrsWeek": 14,
+   "hrsLow": 10,
+   "hrsHigh": 20,
+   "difficulty": 3,
+   "skills": [
+    "Ordinary differential equations",
+    "Laplace transforms",
+    "MATLAB",
+    "Numerical methods"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 14.37,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "CME 106",
+   "hrsWeek": 14,
+   "hrsLow": 10,
+   "hrsHigh": 19,
+   "difficulty": 3,
+   "skills": [
+    "Probability",
+    "Statistics",
+    "Monte Carlo simulation",
+    "Hypothesis testing"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 14.01,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "PSYCH 10",
+   "hrsWeek": 10,
+   "hrsLow": 7,
+   "hrsHigh": 14,
+   "difficulty": 2,
+   "skills": [
+    "Statistics",
+    "Hypothesis testing",
+    "Regression",
+    "Data interpretation"
+   ],
+   "oncourseMedian": 7.5,
+   "oncourseMean": 10.46,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "PSYCH 50",
+   "hrsWeek": 9,
+   "hrsLow": 6,
+   "hrsHigh": 12,
+   "difficulty": 3,
+   "skills": [
+    "Cognitive neuroscience",
+    "Neuroanatomy",
+    "Research methods"
+   ],
+   "oncourseMedian": 7.5,
+   "oncourseMean": 9.39,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "PSYCH 60",
+   "hrsWeek": 8,
+   "hrsLow": 6,
+   "hrsHigh": 11,
+   "difficulty": 2,
+   "skills": [
+    "Developmental psychology",
+    "Research methods",
+    "Critical reading"
+   ],
+   "oncourseMedian": 7.5,
+   "oncourseMean": 8.23,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "PSYCH 164",
+   "hrsWeek": 10,
+   "hrsLow": 7,
+   "hrsHigh": 14,
+   "difficulty": 3,
+   "skills": [
+    "fMRI analysis",
+    "Machine learning",
+    "Python",
+    "Neural decoding"
+   ],
+   "oncourseMedian": 7.5,
+   "oncourseMean": 9.93,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "DESIGN 1",
+   "hrsWeek": 13,
+   "hrsLow": 9,
+   "hrsHigh": 18,
+   "difficulty": 3,
+   "skills": [
+    "Design",
+    "Prototyping",
+    "Research methods",
+    "Data analysis"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 12.9,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "STATS 110",
+   "hrsWeek": 12,
+   "hrsLow": 8,
+   "hrsHigh": 16,
+   "difficulty": 3,
+   "skills": [
+    "Statistical inference",
+    "Hypothesis testing",
+    "Probability",
+    "R"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 12.49,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "POLISCI 1",
+   "hrsWeek": 10,
+   "hrsLow": 7,
+   "hrsHigh": 13,
+   "difficulty": 2,
+   "skills": [
+    "Political science",
+    "Research design",
+    "Data interpretation",
+    "Argumentation"
+   ],
+   "oncourseMedian": 7.5,
+   "oncourseMean": 10.07,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "POLISCI 102",
+   "hrsWeek": 9,
+   "hrsLow": 6,
+   "hrsHigh": 13,
+   "difficulty": 2,
+   "skills": [
+    "American politics",
+    "Policy analysis",
+    "Essay writing",
+    "Democratic institutions"
+   ],
+   "oncourseMedian": 7.5,
+   "oncourseMean": 8.75,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "POLISCI 150A",
+   "hrsWeek": 11,
+   "hrsLow": 8,
+   "hrsHigh": 15,
+   "difficulty": 3,
+   "skills": [
+    "R",
+    "Data science",
+    "Data visualization",
+    "Political data analysis"
+   ],
+   "oncourseMedian": 7.5,
+   "oncourseMean": 10.54,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "INTNLREL 101",
+   "hrsWeek": 13,
+   "hrsLow": 9,
+   "hrsHigh": 17,
+   "difficulty": 3,
+   "skills": [
+    "International relations theory",
+    "Game theory",
+    "Policy analysis",
+    "Essay writing"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 12.85,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "INTNLREL 102",
+   "hrsWeek": 10,
+   "hrsLow": 7,
+   "hrsHigh": 14,
+   "difficulty": 3,
+   "skills": [
+    "Diplomatic history",
+    "International order",
+    "Essay writing",
+    "Critical reading"
+   ],
+   "oncourseMedian": 7.5,
+   "oncourseMean": 9.75,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "INTNLREL 140A",
+   "hrsWeek": 11,
+   "hrsLow": 8,
+   "hrsHigh": 14,
+   "difficulty": 3,
+   "skills": [
+    "International law",
+    "Legal reasoning",
+    "Human rights",
+    "Essay writing"
+   ],
+   "oncourseMedian": 7.5,
+   "oncourseMean": 10.82,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "PUBLPOL 50",
+   "hrsWeek": 9,
+   "hrsLow": 6,
+   "hrsHigh": 12,
+   "difficulty": 3,
+   "skills": [
+    "Microeconomics",
+    "Optimization",
+    "Calculus",
+    "Policy analysis"
+   ],
+   "oncourseMedian": 7.5,
+   "oncourseMean": 8.7,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "PUBLPOL 101",
+   "hrsWeek": 9,
+   "hrsLow": 7,
+   "hrsHigh": 11,
+   "difficulty": 2,
+   "skills": [
+    "American politics",
+    "Democratic institutions",
+    "Policy analysis",
+    "Essay writing"
+   ],
+   "oncourseMedian": 7.5,
+   "oncourseMean": 8.58,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "PUBLPOL 104",
+   "hrsWeek": 11,
+   "hrsLow": 8,
+   "hrsHigh": 15,
+   "difficulty": 3,
+   "skills": [
+    "Microeconomics",
+    "Cost-benefit analysis",
+    "Policy evaluation",
+    "Economic modeling"
+   ],
+   "oncourseMedian": 7.5,
+   "oncourseMean": 10.52,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "PUBLPOL 105",
+   "hrsWeek": 12,
+   "hrsLow": 8,
+   "hrsHigh": 16,
+   "difficulty": 4,
+   "skills": [
+    "Causal inference",
+    "Stata/R",
+    "Program evaluation",
+    "Regression"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 12.41,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "ENGLISH 11A",
+   "hrsWeek": 12,
+   "hrsLow": 8,
+   "hrsHigh": 17,
+   "difficulty": 3,
+   "skills": [
+    "British literature",
+    "Poetry analysis",
+    "Close reading",
+    "Essay writing"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 11.99,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "ENGLISH 12C",
+   "hrsWeek": 12,
+   "hrsLow": 8,
+   "hrsHigh": 17,
+   "difficulty": 3,
+   "skills": [
+    "Modern literature",
+    "Literary history",
+    "Close reading",
+    "Essay writing"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 11.98,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "ENGLISH 160",
+   "hrsWeek": 9,
+   "hrsLow": 6,
+   "hrsHigh": 13,
+   "difficulty": 3,
+   "skills": [
+    "Poetry analysis",
+    "Prosody",
+    "Close reading",
+    "Essay writing"
+   ],
+   "oncourseMedian": 7.5,
+   "oncourseMean": 8.73,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "MATH 56",
+   "hrsWeek": 13,
+   "hrsLow": 9,
+   "hrsHigh": 17,
+   "difficulty": 3,
+   "skills": [
+    "Proof writing",
+    "Mathematical reasoning",
+    "Number theory"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 12.76,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "MATH 113",
+   "hrsWeek": 13,
+   "hrsLow": 9,
+   "hrsHigh": 18,
+   "difficulty": 4,
+   "skills": [
+    "Linear algebra",
+    "Proof writing",
+    "Vector spaces"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 13.31,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "MATH 120",
+   "hrsWeek": 15,
+   "hrsLow": 11,
+   "hrsHigh": 20,
+   "difficulty": 4,
+   "skills": [
+    "Abstract algebra",
+    "Group theory",
+    "Ring theory",
+    "Proof writing"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 14.74,
+   "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "MATH 171",
+   "hrsWeek": 15,
+   "hrsLow": 10,
+   "hrsHigh": 21,
+   "difficulty": 4,
+   "skills": [
+    "Real analysis",
+    "Proof writing",
+    "Metric spaces",
+    "Topology"
+   ],
+   "oncourseMedian": 12.5,
+   "oncourseMean": 14.83,
+   "source": "OnCourse course evaluations (2026-10-12)"
   }
  ]
 }

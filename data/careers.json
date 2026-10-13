@@ -6,7 +6,19 @@
   "econ": "45.0601 Economics, General",
   "me": "14.1901 Mechanical Engineering",
   "humbio": "26.0102 Biomedical Sciences, General",
-  "econbs": "45.0603 Econometrics and Quantitative Economics"
+  "econbs": "45.0603 Econometrics and Quantitative Economics",
+  "symsys": "30.2501 Cognitive Science",
+  "datasci": "30.7001 Data Science, General",
+  "ee": "14.1001 Electrical and Electronics Engineering",
+  "bio": "26.0101 Biology/Biological Sciences, General",
+  "bioe": "14.0501 Bioengineering and Biomedical Engineering",
+  "psych": "42.0101 Psychology, General",
+  "design": "50.0404 Industrial and Product Design",
+  "polisci": "45.1001 Political Science and Government, General",
+  "ir": "45.0901 International Relations and Affairs",
+  "publpol": "44.0501 Public Policy Analysis, General",
+  "english": "23.0101 English Language and Literature, General",
+  "math": "27.0101 Mathematics, General"
  },
  "industries": [
   "Entrepreneurship",
@@ -26,7 +38,11 @@
    "majors": [
     "cs",
     "mse",
-    "me"
+    "me",
+    "symsys",
+    "datasci",
+    "ee",
+    "math"
    ],
    "skills": [
     "Data structures",
@@ -55,7 +71,11 @@
    "industry": "Tech & Software",
    "majors": [
     "cs",
-    "mse"
+    "mse",
+    "symsys",
+    "datasci",
+    "math",
+    "ee"
    ],
    "skills": [
     "Machine learning",
@@ -86,7 +106,13 @@
     "mse",
     "econ",
     "humbio",
-    "econbs"
+    "econbs",
+    "symsys",
+    "datasci",
+    "math",
+    "psych",
+    "polisci",
+    "publpol"
    ],
    "skills": [
     "Statistics",
@@ -118,7 +144,16 @@
     "me",
     "econ",
     "econbs",
-    "humbio"
+    "humbio",
+    "symsys",
+    "datasci",
+    "ee",
+    "design",
+    "psych",
+    "publpol",
+    "english",
+    "bioe",
+    "math"
    ],
    "skills": [
     "Product development",
@@ -151,7 +186,19 @@
     "econ",
     "humbio",
     "me",
-    "econbs"
+    "econbs",
+    "symsys",
+    "datasci",
+    "polisci",
+    "ir",
+    "publpol",
+    "psych",
+    "bio",
+    "bioe",
+    "design",
+    "english",
+    "math",
+    "ee"
    ],
    "skills": [
     "Problem structuring",
@@ -180,7 +227,12 @@
    "majors": [
     "econ",
     "mse",
-    "econbs"
+    "econbs",
+    "datasci",
+    "math",
+    "polisci",
+    "ir",
+    "publpol"
    ],
    "skills": [
     "Financial modeling",
@@ -208,7 +260,10 @@
     "cs",
     "mse",
     "econ",
-    "econbs"
+    "econbs",
+    "datasci",
+    "math",
+    "ee"
    ],
    "skills": [
     "Probability",
@@ -236,7 +291,9 @@
    "majors": [
     "mse",
     "econ",
-    "econbs"
+    "econbs",
+    "datasci",
+    "math"
    ],
    "skills": [
     "Optimization",
@@ -261,7 +318,9 @@
    "industry": "Policy & Research",
    "majors": [
     "econ",
-    "econbs"
+    "econbs",
+    "publpol",
+    "math"
    ],
    "skills": [
     "Econometrics",
@@ -288,7 +347,11 @@
    "majors": [
     "econ",
     "humbio",
-    "econbs"
+    "econbs",
+    "polisci",
+    "ir",
+    "publpol",
+    "psych"
    ],
    "skills": [
     "Policy analysis",
@@ -311,7 +374,10 @@
    "soc": "17-2141",
    "industry": "Hardware & Robotics",
    "majors": [
-    "me"
+    "me",
+    "design",
+    "bioe",
+    "ee"
    ],
    "skills": [
     "CAD",
@@ -339,7 +405,10 @@
    "industry": "Hardware & Robotics",
    "majors": [
     "me",
-    "cs"
+    "cs",
+    "ee",
+    "bioe",
+    "symsys"
    ],
    "skills": [
     "Dynamic systems",
@@ -367,7 +436,10 @@
    "industry": "Product & Design",
    "majors": [
     "me",
-    "cs"
+    "cs",
+    "design",
+    "symsys",
+    "psych"
    ],
    "skills": [
     "Product design",
@@ -391,7 +463,10 @@
    "soc": "29-1229",
    "industry": "Healthcare & Biotech",
    "majors": [
-    "humbio"
+    "humbio",
+    "bio",
+    "bioe",
+    "psych"
    ],
    "skills": [
     "Biology",
@@ -420,7 +495,11 @@
    "majors": [
     "humbio",
     "econ",
-    "econbs"
+    "econbs",
+    "bio",
+    "psych",
+    "publpol",
+    "bioe"
    ],
    "skills": [
     "Epidemiology",
@@ -444,7 +523,9 @@
    "soc": "19-1042",
    "industry": "Healthcare & Biotech",
    "majors": [
-    "humbio"
+    "humbio",
+    "bio",
+    "bioe"
    ],
    "skills": [
     "Molecular biology",
@@ -473,7 +554,19 @@
     "me",
     "econ",
     "humbio",
-    "econbs"
+    "econbs",
+    "symsys",
+    "datasci",
+    "ee",
+    "design",
+    "bio",
+    "bioe",
+    "polisci",
+    "ir",
+    "publpol",
+    "psych",
+    "english",
+    "math"
    ],
    "skills": [
     "Entrepreneurship",
@@ -491,6 +584,173 @@
     "CS 147"
    ],
    "timing": "No recruiting calendar here. Take MS&E 178 early for the network, and build with friends in CS 194 or ME 102."
+  },
+  {
+   "id": "govt",
+   "title": "Policy Analyst / Government",
+   "soc": "19-3094",
+   "industry": "Policy & Research",
+   "majors": [
+    "polisci",
+    "ir",
+    "publpol",
+    "econ",
+    "econbs"
+   ],
+   "skills": [
+    "Policy analysis",
+    "Writing",
+    "Statistics",
+    "Regression",
+    "Research methods",
+    "Public speaking"
+   ],
+   "courses": [
+    "PUBLPOL 101",
+    "PUBLPOL 104",
+    "POLISCI 150A",
+    "ECON 102B",
+    "INTNLREL 140A"
+   ],
+   "timing": "Congressional, agency, and think-tank internships (e.g. Stanford in Government fellowships) recruit in winter for the summer; take PUBLPOL 101 or POLISCI 150A before applying."
+  },
+  {
+   "id": "uxr",
+   "title": "UX Researcher",
+   "soc": "19-3039",
+   "industry": "Product & Design",
+   "majors": [
+    "psych",
+    "symsys",
+    "design",
+    "cs"
+   ],
+   "skills": [
+    "Research methods",
+    "Statistics",
+    "Design",
+    "Data analysis",
+    "Writing",
+    "Public speaking"
+   ],
+   "courses": [
+    "PSYCH 10",
+    "PSYCH 60",
+    "SYMSYS 1",
+    "DESIGN 1",
+    "CS 147"
+   ],
+   "timing": "Tech UX-research internships open in early fall; a statistics course (PSYCH 10) and a design or HCI course (CS 147) by junior fall help."
+  },
+  {
+   "id": "labsci",
+   "title": "Research Scientist (Lab)",
+   "soc": "19-1042",
+   "industry": "Healthcare & Biotech",
+   "majors": [
+    "bio",
+    "bioe",
+    "psych",
+    "humbio",
+    "ee"
+   ],
+   "skills": [
+    "Research methods",
+    "Statistics",
+    "Data analysis",
+    "Python",
+    "Writing"
+   ],
+   "courses": [
+    "BIO 82",
+    "BIO 83",
+    "CHEM 121",
+    "BIO 45",
+    "STATS 60"
+   ],
+   "timing": "Join a lab by sophomore year (Bio-X, VPUE summer research grants open in winter); lab courses like BIO 45 help you get started."
+  },
+  {
+   "id": "law",
+   "title": "Lawyer (pre-law)",
+   "soc": "23-1011",
+   "industry": "Policy & Research",
+   "majors": [
+    "polisci",
+    "ir",
+    "publpol",
+    "english",
+    "econ",
+    "psych",
+    "symsys"
+   ],
+   "skills": [
+    "Writing",
+    "Ethics",
+    "Policy analysis",
+    "Public speaking",
+    "Research methods"
+   ],
+   "courses": [
+    "POLISCI 1",
+    "PHIL 80",
+    "PUBLPOL 101",
+    "ENGLISH 160"
+   ],
+   "timing": "Law school applies after graduation (LSAT by summer before senior year); strong writing courses and a thesis or WIM paper help."
+  },
+  {
+   "id": "writer",
+   "title": "Journalist / Writer",
+   "soc": "27-3023",
+   "industry": "Product & Design",
+   "majors": [
+    "english",
+    "polisci",
+    "ir",
+    "publpol",
+    "psych"
+   ],
+   "skills": [
+    "Writing",
+    "Research methods",
+    "Public speaking",
+    "Data analysis"
+   ],
+   "courses": [
+    "ENGLISH 10B",
+    "ENGLISH 160",
+    "COMM 104W",
+    "POLISCI 1"
+   ],
+   "timing": "Newsroom and publishing summer internships recruit in fall and winter; build clips at The Stanford Daily and take a reporting course (COMM 104W)."
+  },
+  {
+   "id": "hweng",
+   "title": "Hardware Engineer",
+   "soc": "17-2061",
+   "industry": "Hardware & Robotics",
+   "majors": [
+    "ee",
+    "cs",
+    "me",
+    "bioe"
+   ],
+   "skills": [
+    "Circuits",
+    "C++",
+    "MATLAB",
+    "Design",
+    "Prototyping"
+   ],
+   "courses": [
+    "EE 101A",
+    "EE 102A",
+    "EE 108",
+    "ENGR 108",
+    "EE 65"
+   ],
+   "timing": "Semiconductor and hardware internships recruit Aug\u2013Oct; finish EE 101A and EE 108 by junior fall."
   }
  ]
 }

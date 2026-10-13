@@ -1,0 +1,232 @@
+{
+ "id": "bioe",
+ "name": "Bioengineering",
+ "degree": "BS",
+ "school": "School of Engineering",
+ "totalUnits": 180,
+ "description": "Engineering biology (100+ units): calculus and CME/MATH series, chemistry, biology and physics, BIOE 80 plus CS and one more engineering fundamental, a 7-course BIOE core including the BIOE 141A/B capstone, BIOE 131 (TiS + WIM), and 3 depth electives. There is a single program with no tracks; the depth guide groups electives into three topic areas. Honors option (BIOE-BSH).",
+ "sourceUrl": "https://bulletin.stanford.edu/programs/BIOE-BS",
+ "requirements": [
+  {
+   "id": "calc",
+   "label": "Calculus (MATH 19, 20, 21)",
+   "category": "Math & science",
+   "options": [
+    "MATH 19",
+    "MATH 20",
+    "MATH 21"
+   ],
+   "count": 3,
+   "note": "10 units of AP Calculus BC credit plus placement can waive these: add them as taken courses."
+  },
+  {
+   "id": "mv1",
+   "label": "Vector calculus (CME 100 or MATH 51)",
+   "category": "Math & science",
+   "options": [
+    "CME 100",
+    "MATH 51"
+   ],
+   "count": 1,
+   "note": "The CME series is strongly recommended."
+  },
+  {
+   "id": "mv2",
+   "label": "Differential equations (CME 102 or MATH 53)",
+   "category": "Math & science",
+   "options": [
+    "CME 102",
+    "MATH 53"
+   ],
+   "count": 1
+  },
+  {
+   "id": "stats",
+   "label": "Probability/statistics (CME 106, STATS 110, 141)",
+   "category": "Math & science",
+   "options": [
+    "CME 106",
+    "STATS 110",
+    "STATS 141"
+   ],
+   "count": 1
+  },
+  {
+   "id": "genchem",
+   "label": "General chemistry (CHEM 31A+31B, or 31E)",
+   "category": "Math & science",
+   "options": [
+    "CHEM 31B",
+    "CHEM 31E"
+   ],
+   "count": 1,
+   "note": "CHEM 31A and 31B together (31A is the prerequisite for 31B), or CHEM 31E. AP/IB credit with placement into CHEM 33 can waive this."
+  },
+  {
+   "id": "ochem",
+   "label": "Organic chemistry (CHEM 33)",
+   "category": "Math & science",
+   "options": [
+    "CHEM 33"
+   ],
+   "count": 1
+  },
+  {
+   "id": "bio",
+   "label": "Biology (BIO 82 or 83, plus BIO 84)",
+   "category": "Math & science",
+   "options": [
+    "BIO 82",
+    "BIO 83"
+   ],
+   "count": 1
+  },
+  {
+   "id": "bio84",
+   "label": "Physiology (BIO 84)",
+   "category": "Math & science",
+   "options": [
+    "BIO 84"
+   ],
+   "count": 1
+  },
+  {
+   "id": "phys1",
+   "label": "Mechanics (PHYSICS 41, 41E, or 61)",
+   "category": "Math & science",
+   "options": [
+    "PHYSICS 41",
+    "PHYSICS 41E",
+    "PHYSICS 61"
+   ],
+   "count": 1,
+   "note": "AP Physics credit can waive this with placement."
+  },
+  {
+   "id": "phys2",
+   "label": "Electricity & magnetism (PHYSICS 43 or 81)",
+   "category": "Math & science",
+   "options": [
+    "PHYSICS 43",
+    "PHYSICS 81"
+   ],
+   "count": 1
+  },
+  {
+   "id": "intro",
+   "label": "Intro to Bioengineering (BIOE 80)",
+   "category": "Major core",
+   "options": [
+    "BIOE 80"
+   ],
+   "count": 1
+  },
+  {
+   "id": "cs",
+   "label": "Programming (CS 106A or 106B)",
+   "category": "Major core",
+   "options": [
+    "CS 106A",
+    "CS 106B"
+   ],
+   "count": 1
+  },
+  {
+   "id": "fund",
+   "label": "Engineering fundamentals elective (ENGR)",
+   "category": "Major core",
+   "options": [
+    "ENGR 14",
+    "ENGR 15",
+    "ENGR 20",
+    "ENGR 40M",
+    "ENGR 42",
+    "ENGR 50",
+    "ENGR 50E",
+    "ENGR 50M",
+    "ENGR 55",
+    "ENGR 60",
+    "ENGR 65",
+    "ENGR 76",
+    "ENGR 90",
+    "MS&E 111DS",
+    "ENGR 10",
+    "ENGR 21",
+    "MS&E 111X"
+   ],
+   "count": 1,
+   "note": "One SoE Engineering Fundamental that is not a CS course."
+  },
+  {
+   "id": "core",
+   "label": "BIOE core (BIOE 44, 101, 102, 103, 123)",
+   "category": "Major core",
+   "options": [
+    "BIOE 44",
+    "BIOE 101",
+    "BIOE 102",
+    "BIOE 103",
+    "BIOE 123"
+   ],
+   "count": 5
+  },
+  {
+   "id": "wim",
+   "label": "Ethics in Bioengineering (BIOE 131): TiS + WIM",
+   "category": "Writing in the Major",
+   "options": [
+    "BIOE 131"
+   ],
+   "count": 1,
+   "note": "Satisfies both the Technology in Society and the Writing in the Major requirements."
+  },
+  {
+   "id": "capstone",
+   "label": "Senior capstone design (BIOE 141A, 141B)",
+   "category": "Capstone",
+   "options": [
+    "BIOE 141A",
+    "BIOE 141B"
+   ],
+   "count": 2,
+   "note": "Part of the 27-unit BIOE core."
+  },
+  {
+   "id": "depth",
+   "label": "Depth electives (3 courses, 8+ units)",
+   "category": "Depth",
+   "options": [
+    "BIOE 51",
+    "BIOE 220",
+    "BIOE 150",
+    "BIOE 201C",
+    "BIOE 204",
+    "BIOE 214",
+    "BIOE 217",
+    "BIOE 221",
+    "BIOE 222",
+    "BIOE 224",
+    "BIOE 231",
+    "BIOE 240",
+    "BIOE 246",
+    "BIOE 260",
+    "BIOE 266",
+    "BIOE 271",
+    "BIOE 279",
+    "BIOE 282",
+    "BIOE 285",
+    "BIOE 291",
+    "BIOE 209",
+    "BIOE 281",
+    "BIOE 301E",
+    "BIOE 301P",
+    "BIOE 313",
+    "BIOE 361",
+    "BIOE 385",
+    "BMDS 260"
+   ],
+   "count": 3,
+   "note": "At least 8 units total. Count BIOE 51 or BIOE 220, not both. Take cross-listed courses under BIOE. One petitioned substitute is allowed."
+  }
+ ]
+}

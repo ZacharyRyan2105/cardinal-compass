@@ -1,0 +1,152 @@
+{
+ "id": "bio",
+ "name": "Biology",
+ "degree": "BS",
+ "school": "School of Humanities & Sciences",
+ "totalUnits": 180,
+ "description": "General Biology subplan (89+ units): four of six BIO Foundations (81-86), two foundational labs, chemistry through CHEM 121, math, physics, statistics, 23 units of electives, WIM, and a senior capstone. Other subplans: Biochemistry & Biophysics; Cellular, Molecular & Organismal; Computational & Systems; Ecology, Evolution & Environment; Microbial Sciences; Neurosciences. 3.0 GPA in major courses required for honors.",
+ "sourceUrl": "https://bulletin.stanford.edu/programs/BIO-BS",
+ "requirements": [
+  {
+   "id": "math",
+   "label": "Math (MATH 19-21, MATH 51, or CME 100)",
+   "category": "Math & science",
+   "options": [
+    "MATH 21",
+    "MATH 51",
+    "CME 100"
+   ],
+   "count": 1,
+   "note": "Complete the MATH 19/20/21 sequence (ending in MATH 21), or MATH 51, or CME 100. AP/IB credit can satisfy this: add it as a taken course."
+  },
+  {
+   "id": "genchem",
+   "label": "General chemistry (CHEM 31A+31B, or 31E)",
+   "category": "Math & science",
+   "options": [
+    "CHEM 31B",
+    "CHEM 31E"
+   ],
+   "count": 1,
+   "note": "CHEM 31A and 31B are both required (31A is the prerequisite for 31B), or CHEM 31E alone. AP/IB chemistry credit can waive these."
+  },
+  {
+   "id": "chem",
+   "label": "Organic and advanced chemistry (CHEM 33, 121)",
+   "category": "Math & science",
+   "options": [
+    "CHEM 33",
+    "CHEM 121"
+   ],
+   "count": 2
+  },
+  {
+   "id": "physics",
+   "label": "Physics sequence (20-series or 40-series)",
+   "category": "Math & science",
+   "options": [
+    "PHYSICS 21",
+    "PHYSICS 22",
+    "PHYSICS 23",
+    "PHYSICS 24",
+    "PHYSICS 41",
+    "PHYSICS 41E",
+    "PHYSICS 61",
+    "PHYSICS 43",
+    "PHYSICS 44",
+    "PHYSICS 45"
+   ],
+   "count": 3,
+   "note": "Simplified. Complete one sequence: PHYSICS 21, 22, 23, 24; or PHYSICS 41 (or 41E/61), 43, 45 (or 44); or PHYSICS 41, 23, 24. AP/IB physics credit can satisfy parts of this."
+  },
+  {
+   "id": "stats",
+   "label": "Statistics (BIO 141, STATS 60, STATS 110, etc.)",
+   "category": "Math & science",
+   "options": [
+    "BIO 131",
+    "BIO 141",
+    "STATS 141",
+    "STATS 60",
+    "STATS 110",
+    "CME 106",
+    "CS 109",
+    "OCEANS 174H"
+   ],
+   "count": 1
+  },
+  {
+   "id": "found",
+   "label": "BIO Foundations (4 of BIO 81-86)",
+   "category": "Major core",
+   "options": [
+    "BIO 81",
+    "BIO 82",
+    "BIO 83",
+    "BIO 84",
+    "BIO 85",
+    "BIO 86"
+   ],
+   "count": 4,
+   "note": "Letter grade required."
+  },
+  {
+   "id": "lab1",
+   "label": "Foundational lab 1 (BIO 43 or 45)",
+   "category": "Major core",
+   "options": [
+    "BIO 43",
+    "BIO 45"
+   ],
+   "count": 1
+  },
+  {
+   "id": "lab2",
+   "label": "Foundational lab 2 (BIO 44 or 47)",
+   "category": "Major core",
+   "options": [
+    "BIO 44",
+    "BIO 47"
+   ],
+   "count": 1,
+   "note": "BIO 47 also satisfies Writing in the Major."
+  },
+  {
+   "id": "capstone",
+   "label": "Senior capstone (BIO 199A, 199B)",
+   "category": "Capstone",
+   "options": [
+    "BIO 199A",
+    "BIO 199B"
+   ],
+   "count": 2,
+   "note": "Default is the Independent Capstone. Alternatives: Honors (10 units of BIO 199/199X plus BIO 199W and a thesis) or an approved out-of-department capstone (Notation in Science Communication, STS, Arts or Education interdisciplinary honors). Up to 7 capstone units can count as electives."
+  },
+  {
+   "id": "wim",
+   "label": "Writing in the Major (BIO 47, 127, 133, 168, 199W)",
+   "category": "Writing in the Major",
+   "options": [
+    "BIO 47",
+    "BIO 127",
+    "BIO 133",
+    "BIO 199A",
+    "BIO 199W",
+    "BIO 168"
+   ],
+   "count": 1,
+   "note": "Stanford lets the WIM course also count for another requirement (BIO 47 for the lab, BIO 199A for the capstone), but this app counts each course once. If BIO 47 or BIO 199A is already used elsewhere, treat WIM as met."
+  },
+  {
+   "id": "elect",
+   "label": "Biology electives (23 units, about 6 courses)",
+   "category": "Electives",
+   "subjects": [
+    "BIO"
+   ],
+   "minNumber": 81,
+   "count": 6,
+   "note": "23 units, estimated at about 6 courses of ~4 units. Includes extra BIO Foundations courses, one extra 40-level lab, 100-level BIO courses, and approved out-of-department STEM courses (most 100-level STEM courses). Up to 7 units of BIO 196-199X count."
+  }
+ ]
+}

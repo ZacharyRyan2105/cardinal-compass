@@ -1,0 +1,147 @@
+{
+ "id": "polisci",
+ "name": "Political Science",
+ "degree": "BA",
+ "school": "School of Humanities & Sciences",
+ "totalUnits": 180,
+ "description": "70-unit major: POLISCI 1, a methods course, two of five tracks (25-unit primary + 15-unit secondary), 20 units of additional coursework, a 200/300-level seminar, WIM, and a capstone. Tracks: Justice & Law; International Relations (encoded as the default primary track); Elections, Representation & Governance; Political Economy & Development; Data Science. Optional Research Honors (POLISCI 299A-D).",
+ "sourceUrl": "https://bulletin.stanford.edu/programs/POLSC-BA",
+ "requirements": [
+  {
+   "id": "intro",
+   "label": "Introductory course (POLISCI 1)",
+   "category": "Major core",
+   "options": [
+    "POLISCI 1"
+   ],
+   "count": 1,
+   "note": "Preferably taken freshman or sophomore year."
+  },
+  {
+   "id": "methods",
+   "label": "Methods course",
+   "category": "Methods",
+   "options": [
+    "POLISCI 150A",
+    "CS 106A",
+    "CS 106B",
+    "ECON 102A",
+    "STATS 60"
+   ],
+   "count": 1
+  },
+  {
+   "id": "capstone",
+   "label": "Capstone (project, practicum, or honors)",
+   "category": "Capstone",
+   "options": [
+    "POLISCI 290A",
+    "POLISCI 290B",
+    "POLISCI 290C",
+    "POLISCI 226",
+    "POLISCI 293",
+    "POLISCI 294",
+    "POLISCI 299A"
+   ],
+   "count": 1,
+   "note": "Capstone project (POLISCI 290A/B/C), policy practicum (226/293/294), or Research Honors (299A-D, all four) or an interdisciplinary honors program (CDDRL, Ethics in Society, CISAC)."
+  },
+  {
+   "id": "wim",
+   "label": "Writing in the Major (5 units)",
+   "category": "Writing in the Major",
+   "options": [
+    "POLISCI 103",
+    "POLISCI 110D",
+    "POLISCI 148",
+    "POLISCI 290A",
+    "POLISCI 290B",
+    "POLISCI 290C",
+    "POLISCI 293",
+    "POLISCI 299A",
+    "POLISCI 110C",
+    "POLISCI 120C",
+    "POLISCI 236S"
+   ],
+   "count": 1,
+   "note": "Must be taken for 5 units. In the official rules the WIM course also counts toward track units."
+  },
+  {
+   "id": "seminar",
+   "label": "200/300-level POLISCI seminar (5 units)",
+   "category": "Depth",
+   "subjects": [
+    "POLISCI"
+   ],
+   "minNumber": 200,
+   "maxNumber": 399,
+   "count": 1,
+   "note": "Must be a 5-unit undergraduate seminar. Officially it also counts toward track/additional units; it is listed separately here and the track counts are reduced to keep the 70-unit total."
+  },
+  {
+   "id": "primary",
+   "label": "Primary track: International Relations",
+   "category": "Depth",
+   "options": [
+    "POLISCI 79",
+    "POLISCI 101",
+    "POLISCI 110D",
+    "INTNLREL 110D",
+    "POLISCI 111",
+    "POLISCI 214",
+    "POLISCI 114D",
+    "POLISCI 114S",
+    "POLISCI 115",
+    "POLISCI 116F",
+    "POLISCI 116M",
+    "POLISCI 218P",
+    "POLISCI 119",
+    "POLISCI 215B",
+    "POLISCI 110E",
+    "POLISCI 212R",
+    "POLISCI 219",
+    "POLISCI 237",
+    "POLISCI 244C",
+    "POLISCI 249S",
+    "POLISCI 21N",
+    "POLISCI 51N",
+    "POLISCI 110C",
+    "INTNLREL 110C",
+    "POLISCI 113",
+    "POLISCI 143C",
+    "POLISCI 147",
+    "POLISCI 210",
+    "POLISCI 211N",
+    "POLISCI 217",
+    "POLISCI 235",
+    "POLISCI 235M",
+    "POLISCI 248",
+    "POLISCI 248D",
+    "POLISCI 312"
+   ],
+   "count": 4,
+   "note": "25 units (~5 courses) in the primary track; 4 here because the seminar is counted separately. Up to one pre-approved non-POLISCI course (e.g. ECON 106, HISTORY 106A/B, INTNLREL 140A/140C/142) may count. Students in another primary track use that track's list instead."
+  },
+  {
+   "id": "secondary",
+   "label": "Secondary track (any other track)",
+   "category": "Depth",
+   "subjects": [
+    "POLISCI"
+   ],
+   "count": 3,
+   "note": "15 units (~3 courses at 5 units) from the course list of a second track (Justice & Law, Elections/Representation/Governance, Political Economy & Development, or Data Science). Up to one pre-approved non-POLISCI course may count."
+  },
+  {
+   "id": "addl",
+   "label": "Additional POLISCI coursework",
+   "category": "Electives",
+   "subjects": [
+    "POLISCI",
+    "PUBLPOL"
+   ],
+   "count": 2,
+   "note": "20 units of additional POLISCI coursework (any track) or pre-approved courses such as PUBLPOL 1 or PUBLPOL 122; at most 5 units of directed reading. Shown as 2 courses because WIM and capstone usually also count toward these units. Up to 25 units total may come from outside POLISCI."
+  }
+ ]
+}

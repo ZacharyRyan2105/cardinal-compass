@@ -1,0 +1,199 @@
+{
+ "id": "ir",
+ "name": "International Relations",
+ "degree": "BA",
+ "school": "School of Humanities & Sciences",
+ "totalUnits": 180,
+ "description": "75-unit major: 30 core units (6 categories), 40 units in a primary (20+) and secondary (15+) pathway, and a 5-unit capstone, plus WIM, a seminar/colloquium, foreign language through second year, and one quarter of study abroad (BOSP or approved program; not encoded). Eleven pathways (Africa, Comparative Int'l Governance, East & South Asia, Economic Development/World Economy, Environment/Energy, Europe & Russia, Int'l History & Culture, International Security, Latin America & Iberia, Middle East & Central Asia, Social Development); International Security is assumed as the default primary pathway.",
+ "sourceUrl": "https://bulletin.stanford.edu/programs/INTLR-BA",
+ "requirements": [
+  {
+   "id": "intlpol",
+   "label": "International Politics (INTNLREL 101)",
+   "category": "Major core",
+   "options": [
+    "INTNLREL 101"
+   ],
+   "count": 1
+  },
+  {
+   "id": "compgov",
+   "label": "Comparative Governance",
+   "category": "Major core",
+   "options": [
+    "INTNLREL 102",
+    "INTNLREL 114D",
+    "POLISCI 114D"
+   ],
+   "count": 1
+  },
+  {
+   "id": "afp",
+   "label": "American Foreign Policy",
+   "category": "Major core",
+   "options": [
+    "INTNLREL 110D",
+    "POLISCI 110D",
+    "POLISCI 110Y",
+    "INTNLREL 154",
+    "INTNLREL 173",
+    "INTNLREL 174",
+    "INTNLREL 110C",
+    "POLISCI 110C",
+    "POLISCI 110X",
+    "AMSTUD 110D",
+    "INTNLREL 168",
+    "INTNLREL 168A",
+    "INTNLREL 168W"
+   ],
+   "count": 1,
+   "note": "INTNLREL/POLISCI 110C and 110D also satisfy WIM in the official rules."
+  },
+  {
+   "id": "introecon",
+   "label": "Introductory Economics",
+   "category": "Major core",
+   "options": [
+    "ECON 1",
+    "ECON 50",
+    "ECON 50Q",
+    "ECON 51",
+    "ECON 52"
+   ],
+   "count": 1
+  },
+  {
+   "id": "skills",
+   "label": "Skills class (statistics/data)",
+   "category": "Methods",
+   "options": [
+    "ECON 102A",
+    "POLISCI 150A",
+    "STATS 60",
+    "CS 109",
+    "DATASCI 154"
+   ],
+   "count": 1,
+   "note": "One additional Bulletin option could not be resolved to a course code."
+  },
+  {
+   "id": "appecon",
+   "label": "Applied Economics",
+   "category": "Major core",
+   "subjects": [
+    "ECON",
+    "INTNLREL",
+    "POLISCI",
+    "HISTORY",
+    "SOC",
+    "CEE",
+    "BUSGEN",
+    "MS&E"
+   ],
+   "minNumber": 100,
+   "count": 1,
+   "note": "Choose one from an approved list of ~60 courses (e.g. ECON 106, 111, 118, 125, 165, 166; INTNLREL 123, 147; POLISCI 141, 243, 244C; PUBLPOL 104; HISTORY 103D; CEE 173S). Matching by subject is approximate: check the Bulletin list."
+  },
+  {
+   "id": "wim",
+   "label": "Writing in the Major",
+   "category": "Writing in the Major",
+   "options": [
+    "INTNLREL 103",
+    "INTNLREL 103F",
+    "INTNLREL 110D",
+    "POLISCI 110D",
+    "INTNLREL 158",
+    "INTNLREL 174",
+    "INTNLREL 191",
+    "INTNLREL 200B",
+    "INTNLREL 110C",
+    "POLISCI 110C",
+    "INTNLREL 140C"
+   ],
+   "count": 1,
+   "note": "INTNLREL 140C must be 5 units for WIM; 200B is honors-only. Officially WIM overlaps with core/pathway units."
+  },
+  {
+   "id": "capstone",
+   "label": "Capstone (paper, practicum, project, or honors)",
+   "category": "Capstone",
+   "options": [
+    "INTNLREL 191",
+    "INTNLREL 192",
+    "INTNLREL 193A",
+    "INTNLREL 198"
+   ],
+   "count": 1,
+   "note": "Capstone paper (INTNLREL 191), policy practicum (192, application), capstone project (193A + 193B, 3+2 units), IR honors (200A/B/C + 198), or an approved interdisciplinary honors program."
+  },
+  {
+   "id": "primary",
+   "label": "Primary pathway (default: International Security)",
+   "category": "Depth",
+   "subjects": [
+    "INTNLREL",
+    "POLISCI",
+    "HISTORY",
+    "INTLPOL"
+   ],
+   "count": 4,
+   "note": "20+ units (~4 courses at 5 units) from one pathway's approved list (e.g. International Security: INTNLREL 102, 110D, 115, 116, 140A, 140C, 145, 168; POLISCI 114S, 215B, 218P; HISTORY 104A, 202G; INTLPOL 211, 240). Matching by subject is approximate."
+  },
+  {
+   "id": "secondary",
+   "label": "Secondary pathway",
+   "category": "Depth",
+   "subjects": [
+    "INTNLREL",
+    "POLISCI",
+    "HISTORY",
+    "ECON",
+    "INTLPOL",
+    "SOC",
+    "EARTHSYS",
+    "ILAC",
+    "EASTASN",
+    "COMPLIT",
+    "HUMRTS",
+    "FRENCH",
+    "GERMAN",
+    "ITALIAN",
+    "SLAVIC",
+    "CHINA",
+    "JAPAN"
+   ],
+   "count": 3,
+   "note": "15+ units (~3 courses) from a second pathway's list. BOSP (OSP*) courses on the pathway lists also count. The remaining 5 of the 40 pathway units can be any IR-approved course; dropped here because WIM usually overlaps."
+  },
+  {
+   "id": "lang",
+   "label": "Foreign language through 2nd year",
+   "category": "Major core",
+   "subjects": [
+    "SPANLANG",
+    "FRENLANG",
+    "GERLANG",
+    "ITALLANG",
+    "PORTLANG",
+    "CHINLANG",
+    "JAPANLNG",
+    "KORLANG",
+    "ARABLANG",
+    "HEBRLANG",
+    "RUSSLANG",
+    "POLSHLNG",
+    "UKRNLANG",
+    "VIETLANG",
+    "URDULANG",
+    "SWAHLANG",
+    "TURKLANG",
+    "PERSLANG",
+    "HINDLANG"
+   ],
+   "minNumber": 13,
+   "count": 1,
+   "note": "IR requires proficiency through the second-year, third-quarter level (or a proficiency exam). Modeled as one language course numbered 13+ (e.g. SPANLANG 13C, FRENLANG 23C, CHINLANG 23, JAPANLNG 23); the exact second-year third-quarter number varies by language."
+  }
+ ]
+}

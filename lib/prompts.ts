@@ -18,6 +18,7 @@ export function courseLine(c: Course, prereqStatus?: (code: string) => string): 
     c.prereqs.length ? `prereqs: ${c.prereqs.map((p) => (prereqStatus ? `${p} (${prereqStatus(p)})` : p)).join(", ")}` : "",
     c.skills.length ? `skills: ${c.skills.join(", ")}` : "",
     c.instructors.length ? `prof: ${c.instructors.slice(0, 2).join(", ")}` : "",
+    c.offeredNote ? `NOTE: ${c.offeredNote}` : "",
   ]
     .filter(Boolean)
     .join(" | ");
@@ -72,6 +73,8 @@ Rules:
 - ONLY use course codes from the CANDIDATE COURSES list. Never invent courses.
 - Only schedule into the PLANNABLE QUARTERS listed. Never move or repeat [taken] or [fixed] courses (the student placed [fixed] ones);
   build the rest of the plan around them. Don't mention these labels in rationales.
+- COLLEGE and PWR courses go in frosh or sophomore year. Only a junior or older student who still needs the
+  COLLEGE / PWR 1 / PWR 2 requirement may take one later (as early as possible).
 - Front-load prerequisites and courses that internship interviews test. Balance heavy (diff 4-5)
   courses with lighter WAYS courses in the same quarter.
 - Aim for the degree's total units (≈180) across the whole plan, typically 3-4 courses per quarter.
@@ -152,6 +155,10 @@ get_course_details. Always use real tool calls; never write code or tool calls a
   add/remove courses, find courses for a WAYS, undo changes).
 - "Undo", "put it back", "add those back" -> call undo_last_change.
 - "Clear my 5th year except X" -> clear_courses(year=5, keep=[X]).
+- COLLEGE and PWR courses belong in frosh/sophomore year; the tools refuse later quarters unless a junior+ still
+  needs that requirement. Use another course for WAYS (e.g. EDP) in later years.
+  If a student asks for a COLLEGE/PWR course after sophomore year and that requirement is already met, don't
+  try other COLLEGE/PWR courses: explain the rule and offer a non-COLLEGE course covering the same WAYS.
 - [taken] courses are completed: never change them. [fixed] courses were placed by the student:
   only move or remove one when the student names it.
 - The student graduates at the end of the last plan year (Senior Spring in a 4-year plan, 5th Year Spring in a

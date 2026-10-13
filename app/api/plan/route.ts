@@ -29,10 +29,11 @@ export async function POST(req: Request) {
   if (!state) return Response.json({ error: "No profile" }, { status: 404 });
   const b = parsed.data;
   const result =
-    b.op === "move" ? moveCourse(state, b.code, { year: b.year, quarter: b.quarter })
-    : b.op === "add" ? addCourse(state, b.code, b.year && b.quarter ? { year: b.year, quarter: b.quarter } : undefined, "Added by you.")
+    // the student's own edits may override the COLLEGE/PWR timing rule (they get a warning instead)
+    b.op === "move" ? moveCourse(state, b.code, { year: b.year, quarter: b.quarter }, "student")
+    : b.op === "add" ? addCourse(state, b.code, b.year && b.quarter ? { year: b.year, quarter: b.quarter } : undefined, "Added by you.", "student")
     : b.op === "remove" ? removeCourse(state, b.code)
-    : b.op === "swap" ? swapCourse(state, b.code, b.newCode, "Swapped in by you.")
+    : b.op === "swap" ? swapCourse(state, b.code, b.newCode, "Swapped in by you.", "student")
     : setTargetHours(state, b.hours);
   if (result.ok) await saveState(state, b.op === "targetHours");
   return Response.json({ result, view: viewModel(state) });
