@@ -1822,6 +1822,22 @@
    "oncourseMedian": 12.5,
    "oncourseMean": 14.83,
    "source": "OnCourse course evaluations (2026-10-12)"
+  },
+  {
+   "code": "ENGLISH 10B",
+   "hrsWeek": 10,
+   "hrsLow": 7,
+   "hrsHigh": 13,
+   "difficulty": 3,
+   "skills": [
+    "Medieval literature",
+    "Renaissance literature",
+    "Close reading",
+    "Essay writing"
+   ],
+   "oncourseMedian": 7.5,
+   "oncourseMean": 10.5,
+   "source": "OnCourse course evaluations (2026-10-13, provided by Zack)"
   }
  ]
 }
