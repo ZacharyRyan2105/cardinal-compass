@@ -22,12 +22,25 @@ export function getProfessor(name: string): ProfessorInfo | undefined {
   return (index ?? build()).get(name);
 }
 
+/**
+ * Search by professor name, or by course code: a department ("ECON", "MS&E"), a partial code ("ECON 5", "cs10"),
+ * or a full code ("CS 106A"). Spaces and case don't matter. Code matches list only the matching courses, and
+ * professors teaching more matching courses (an exact code first) come first.
+ */
 export function searchProfessors(q: string, limit = 12): ProfessorInfo[] {
   const query = q.trim().toLowerCase();
   if (!query) return [];
-  const all = [...(index ?? build()).values()];
-  return all
-    .filter((p) => p.name.toLowerCase().includes(query) || p.courses.some((c) => c.code.toLowerCase().replace(" ", "") === query.replace(/\s/g, "")))
-    .sort((a, b) => b.courses.length - a.courses.length)
-    .slice(0, limit);
+  const norm = (s: string) => s.toLowerCase().replace(/\s+/g, "");
+  const nq = norm(query);
+  const hasDigit = /\d/.test(nq);
+  const codeHit = (code: string) => (hasDigit ? norm(code).startsWith(nq) : code.slice(0, code.lastIndexOf(" ")).toLowerCase() === nq);
+  const scored: { p: ProfessorInfo; score: number }[] = [];
+  for (const p of (index ?? build()).values()) {
+    const nameHit = p.name.toLowerCase().includes(query);
+    const courses = p.courses.filter((c) => codeHit(c.code));
+    if (!nameHit && !courses.length) continue;
+    const exact = courses.some((c) => norm(c.code) === nq);
+    scored.push({ p: nameHit ? p : { ...p, courses }, score: (nameHit ? 1000 : 0) + (exact ? 500 : 0) + courses.length * 10 + p.courses.length / 100 });
+  }
+  return scored.sort((a, b) => b.score - a.score).slice(0, limit).map((x) => x.p);
 }
