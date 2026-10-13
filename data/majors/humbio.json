@@ -4,8 +4,8 @@
  "degree": "BA",
  "school": "School of Humanities & Sciences",
  "totalUnits": 180,
- "description": "Biological and social science core plus a student-designed Area of Concentration.",
- "sourceUrl": "https://bulletin.stanford.edu/programs/HUMBIO-BA",
+ "description": "Biological and social science core plus a student-designed Area of Concentration (81 units).",
+ "sourceUrl": "https://bulletin.stanford.edu/programs/HUMBI-BA",
  "requirements": [
   {
    "id": "core",

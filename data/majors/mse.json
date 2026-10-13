@@ -4,8 +4,8 @@
  "degree": "BS",
  "school": "School of Engineering",
  "totalUnits": 180,
- "description": "Optimization, probability, organizations, and finance, plus a concentration.",
- "sourceUrl": "https://bulletin.stanford.edu/programs/MS&E-BS",
+ "description": "Optimization, probability, organizations, and finance, plus a concentration (95 units).",
+ "sourceUrl": "https://bulletin.stanford.edu/programs/MGTSC-BS",
  "requirements": [
   {
    "id": "calc",
