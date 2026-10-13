@@ -4,7 +4,7 @@
  "degree": "BS",
  "school": "School of Humanities & Sciences",
  "totalUnits": 180,
- "description": "Data Science BS (2026-27 Bulletin, 65 units): core in programming, linear algebra, probability, statistics, and optimization; extended core in multivariable integration, proof writing, theoretical statistics, stochastic modeling and ethics; WIM (DATASCI 120) and a senior capstone. Encodes the Mathematics & Computation subplan; other subplans are Biology & Medicine, Computational Neuroscience, and Quantitative Finance.",
+ "description": "Programming, probability, statistics, and optimization core plus the Mathematics & Computation subplan (65 units).",
  "sourceUrl": "https://bulletin.stanford.edu/programs/DATSC-BS",
  "requirements": [
   {

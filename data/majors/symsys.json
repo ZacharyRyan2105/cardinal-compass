@@ -4,7 +4,7 @@
  "degree": "BS",
  "school": "School of Humanities & Sciences",
  "totalUnits": 180,
- "description": "Symbolic Systems BS (2026-27 Bulletin, 70+ units): gateway SYMSYS 1, calculus/linear algebra, breadth sequences in philosophy, formal methods, computation and empirical cognitive science, a cross-area course, an advanced small seminar, a two-part capstone (practicum + integrative, plus a poster/presentation), and a concentration (subplan). Encodes the Artificial Intelligence concentration; others are Applied Logic, Biomedical Applications, Cognitive Science, Computational Foundations, Computational Social Science, Computer Music, Decision Making & Rationality, Human-Centered AI, HCI, Learning, Mathematical Foundations, Media & Communication, Natural Language, Neurosciences, Philosophical Foundations, and Individually Designed.",
+ "description": "Philosophy, logic, computation, and cognitive science core plus the Artificial Intelligence concentration (70 units).",
  "sourceUrl": "https://bulletin.stanford.edu/programs/SYMBO-BS",
  "requirements": [
   {

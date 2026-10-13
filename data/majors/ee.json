@@ -4,7 +4,7 @@
  "degree": "BS",
  "school": "School of Engineering",
  "totalUnits": 180,
- "description": "EE BS (2026-27 Bulletin): 43 units of math & science (incl. Technology in Society) plus 57 units of engineering fundamentals, EE core (EE 100, 101A, 102A, 108 + an electromagnetics course), one required course, WIM/design capstone and ~24 units of electives (100 units total). Students informally focus electives in an area (Hardware & Software; Information Systems & Science; Physical Technology & Science; or multidisciplinary areas such as bio-electronics, energy & environment, music); this file encodes the flexible general elective list rather than one area.",
+ "description": "Math and science foundations, a circuits, signals, and digital-design core, and EE electives (100 units).",
  "sourceUrl": "https://bulletin.stanford.edu/programs/EE-BS",
  "requirements": [
   {
