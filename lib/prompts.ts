@@ -34,7 +34,7 @@ export function profileBlock(p: Profile): string {
     career ? `Key skills employers want for this career: ${career.skills.join(", ")}.` : "",
     career ? `Internship timing for this career: ${career.timing}` : "",
     `Max workload: ${p.targetHours} total hrs/week per quarter. ${p.fiveYear ? "5-year plan (graduates 5th Year Spring)." : "4-year plan (graduates Senior Spring)."} ${p.includeSummer ? "Summer quarters allowed." : "No summer quarters."}`,
-    p.priorityCourses.length ? `MUST-TAKE courses (always include): ${p.priorityCourses.join(", ")}.` : "",
+    p.priorityCourses.length ? `SAVED courses (the student wants these; always include): ${p.priorityCourses.join(", ")}.` : "",
     p.starredProfessors.length ? `Favorite professors (prefer their courses when equal): ${p.starredProfessors.join(", ")}.` : "",
   ]
     .filter(Boolean)
@@ -83,7 +83,8 @@ Rules:
   5-year plan. Use only the PLANNABLE QUARTERS; in a 5-year plan, spread the work evenly across all five years.
 - For each course, write ONE short rationale sentence (max ~20 words): which requirement it fills and
   WHY this quarter (prerequisite chain, internship timing, workload balance, favorite professor).
-- summary: 2-3 sentences on the plan's strategy addressed to the student ("you").`;
+- summary: ONE plain sentence to the student ("you"), under 30 words, no jargon (say "prerequisites", not
+  "prerequisite chains"; no requirement acronyms).`;
 
 export const PLAN_SCHEMA = {
   type: "object",

@@ -56,7 +56,8 @@ export default function PlanGrid({
               </h3>
               <span className="text-xs text-muted">{units} units</span>
             </div>
-            <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${quarters.length}, minmax(0, 1fr))` }}>
+            {/* one quarter per row on phones, side by side from sm up */}
+            <div className="grid grid-cols-1 gap-2 sm:[grid-template-columns:repeat(var(--qcols),minmax(0,1fr))]" style={{ "--qcols": quarters.length } as React.CSSProperties}>
               {quarters.map((q) => (
                 <QuarterCell
                   key={q}
@@ -117,9 +118,10 @@ function QuarterCell({
   return (
     <div
       ref={setNodeRef}
-      className={`group flex min-h-[112px] flex-col rounded-lg border p-1.5 transition-colors ${isOver ? "border-accent bg-accent-soft" : open ? "border-line bg-surface" : "border-transparent bg-surface-2"}`}
+      id={`q-${year}-${quarter}`}
+      className={`group flex min-h-[112px] scroll-mt-24 flex-col rounded-lg border p-1.5 transition-colors ${isOver ? "border-accent bg-accent-soft" : open ? "border-line bg-surface" : "border-transparent bg-surface-2"}`}
     >
-      <div className="mb-1 flex items-center justify-between px-0.5 text-[11px] font-medium text-muted">
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-x-1 px-0.5 text-[11px] font-medium text-muted">
         <span>{QUARTER_NAMES[quarter]}</span>
         {items.some((i) => (itemStates[i.id] ?? states[i.courseCode]) === "inProgress") ? (
           <span className="font-medium text-accent-text">In progress</span>
@@ -164,7 +166,7 @@ function QuarterCell({
       </div>
       {(items.length > 0 || open) && (
         <div className="mt-1.5 px-0.5">
-          <WorkloadBar hours={hours} target={targetHours} units={units} />
+          <WorkloadBar hours={hours} target={targetHours} units={units} past={!open && !items.some((i) => (itemStates[i.id] ?? states[i.courseCode]) === "inProgress")} />
         </div>
       )}
     </div>

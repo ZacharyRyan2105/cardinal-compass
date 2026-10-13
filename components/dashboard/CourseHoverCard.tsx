@@ -12,9 +12,9 @@ import { repeatable } from "@/lib/repeatable";
 type Similar = Course & { why: string };
 
 const SOURCE_LABEL: Record<Course["hoursSource"], { text: string; cls: string; tip: string }> = {
-  reference: { text: "OnCourse data", cls: "bg-ok-soft text-ok", tip: "Mean weekly hours from OnCourse course evaluations" },
-  estimate: { text: "Estimate", cls: "bg-surface-2 text-muted", tip: "AI estimate calibrated against 74 OnCourse-verified courses" },
-  formula: { text: "Formula estimate", cls: "bg-warn-soft text-warn", tip: "units × rate formula, calibrated per department" },
+  reference: { text: "From OnCourse reviews", cls: "bg-ok-soft text-ok", tip: "Average weekly hours students reported on OnCourse" },
+  estimate: { text: "Estimated", cls: "bg-surface-2 text-muted", tip: "Estimated from similar courses with OnCourse data" },
+  formula: { text: "Rough estimate", cls: "bg-warn-soft text-warn", tip: "Based on units and department averages" },
 };
 
 export default function CourseHoverCard({
@@ -92,14 +92,16 @@ export default function CourseHoverCard({
 
       <dl className="mt-3 grid grid-cols-3 gap-px overflow-hidden rounded-md border border-line bg-line text-sm">
         <div className="bg-surface p-2">
-          <dt className="label">Hrs / week</dt>
+          <dt className="label">Hours / week</dt>
           <dd className="mt-0.5 font-semibold">
             {course.hrsWeek} <span className="text-xs font-normal text-muted">({course.hrsLow ?? "?"}–{course.hrsHigh ?? "?"})</span>
           </dd>
         </div>
         <div className="bg-surface p-2">
           <dt className="label">Difficulty</dt>
-          <dd className="mt-1.5"><Difficulty value={course.difficulty} size={7} /></dd>
+          <dd className="mt-1.5 flex items-center gap-1.5">
+            <Difficulty value={course.difficulty} size={7} /> <span className="text-xs text-muted">{course.difficulty}/5</span>
+          </dd>
         </div>
         <div className="bg-surface p-2">
           <dt className="label">Units</dt>
@@ -110,7 +112,7 @@ export default function CourseHoverCard({
         <span className={`chip ${src.cls}`} title={src.tip}>{src.text}</span>
         <span className={course.offeredNote ? "text-warn" : undefined}>{course.offeredNote ?? `Offered ${course.terms.join(", ")}`}</span>
         {repeatable(course.code) && <span>Repeatable for credit, up to {repeatable(course.code).maxUnits} units</span>}
-        {course.anchors && course.anchors.length > 0 && <span>· compared to {course.anchors.join(", ")}</span>}
+        {course.hoursSource === "estimate" && course.anchors && course.anchors.length > 0 && <span>· based on similar courses ({course.anchors.join(", ")})</span>}
       </div>
 
       <Section title="Key skills">
@@ -184,7 +186,7 @@ export default function CourseHoverCard({
                       <span className="dept-code font-semibold" style={deptVars(s.subject)}>{s.code}</span> {s.title}
                     </div>
                     <div className="text-[11px] text-muted">
-                      {s.hrsWeek} h/wk · difficulty {s.difficulty} · {s.terms.join("/")} · {s.why}
+                      {s.hrsWeek} hrs/week · difficulty {s.difficulty}/5 · {s.terms.join("/")} · {s.why}
                     </div>
                   </div>
                   <button className="btn btn-primary btn-sm" onClick={() => onSwap(s.code)}>

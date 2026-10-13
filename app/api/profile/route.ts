@@ -18,7 +18,7 @@ const Body = z.object({
     targetHours: z.number().int().min(20).max(70),
     fiveYear: z.boolean(),
     includeSummer: z.boolean(),
-    priorityCourses: z.array(z.string()).max(20),
+    priorityCourses: z.array(z.string()).max(40), // saved courses (the same list as stars in Browse courses)
     starredProfessors: z.array(z.string()).max(50).optional(),
   }),
   taken: z.array(Row).max(100),

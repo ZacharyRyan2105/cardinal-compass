@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 /** Small "Add" button that auto-places a course into the plan. */
-export default function AddCourseButton({ code }: { code: string }) {
+export default function AddCourseButton({ code, label = "Add" }: { code: string; label?: string }) {
   const router = useRouter();
   const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
   const [msg, setMsg] = useState("");
@@ -24,7 +24,7 @@ export default function AddCourseButton({ code }: { code: string }) {
         if (data.result?.ok) router.refresh();
       }}
     >
-      {state === "busy" ? "Adding…" : state === "done" ? "Added" : state === "error" ? "No room" : "Add"}
+      {state === "busy" ? "Adding…" : state === "done" ? "Added" : state === "error" ? "No room" : label}
     </button>
   );
 }

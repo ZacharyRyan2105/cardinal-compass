@@ -133,7 +133,7 @@ export async function generatePlan(profile: Profile, existing: PlanItem[]): Prom
 
   if (!summary) {
     const career = careerFor(profile);
-    summary = `This plan covers your remaining major and general-education requirements, keeps each quarter ${profile.fiveYear ? "evenly paced across your five years and under" : "near"} your ${profile.targetHours}-hour weekly limit, and schedules prerequisite chains early${career ? ` ahead of ${career.title} internship recruiting` : ""}.${aiNote ? ` ${aiNote}` : ""}`;
+    summary = `This plan covers every remaining requirement, stays near your ${profile.targetHours}-hour weekly limit${profile.fiveYear ? " across five years" : ""}, and takes prerequisites early${career ? ` for ${career.title} recruiting` : ""}.${aiNote ? ` ${aiNote}` : ""}`;
   }
   return { items, summary, skipped, usedAI, aiNote };
 }

@@ -81,12 +81,12 @@ export default function RequirementsBoard({ initial }: { initial: ViewModel }) {
           <div className="min-w-[260px] flex-1">
             <h1 className="text-2xl font-semibold tracking-tight">Degree requirements</h1>
             <p className="mt-1 text-sm text-muted">
-              Drag a course to change what it counts toward. Courses can only be moved to requirements they qualify for, and to at most two WAYS.
+              See what each class counts for. Drag a class to count it somewhere else. <span className="text-muted">WAYS are Stanford&apos;s general-education areas; take courses in each.</span>
             </p>
           </div>
 
-          <button className="btn btn-ghost" disabled={manualCount === 0} onClick={() => post({ op: "reset" })} title="Discard all manual assignments">
-            <RefreshIcon className="h-3.5 w-3.5" /> Reset to automatic{manualCount ? ` (${manualCount})` : ""}
+          <button className="btn btn-ghost" disabled={manualCount === 0} onClick={() => post({ op: "reset" })} title="Return every class you moved to automatic matching">
+            <RefreshIcon className="h-3.5 w-3.5" /> Undo my changes{manualCount ? ` (${manualCount})` : ""}
           </button>
           <div className="w-full">
             <ProgressTracker p={vm.progress} />
@@ -136,7 +136,7 @@ export default function RequirementsBoard({ initial }: { initial: ViewModel }) {
                   <span className="text-xs text-muted">{r.electives.length}</span>
                 </>
               }
-              help="Count toward the 180-unit total but no specific requirement. Drop a WAYS course here to stop it counting for that WAYS."
+              help="Count toward your 180 units, not a specific requirement."
             >
               {r.electives.map((c) => chip(c, ELECTIVE_BUCKET))}
             </Bucket>
@@ -151,12 +151,12 @@ export default function RequirementsBoard({ initial }: { initial: ViewModel }) {
                   <span className="text-xs text-muted">{r.unapplied.length}</span>
                 </>
               }
-              help="Excluded from the degree: no requirement and no units. Useful for courses you may drop or that won't count."
+              help="Won't count toward your degree (e.g. a class you might drop)."
             >
               {r.unapplied.map((c) => chip(c, UNAPPLIED_BUCKET))}
             </Bucket>
             <p className="px-1 text-xs leading-relaxed text-muted">
-              Courses you moved by hand are marked with a red dot. Use the × on a chip to return it to automatic matching. Official degree audits are done in Axess; this view is a planning aid.
+              <span className="font-medium">Red dot</span> = moved by you (× to undo). <span className="font-medium text-warn">!</span> = COLLEGE/PWR class planned after sophomore year. Your official audit is in Axess.
             </p>
           </aside>
         </div>
@@ -186,21 +186,28 @@ function ReqHeader({ s, done, states }: { s: RequirementStatus; done: boolean; s
   const need = s.requirement.count ?? 1;
   const nDone = s.matched.filter((c) => states[c] === "completed").length;
   const counted = s.matched.slice(0, need);
-  const status = done ? "Done" : s.satisfied && counted.every((c) => states[c] !== "planned") ? "In progress" : s.satisfied ? "Planned" : "Incomplete";
+  // one status format: Done / "1 of 2 done" / In progress / Planned / Missing ("Done" comes from completed courses alone)
+  const status = done
+    ? "Done"
+    : !s.satisfied
+      ? "Missing"
+      : nDone > 0 && need > 1
+        ? `${Math.min(nDone, need)} of ${need} done`
+        : counted.every((c) => states[c] !== "planned")
+          ? "In progress"
+          : "Planned";
   return (
     <>
       {done ? (
         <CheckIcon className="h-3.5 w-3.5 shrink-0 text-ok" />
       ) : status === "In progress" ? (
         <HalfCircleIcon className="h-3.5 w-3.5 shrink-0 text-accent-text" />
-      ) : s.satisfied ? (
-        <CheckIcon className="h-3.5 w-3.5 shrink-0 text-muted" />
       ) : (
         <CircleIcon className="h-3.5 w-3.5 shrink-0 text-muted" />
       )}
       <span className="flex-1 text-[13px] font-medium">{s.requirement.label}</span>
-      <span className={`text-[11px] ${done ? "text-ok" : "text-muted"}`} title={`${nDone} of ${need} completed; ${Math.min(s.matched.length, need)} of ${need} including planned`}>
-        {status} · {Math.min(nDone, need)}/{need} done
+      <span className={`text-[11px] ${done ? "text-ok" : !s.satisfied ? "font-medium text-bad" : "text-muted"}`} title={`${nDone} of ${need} completed; ${Math.min(s.matched.length, need)} of ${need} including planned`}>
+        {status}
       </span>
     </>
   );

@@ -10,7 +10,7 @@ import { currentQuarter, gradYear, slotLoad } from "./planner";
 import { courseStates, degreeProgress } from "./progress";
 import { CHAT_SYSTEM, courseLine, profileBlock } from "./prompts";
 import { checkRequirements } from "./requirements";
-import { YEAR_NAMES, type ChatMessage, type PlanItem, type Quarter } from "./types";
+import { QUARTER_NAMES, YEAR_NAMES, type ChatMessage, type PlanItem, type Quarter } from "./types";
 
 /** Gemini function-calling tools that let the chat edit the student's plan. */
 const slotProps = {
@@ -180,7 +180,7 @@ function loadsNote(before: PlanItem[], after: PlanItem[]): string {
   const loads = [...touched].sort().map((w) => {
     const [y, q] = w.split("-");
     const l = slotLoad(after, { year: Number(y), quarter: q as Quarter });
-    return `${YEAR_NAMES[Number(y) - 1]} ${q} is now ${l.units} units, ${l.hours} hrs/week`;
+    return `${YEAR_NAMES[Number(y) - 1]} ${QUARTER_NAMES[q as Quarter]} is now ${l.units} units, ${l.hours} hrs/week`;
   });
   return loads.length ? ` ${loads.join("; ")}.` : "";
 }

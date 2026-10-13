@@ -43,6 +43,7 @@ export interface Profile {
   targetHours: number; // max total hrs/week per quarter
   fiveYear: boolean;
   includeSummer: boolean;
+  /** Saved courses: starred in Browse courses or picked in onboarding. The planner always schedules them. */
   priorityCourses: string[];
   starredProfessors: string[];
   onboarded: boolean;

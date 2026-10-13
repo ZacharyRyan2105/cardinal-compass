@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { DndContext, PointerSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import type { ViewModel } from "@/lib/planTools";
 import type { Quarter } from "@/lib/types";
 import { DownloadIcon, RefreshIcon } from "../Icons";
@@ -21,6 +21,29 @@ export default function Dashboard({ initial, greeting, subtitle, careerTitle, in
   const [hover, setHover] = useState<{ code: string; itemId?: string; rect: DOMRect; pinned: boolean } | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const [regenerating, setRegenerating] = useState(false);
+  // first-visit tip, remembered per browser (a convenience only, so storage failures just show it again)
+  const tipDoneStored = useSyncExternalStore(
+    (cb) => {
+      window.addEventListener("storage", cb);
+      return () => window.removeEventListener("storage", cb);
+    },
+    () => {
+      try {
+        return localStorage.getItem("cc-plan-tip") === "done";
+      } catch {
+        return false;
+      }
+    },
+    () => true, // server render: hide, so the tip never flashes for returning students
+  );
+  const [tipDismissed, setTipDismissed] = useState(false);
+  const showTip = !tipDoneStored && !tipDismissed;
+  const dismissTip = () => {
+    setTipDismissed(true);
+    try {
+      localStorage.setItem("cc-plan-tip", "done");
+    } catch {}
+  };
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const chatSend = useRef<((t: string) => void) | null>(null);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
@@ -67,7 +90,7 @@ export default function Dashboard({ initial, greeting, subtitle, careerTitle, in
   };
 
   async function regenerate() {
-    if (!confirm("Rebuild your plan from scratch? Taken courses stay; planned courses are replaced. This uses one of your daily AI plan builds.")) return;
+    if (!confirm("Rebuild your plan? Our suggestions are replaced; your own and completed courses stay.")) return;
     setRegenerating(true);
     const res = await fetch("/api/plan/generate", { method: "POST" });
     setRegenerating(false);
@@ -91,7 +114,8 @@ export default function Dashboard({ initial, greeting, subtitle, careerTitle, in
   const quarters: Quarter[] = p.includeSummer ? ["Aut", "Win", "Spr", "Sum"] : ["Aut", "Win", "Spr"];
   const hoverItem = hover && (vm.items.find((i) => i.id === hover.itemId) ?? vm.items.find((i) => i.courseCode === hover.code));
   const hoverCourse = hover && vm.courses[hover.code];
-  const heavy = vm.openSlots.filter((s) => vm.items.filter((i) => i.year === s.year && i.quarter === s.quarter).reduce((a, i) => a + (vm.courses[i.courseCode]?.hrsWeek ?? 0), 0) > p.targetHours).length;
+  const heavySlots = vm.openSlots.filter((s) => vm.items.filter((i) => i.year === s.year && i.quarter === s.quarter).reduce((a, i) => a + (vm.courses[i.courseCode]?.hrsWeek ?? 0), 0) > p.targetHours);
+  const heavy = heavySlots.length;
 
   return (
     <div className="mx-auto grid w-full max-w-[1500px] flex-1 gap-4 px-4 py-4 lg:grid-cols-[minmax(0,1fr)_380px]">
@@ -119,8 +143,16 @@ export default function Dashboard({ initial, greeting, subtitle, careerTitle, in
               Career: <span className="font-medium text-foreground">{careerTitle ?? "—"}</span>
             </span>
             <span>
-              Max load: <span className="font-medium text-foreground">{p.targetHours} h/wk</span>
-              {heavy > 0 && <span className="ml-1.5 font-medium text-bad">{heavy} quarter{heavy > 1 ? "s" : ""} over</span>}
+              Weekly limit: <span className="font-medium text-foreground">{p.targetHours} hrs</span>
+              {heavy > 0 && (
+                <button
+                  className="ml-1.5 font-medium text-bad underline-offset-2 hover:underline"
+                  title="Show the first quarter over your limit"
+                  onClick={() => document.getElementById(`q-${heavySlots[0].year}-${heavySlots[0].quarter}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                >
+                  {heavy} quarter{heavy > 1 ? "s" : ""} over
+                </button>
+              )}
             </span>
           </div>
           <div className="mt-4">
@@ -129,6 +161,28 @@ export default function Dashboard({ initial, greeting, subtitle, careerTitle, in
           {p.planSummary && <p className="mt-3 max-w-4xl text-sm leading-relaxed text-muted">{p.planSummary}</p>}
         </section>
 
+        {showTip && (
+          <section className="card flex items-start justify-between gap-3 border-accent/30 bg-accent-soft p-3 text-sm">
+            <ul className="space-y-0.5">
+              <li>
+                <span className="font-medium">Move a class:</span> drag it to another quarter.
+              </li>
+              <li>
+                <span className="font-medium">See details:</span> click any class for hours, prerequisites, and why it&apos;s there.
+              </li>
+              <li>
+                <span className="font-medium">Change anything:</span> ask the assistant, e.g. &quot;make my winter lighter&quot;.
+              </li>
+            </ul>
+            <button className="btn btn-ghost btn-sm" onClick={dismissTip}>
+              Got it
+            </button>
+          </section>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+          <StateLegend suggested />
+          <p className="text-xs text-muted">Drag a class to move it · Click any class for details</p>
+        </div>
         <DndContext id="plan-grid" sensors={sensors} onDragEnd={onDragEnd} onDragStart={() => setHover(null)}>
           <PlanGrid
             items={vm.items}
@@ -144,10 +198,6 @@ export default function Dashboard({ initial, greeting, subtitle, careerTitle, in
             warnings={vm.timingWarnings}
           />
         </DndContext>
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-          <StateLegend />
-          <p className="text-xs text-muted">Drag planned courses between quarters. Hover for details; click to pin.</p>
-        </div>
       </main>
 
       <aside className="card flex h-[calc(100vh-88px)] flex-col overflow-hidden lg:sticky lg:top-[72px]">

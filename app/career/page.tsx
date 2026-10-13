@@ -8,14 +8,15 @@ import { STATE_CLASS, StateIcon, StateLegend } from "@/components/Progress";
 import { courseStates } from "@/lib/progress";
 import { getPlan } from "@/lib/db";
 import { QUARTER_NAMES, YEAR_NAMES } from "@/lib/types";
+import { currentQuarter, slotIndex } from "@/lib/planner";
 
 const RECRUITING = [
-  { when: "Frosh spring", what: "Early-insight programs (Google STEP, bank diversity programs)" },
-  { when: "Sophomore spring", what: "Investment banking junior-summer recruiting starts" },
-  { when: "Junior fall", what: "Peak internship recruiting: tech, consulting, quant, PM" },
-  { when: "Junior winter", what: "Consulting & research internships, summer research programs" },
-  { when: "Senior fall", what: "Full-time recruiting & return offers" },
-];
+  { when: "Frosh spring", year: 1, quarter: "Spr", what: "Early-insight programs (Google STEP, bank diversity programs)" },
+  { when: "Sophomore spring", year: 2, quarter: "Spr", what: "Investment banking junior-summer recruiting starts" },
+  { when: "Junior fall", year: 3, quarter: "Aut", what: "Peak internship recruiting: tech, consulting, quant, PM" },
+  { when: "Junior winter", year: 3, quarter: "Win", what: "Consulting & research internships, summer research programs" },
+  { when: "Senior fall", year: 4, quarter: "Aut", what: "Full-time recruiting & return offers" },
+] as const;
 
 export default async function CareerPage() {
   const profile = await requireOnboardedProfile();
@@ -37,12 +38,12 @@ export default async function CareerPage() {
                 <p className="label">Target career</p>
                 <h1 className="mt-1 text-2xl font-semibold tracking-tight">{fit.career.title}</h1>
                 <p className="mt-1 text-sm text-muted">
-                  O*NET SOC {fit.career.soc} · {fit.career.industry} · matched from {d.major?.name} (CIP {d.cip}) via the NCES CIP–SOC crosswalk
+                  {fit.career.industry} · a common path for {d.major?.name} majors
                 </p>
               </div>
               <div className="w-56">
                 <div className="flex justify-between text-sm">
-                  <span className="font-medium">Key skills covered</span>
+                  <span className="font-medium">Key skills you&apos;ll cover</span>
                   <span className="font-semibold">{Math.round(fit.coverage * 100)}%</span>
                 </div>
                 <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-2">
@@ -53,9 +54,9 @@ export default async function CareerPage() {
 
             <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
               <section className="card p-5">
-                <h2 className="font-semibold">Employer skills and the courses that build them</h2>
+                <h2 className="font-semibold">Skills employers want</h2>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs text-muted">Key skills from O*NET and Lightcast taxonomies, matched to the skills each course builds.</p>
+                  <p className="text-xs text-muted">And the classes in your plan that teach them.</p>
                   <StateLegend />
                 </div>
                 <ul className="divide-y divide-line rounded-md border border-line">
@@ -83,9 +84,10 @@ export default async function CareerPage() {
                           ))}
                         </div>
                       )}
+                      {s.courses.length === 0 && s.suggestions.length === 0 && <div className="ml-5.5 mt-1 pl-0.5 text-[11px] text-muted">Not yet covered by your plan.</div>}
                       {s.suggestions.length > 0 && (
                         <div className="ml-5.5 mt-1.5 space-y-1 pl-0.5">
-                          <div className="text-[11px] text-muted">Not yet covered. Courses that build this skill:</div>
+                          <div className="text-[11px] text-muted">Not yet covered. Classes that build this skill:</div>
                           {s.suggestions.map((c) => (
                             <div key={c.code} className="flex items-center gap-2 text-sm">
                               <span className="font-medium">{c.code}</span>
@@ -105,13 +107,21 @@ export default async function CareerPage() {
                 <section className="card p-5">
                   <h2 className="font-semibold">Internship timing</h2>
                   <p className="mt-2 text-sm leading-relaxed text-muted">{fit.career.timing}</p>
-                  <ol className="mt-4 space-y-2.5 border-l border-line pl-4">
-                    {RECRUITING.map((r) => (
-                      <li key={r.when} className="relative text-sm">
-                        <span className="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full bg-accent" />
-                        <span className="font-medium">{r.when}:</span> <span className="text-muted">{r.what}</span>
-                      </li>
-                    ))}
+                  <p className="mt-3 text-xs text-muted">
+                    You are here: <span className="font-medium text-foreground">{YEAR_NAMES[profile.classYear - 1]} {QUARTER_NAMES[currentQuarter()]}</span>
+                  </p>
+                  <ol className="mt-2 space-y-2.5 border-l border-line pl-4">
+                    {RECRUITING.map((r) => {
+                      const past = slotIndex(r) < slotIndex({ year: profile.classYear, quarter: currentQuarter() });
+                      const next = !past && RECRUITING.find((x) => slotIndex(x) >= slotIndex({ year: profile.classYear, quarter: currentQuarter() }))?.when === r.when;
+                      return (
+                        <li key={r.when} className={`relative text-sm ${past ? "opacity-50" : ""}`}>
+                          <span className={`absolute -left-[21px] top-1.5 h-2 w-2 rounded-full ${past ? "bg-muted" : "bg-accent"}`} />
+                          <span className="font-medium">{r.when}:</span> <span className="text-muted">{r.what}</span>
+                          {next && <span className="ml-1.5 rounded bg-accent-soft px-1.5 py-0.5 text-[11px] font-medium text-accent-text">Next</span>}
+                        </li>
+                      );
+                    })}
                   </ol>
                 </section>
 
@@ -138,6 +148,7 @@ export default async function CareerPage() {
                 {d.others.length > 0 && (
                   <section className="card p-5">
                     <h2 className="font-semibold">Fit with other careers</h2>
+                    <p className="text-xs text-muted">Share of each career&apos;s key skills your plan covers.</p>
                     <div className="mt-3 space-y-2.5">
                       {d.others.map((o) => (
                         <div key={o.id}>

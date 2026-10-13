@@ -21,9 +21,13 @@ const EXTRA_SUBJECTS = [
 ];
 const SKIP_SUBJECTS = new Set(["SCCM", "DESINST", "MLA"]); // graduate programs inside the schools above
 
+const DEPT_NAMES: Record<string, string> = {};
+
 export async function fetchSubjects(): Promise<string[]> {
   const xml = await (await fetch("https://explorecourses.stanford.edu/?view=xml-20200810")).text();
   const out = new Set<string>();
+  // department long names for the Browse pages
+  for (const d of xml.matchAll(/longname="([^"]+)" name="([^"]+)"/g)) DEPT_NAMES[decode(d[2])] = decode(d[1]);
   for (const m of xml.matchAll(/<school name="([^"]+)">([\s\S]*?)<\/school>/g)) {
     if (!SCHOOLS.some((s) => m[1].startsWith(s))) continue;
     for (const d of m[2].matchAll(/name="([^"]+)"\s*\/>/g)) out.add(decode(d[1]));
@@ -192,6 +196,11 @@ async function main() {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const courses = collapsePwr([...byCode.values()]).map(({ hasSections, numeric, ...rest }) => rest);
   fs.writeFileSync(OUT, JSON.stringify(courses, null, 1));
+  const subjects = [...new Set(courses.map((c) => c.subject))].sort();
+  fs.writeFileSync(
+    path.join(process.cwd(), "data", "departments.json"),
+    JSON.stringify({ _about: "Department names from ExploreCourses (written by npm run scrape).", departments: Object.fromEntries(subjects.map((s) => [s, DEPT_NAMES[s] ?? s])) }, null, 1),
+  );
   console.log(`\nWrote ${courses.length} courses -> ${OUT}`);
 }
 

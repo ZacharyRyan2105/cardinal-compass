@@ -364,7 +364,10 @@
     "ECON 1",
     "ECON 102A",
     "HUMBIO 4B",
-    "PWR 2"
+    "PWR 2",
+    "PUBLPOL 101",
+    "PUBLPOL 104",
+    "POLISCI 150A"
    ],
    "timing": "Government and nonprofit internships (e.g. via the Haas Center) apply in winter. Strong writing samples matter, so take PWR 2 early."
   },
@@ -586,35 +589,6 @@
    "timing": "No recruiting calendar here. Take MS&E 178 early for the network, and build with friends in CS 194 or ME 102."
   },
   {
-   "id": "govt",
-   "title": "Policy Analyst / Government",
-   "soc": "19-3094",
-   "industry": "Policy & Research",
-   "majors": [
-    "polisci",
-    "ir",
-    "publpol",
-    "econ",
-    "econbs"
-   ],
-   "skills": [
-    "Policy analysis",
-    "Writing",
-    "Statistics",
-    "Regression",
-    "Research methods",
-    "Public speaking"
-   ],
-   "courses": [
-    "PUBLPOL 101",
-    "PUBLPOL 104",
-    "POLISCI 150A",
-    "ECON 102B",
-    "INTNLREL 140A"
-   ],
-   "timing": "Congressional, agency, and think-tank internships (e.g. Stanford in Government fellowships) recruit in winter for the summer; take PUBLPOL 101 or POLISCI 150A before applying."
-  },
-  {
    "id": "uxr",
    "title": "UX Researcher",
    "soc": "19-3039",
@@ -751,6 +725,201 @@
     "EE 65"
    ],
    "timing": "Semiconductor and hardware internships recruit Aug\u2013Oct; finish EE 101A and EE 108 by junior fall."
+  },
+  {
+   "id": "marketing",
+   "title": "Marketing / Communications Specialist",
+   "soc": "13-1161",
+   "industry": "Product & Design",
+   "majors": [
+    "english",
+    "psych",
+    "design",
+    "polisci",
+    "publpol",
+    "econ",
+    "symsys",
+    "humbio"
+   ],
+   "skills": [
+    "Writing",
+    "Public speaking",
+    "Data analysis",
+    "Research methods",
+    "Design"
+   ],
+   "courses": [
+    "COMM 1",
+    "PSYCH 70",
+    "ENGLISH 90",
+    "STATS 60",
+    "DESIGN 1"
+   ],
+   "timing": "Brand, marketing and comms internships recruit in winter for the summer. A writing-heavy course and one statistics or analytics course make strong portfolio pieces."
+  },
+  {
+   "id": "teacher",
+   "title": "Teacher / Educator",
+   "soc": "25-2031",
+   "industry": "Policy & Research",
+   "majors": [
+    "english",
+    "math",
+    "bio",
+    "psych",
+    "polisci",
+    "ir",
+    "publpol",
+    "humbio"
+   ],
+   "skills": [
+    "Public speaking",
+    "Writing",
+    "Research methods",
+    "Ethics"
+   ],
+   "courses": [
+    "EDUC 101",
+    "EDUC 103A",
+    "PSYCH 60",
+    "ENGLISH 160"
+   ],
+   "timing": "Teaching fellowships (e.g. Teach For America) and the Stanford Teacher Education Program (STEP) recruit in senior fall; education courses and tutoring experience help."
+  },
+  {
+   "id": "diplomat",
+   "title": "Foreign Service Officer / Diplomat",
+   "soc": "11-9199",
+   "industry": "Policy & Research",
+   "majors": [
+    "ir",
+    "polisci",
+    "publpol",
+    "econ",
+    "english"
+   ],
+   "skills": [
+    "Policy analysis",
+    "Writing",
+    "Public speaking",
+    "Research methods",
+    "Ethics"
+   ],
+   "courses": [
+    "INTNLREL 101",
+    "INTNLREL 140A",
+    "POLISCI 1",
+    "ECON 1"
+   ],
+   "timing": "The Foreign Service Officer Test can be taken senior year; State Department and embassy internships open about 9 months ahead. Keep a language past second year."
+  },
+  {
+   "id": "intldev",
+   "title": "International Development Specialist",
+   "soc": "13-1199",
+   "industry": "Policy & Research",
+   "majors": [
+    "ir",
+    "publpol",
+    "econ",
+    "econbs",
+    "polisci",
+    "humbio"
+   ],
+   "skills": [
+    "Policy analysis",
+    "Statistics",
+    "Regression",
+    "Writing",
+    "Data analysis"
+   ],
+   "courses": [
+    "ECON 125",
+    "INTNLREL 102",
+    "PUBLPOL 105",
+    "ECON 102B"
+   ],
+   "timing": "NGO, World Bank and development-consulting internships recruit in winter; a field or study-abroad quarter and an econometrics course strengthen applications."
+  },
+  {
+   "id": "envsci",
+   "title": "Environmental Scientist",
+   "soc": "19-2041",
+   "industry": "Policy & Research",
+   "majors": [
+    "bio",
+    "bioe",
+    "humbio",
+    "publpol",
+    "ee"
+   ],
+   "skills": [
+    "Research methods",
+    "Statistics",
+    "Data analysis",
+    "Policy analysis",
+    "Python"
+   ],
+   "courses": [
+    "EARTHSYS 10",
+    "BIO 81",
+    "CEE 70",
+    "STATS 60"
+   ],
+   "timing": "Summer research programs and agency internships (EPA, national labs) open in winter; join a lab by sophomore year."
+  },
+  {
+   "id": "clinical",
+   "title": "Clinical Research Coordinator",
+   "soc": "11-9121",
+   "industry": "Healthcare & Biotech",
+   "majors": [
+    "bio",
+    "bioe",
+    "psych",
+    "humbio"
+   ],
+   "skills": [
+    "Research methods",
+    "Statistics",
+    "Ethics",
+    "Data analysis",
+    "Writing"
+   ],
+   "courses": [
+    "HUMBIO 2A",
+    "BIO 84",
+    "STATS 60",
+    "PSYCH 10"
+   ],
+   "timing": "Clinical research coordinator jobs (often a pre-med gap year) post in senior winter and spring; hospital volunteering and a statistics course help."
+  },
+  {
+   "id": "actuary",
+   "title": "Actuary",
+   "soc": "15-2011",
+   "industry": "Finance & Consulting",
+   "majors": [
+    "math",
+    "datasci",
+    "econ",
+    "econbs",
+    "mse"
+   ],
+   "skills": [
+    "Probability",
+    "Statistics",
+    "Regression",
+    "Finance",
+    "Python"
+   ],
+   "courses": [
+    "STATS 117",
+    "STATS 118",
+    "MATH 51",
+    "ECON 102B"
+   ],
+   "timing": "Insurance and consulting actuarial internships recruit in fall; passing exam P (probability) by junior year makes you competitive."
   }
  ]
 }

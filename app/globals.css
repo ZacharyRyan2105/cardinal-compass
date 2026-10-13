@@ -176,6 +176,16 @@ select.input {
 .dept-code {
   color: hsl(var(--h) 40% 30%);
 }
+/* planner/assistant suggestions: dashed, in a darker shade of the department tint */
+.dept.suggested {
+  border-style: dashed;
+  border-color: hsl(var(--h) 25% 60%);
+}
+@media (prefers-color-scheme: dark) {
+  .dept.suggested {
+    border-color: hsl(var(--h) 18% 45%);
+  }
+}
 @media (prefers-color-scheme: dark) {
   .dept {
     background: hsl(var(--h) 12% 17%);

@@ -65,7 +65,7 @@ export interface WizardProps {
   isEdit: boolean;
 }
 
-const STEPS = ["About you", "Career goals", "Completed courses", "Priority courses", "Review"];
+const STEPS = ["About you", "Career goals", "Courses so far", "Saved courses", "Review"];
 
 export default function OnboardingWizard({ initial, taken: initialTaken, imported: initialImported, majors, careers, industries, isEdit }: WizardProps) {
   const router = useRouter();
@@ -80,6 +80,7 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
   const [uploadNote, setUploadNote] = useState("");
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const [majorQuery, setMajorQuery] = useState("");
 
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }));
   const careerOptions = careers.filter((c) => (!f.industry || c.industry === f.industry) && (!f.major || c.majors.includes(f.major)));
@@ -195,7 +196,7 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
         <p className="label">
           Step {step + 1} of {STEPS.length}
         </p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight">{isEdit ? "Update your profile" : "Set up your plan"}</h1>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight">{isEdit ? "Edit your profile" : "Set up your plan"}</h1>
         <ol className="mt-4 grid grid-cols-5 gap-2">
           {STEPS.map((s, i) => (
             <li key={s}>
@@ -226,24 +227,39 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
               </div>
             </div>
             <div>
-              <span className="text-sm font-medium">Major (declared or intended)</span>
-              <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
-                {majors.map((m) => (
-                  <button
-                    key={m.id}
-                    onClick={() => {
-                      set("major", m.id);
-                      if (f.career && !careers.find((c) => c.id === f.career)?.majors.includes(m.id)) set("career", "");
-                    }}
-                    className={choice(f.major === m.id)}
-                  >
-                    <div className="text-sm font-medium">
-                      {m.name} <span className="font-normal text-muted">{m.degree}</span>
-                    </div>
-                    <div className="mt-0.5 text-xs text-muted">{m.description}</div>
-                  </button>
-                ))}
+              <span className="text-sm font-medium">Your major (or the one you&apos;re leaning toward)</span>
+              {/* alphabetical, searchable, compact: the description shows only for the selected major */}
+              <input className="input mt-1.5" placeholder="Search majors" value={majorQuery} onChange={(e) => setMajorQuery(e.target.value)} />
+              <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
+                {[...majors]
+                  .sort((a, b) => a.name.localeCompare(b.name) || a.degree.localeCompare(b.degree))
+                  .filter((m) => !majorQuery.trim() || `${m.name} ${m.degree}`.toLowerCase().includes(majorQuery.trim().toLowerCase()))
+                  .map((m) => {
+                    const units = m.description.match(/\((\d+) units\)/)?.[1];
+                    return (
+                      <button
+                        key={m.id}
+                        onClick={() => {
+                          set("major", m.id);
+                          if (f.career && !careers.find((c) => c.id === f.career)?.majors.includes(m.id)) set("career", "");
+                        }}
+                        className={`${choice(f.major === m.id)} py-2`}
+                      >
+                        <div className="flex items-baseline justify-between gap-2 text-sm font-medium">
+                          <span>
+                            {m.name} <span className="font-normal text-muted">{m.degree}</span>
+                          </span>
+                          {units && <span className="text-xs font-normal text-muted">{units} units</span>}
+                        </div>
+                      </button>
+                    );
+                  })}
               </div>
+              {majors.find((m) => m.id === f.major) && (
+                <p className="mt-2 text-xs text-muted">
+                  <span className="font-medium text-foreground">{majors.find((m) => m.id === f.major)!.name}:</span> {majors.find((m) => m.id === f.major)!.description}
+                </p>
+              )}
             </div>
             <div className="flex flex-wrap gap-6 text-sm">
               <label className="flex items-center gap-2">
@@ -259,7 +275,7 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
         {step === 1 && (
           <div className="space-y-6">
             <div>
-              <span className="text-sm font-medium">Industry</span>
+              <span className="text-sm font-medium">What field interests you?</span> <span className="text-xs text-muted">(optional)</span>
               <div className="mt-1.5 flex flex-wrap gap-2">
                 {industries.map((ind) => (
                   <button key={ind} className={pill(f.industry === ind)} onClick={() => set("industry", f.industry === ind ? "" : ind)}>
@@ -270,7 +286,7 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
             </div>
             <div>
               <span className="text-sm font-medium">Target career</span>
-              <p className="text-xs text-muted">Matched to your major via the NCES CIP–SOC crosswalk; skills from O*NET and Lightcast taxonomies.</p>
+              <p className="text-xs text-muted">Careers that fit your major, with the skills employers look for.</p>
               <div className="mt-2 grid gap-2 sm:grid-cols-2">
                 {careerOptions.map((c) => (
                   <button
@@ -294,10 +310,10 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
             </div>
             <label className="block">
               <div className="flex justify-between text-sm">
-                <span className="font-medium">Maximum weekly workload</span>
-                <span className="text-muted">{f.targetHours} hours per quarter</span>
+                <span className="font-medium">How busy do you want to be?</span>
+                <span className="text-muted">{f.targetHours} hours a week</span>
               </div>
-              <p className="text-xs text-muted">Total time including class. Around 35 is light, 45 is typical, 55 or more is demanding.</p>
+              <p className="text-xs text-muted">Class time plus homework. 35 is light, 45 is typical, 55+ is intense.</p>
               <input type="range" min={25} max={65} step={1} value={f.targetHours} onChange={(e) => set("targetHours", Number(e.target.value))} className="mt-2 w-full accent-[var(--accent)]" />
             </label>
           </div>
@@ -307,10 +323,8 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
           <div className="space-y-5">
             <div className="rounded-md border border-dashed border-line bg-surface-2 p-5 text-center">
               <UploadIcon className="mx-auto h-5 w-5 text-muted" />
-              <p className="mt-2 text-sm font-medium">Import your courses from a spreadsheet</p>
-              <p className="text-xs text-muted">
-                .xlsx, .xls, or .csv: a four-year planner grid, an Axess or OnCourse export, or your own list. Completed and planned courses are both imported.
-              </p>
+              <p className="mt-2 text-sm font-medium">Have a four-year planner spreadsheet?</p>
+              <p className="text-xs text-muted">Upload it (Excel or CSV) and we&apos;ll fill this in for you.</p>
               <div className="mt-3 flex items-center justify-center gap-3">
                 <label className="btn btn-primary btn-sm">
                   Choose file
@@ -326,14 +340,14 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
             {uploadReview && <ReviewPanel review={uploadReview} setReview={setUploadReview} classYear={f.classYear} setClassYear={(y) => set("classYear", y)} opt={opt} setOpt={setOpt} onApply={applyUpload} hasExisting={taken.length + imported.length > 0} />}
 
             <div>
-              <p className="text-sm font-medium">Add courses individually</p>
+              <p className="text-sm font-medium">Add classes one at a time</p>
               <div className="mt-1.5">
                 <CourseSearch
                   exclude={[...taken, ...imported].map((t) => t.code)}
                   onPick={(c) => setTaken([...taken, { code: c.code, title: c.title, year: f.classYear > 1 ? f.classYear - 1 : 1, quarter: c.terms[0] ?? "Aut" }])}
                 />
               </div>
-              <p className="mt-1 text-xs text-muted">Include courses in progress and any AP or transfer credit you want counted (e.g. MATH 19–21).</p>
+              <p className="mt-1 text-xs text-muted">Add classes you&apos;ve taken or are taking now, plus AP credit (e.g. MATH 19–21).</p>
             </div>
             {taken.length > 0 ? (
               <div>
@@ -356,8 +370,8 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
         {step === 3 && (
           <div className="space-y-4">
             <div>
-              <p className="text-sm font-medium">Courses you want to take at Stanford</p>
-              <p className="text-xs text-muted">The planner treats these as required and schedules around them.</p>
+              <p className="text-sm font-medium">Any classes you want to take?</p>
+              <p className="text-xs text-muted">Save them here and we&apos;ll put them in your plan. You can save more anytime in Browse courses.</p>
             </div>
             <CourseSearch
               exclude={[...f.priorityCourses.map((p) => p.code), ...taken.map((t) => t.code)]}
@@ -381,17 +395,17 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
 
         {step === 4 && (
           <div className="space-y-4">
-            <p className="text-sm text-muted">Review your answers. The plan is built from these.</p>
+            <p className="text-sm text-muted">Look good? We&apos;ll build your plan from this.</p>
             <dl className="divide-y divide-line rounded-md border border-line text-sm">
               <Summary k="Major" v={majors.find((m) => m.id === f.major)?.name ?? "—"} />
               <Summary k="Career" v={careers.find((c) => c.id === f.career)?.title ?? "—"} />
-              <Summary k="Maximum load" v={`${f.targetHours} hours per week`} />
-              <Summary k="Completed and in progress" v={`${taken.length} courses`} />
+              <Summary k="Weekly limit" v={`${f.targetHours} hours a week`} />
+              <Summary k="Courses so far" v={`${taken.length} courses`} />
               {imported.length > 0 && <Summary k="Planned, from your sheet" v={`${imported.length} courses (kept in place)`} />}
-              <Summary k="Priority courses" v={f.priorityCourses.map((p) => p.code).join(", ") || "None"} />
+              <Summary k="Saved courses" v={f.priorityCourses.map((p) => p.code).join(", ") || "None"} />
               <Summary k="Plan length" v={`${f.fiveYear ? 5 : 4} years${f.includeSummer ? ", including summers" : ""}`} />
             </dl>
-            {isEdit && <p className="text-xs text-muted">Rebuilding replaces your planned courses. Completed courses are kept.</p>}
+            {isEdit && <p className="text-xs text-muted">Rebuilding replaces our suggestions; your own and completed courses stay.</p>}
           </div>
         )}
 
@@ -423,11 +437,11 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
                     router.refresh();
                   }}
                 >
-                  Save without rebuilding
+                  Save only
                 </button>
               )}
               <button className="btn btn-primary" disabled={!!busy} onClick={finish}>
-                {isEdit ? "Save and rebuild plan" : "Build my plan"}
+                {isEdit ? "Save & build my plan" : "Build my plan"}
               </button>
             </div>
           )}
@@ -560,6 +574,17 @@ function CourseTable({
   return (
     <div className="max-h-96 overflow-auto rounded-md border border-line">
       <table className="w-full text-sm">
+        <thead className="sticky top-0 bg-surface-2 text-left text-[11px] font-medium text-muted">
+          <tr>
+            <th className="py-1.5 pl-2.5 font-medium">Course</th>
+            <th className="font-medium">Title</th>
+            {showState && <th className="font-medium">Status</th>}
+            <th className="font-medium">Year</th>
+            <th className="font-medium">Quarter</th>
+            <th className="font-medium">Units</th>
+            <th />
+          </tr>
+        </thead>
         <tbody className="divide-y divide-line">
           {view.map(({ r, i }) => {
             const st = rowState(r, classYear);
@@ -598,7 +623,7 @@ function CourseTable({
                     className="input py-1 text-xs"
                     inputMode="numeric"
                     aria-label={`${r.code} units`}
-                    placeholder="u"
+                    placeholder="–"
                     value={r.units ?? ""}
                     onChange={(e) => update(i, { units: e.target.value ? Number(e.target.value) || undefined : undefined })}
                   />

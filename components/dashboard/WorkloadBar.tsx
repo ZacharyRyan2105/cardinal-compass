@@ -1,7 +1,8 @@
 import { LOAD_STYLE } from "@/lib/colors";
 import { workloadLevel } from "@/lib/hours";
 
-export default function WorkloadBar({ hours, target, units }: { hours: number; target: number; units: number }) {
+/** `past`: a completed quarter, shown without a light/heavy judgment. */
+export default function WorkloadBar({ hours, target, units, past = false }: { hours: number; target: number; units: number; past?: boolean }) {
   const level = workloadLevel(hours, target);
   const s = LOAD_STYLE[level];
   const pct = Math.min(100, (hours / (target * 1.3)) * 100);
@@ -12,8 +13,8 @@ export default function WorkloadBar({ hours, target, units }: { hours: number; t
         <div className="absolute inset-y-0 w-px bg-muted/50" style={{ left: `${(1 / 1.3) * 100}%` }} />
       </div>
       <div className="mt-1 flex justify-between text-[11px] text-muted">
-        <span className={level === "overload" ? "font-medium text-bad" : ""}>
-          {hours} h/wk · {s.label}
+        <span className={level === "overload" && !past ? "font-medium text-bad" : ""}>
+          {hours} hrs/week{past ? "" : ` · ${s.label}`}
         </span>
         <span>{units} units</span>
       </div>

@@ -141,7 +141,7 @@ export default function ChatPanel({
           <div className="rounded-md border border-line bg-surface-2 p-3 text-sm">
             <p className="font-medium">Planning assistant</p>
             <p className="mt-1 text-muted">
-              Ask why a course is scheduled where it is, or request a change. The assistant can move, add, swap, and remove courses; every edit is checked against offerings, prerequisites, and your workload limit.
+              Ask me anything about your plan, or tell me what to change. I&apos;ll check every change for you.
             </p>
           </div>
         )}
