@@ -42,6 +42,20 @@ function validSlot(state: PlanState, slot: Slot): string | null {
   return null;
 }
 
+/**
+ * Why courses in `slot` can't be changed, or null if they can: quarters before the current one are completed,
+ * and the current quarter is in progress. Used so the assistant says so on the first request.
+ */
+export function lockedReason(state: PlanState, slot: Slot): string | null {
+  const now = { year: state.profile.classYear, quarter: currentQuarter() };
+  const label = slotLabel(slot);
+  if (sameSlot(slot, now))
+    return `${label} is the current quarter (already in progress), so its courses can't be changed here. Adding or dropping a class this quarter is done in Axess`;
+  if (slotIndex(slot) < slotIndex(now))
+    return `${label} is a completed quarter (the current quarter is ${slotLabel(now)}), so its courses can't be changed. Completed courses are only corrected on the Profile page`;
+  return null;
+}
+
 /** Check a placement; split into hard errors vs. soft (hours) warnings. */
 /** Who is making an edit: the student's own dashboard edits may override the COLLEGE/PWR timing rule (with a warning). */
 export type EditBy = "student" | "assistant";
@@ -100,6 +114,8 @@ function alreadyCoveredNote(state: PlanState, code: string): string | undefined 
  * aren't touched.
  */
 export function lightenQuarter(state: PlanState, slot: Slot): OpResult {
+  const locked = lockedReason(state, slot);
+  if (locked) return { ok: false, message: `${locked}. Offer to lighten an upcoming quarter instead.` };
   const here = state.items.filter((i) => sameSlot(i, slot) && i.status === "planned");
   const before = slotLoad(state.items, slot).hours;
   let best: { code: string; id: string; to: Slot; freed: number } | null = null;
@@ -117,7 +133,7 @@ export function lightenQuarter(state: PlanState, slot: Slot): OpResult {
     const names = here.map((i) => i.courseCode);
     return {
       ok: false,
-      message: `No suggested course in ${slotLabel(slot)} can move to another quarter before graduation without breaking offerings, prerequisites, the 20-unit limit or the hours target${names.length ? ` (tried ${names.join(", ")})` : " (it has no suggested courses; the rest were placed by the student)"}. Use find_courses to look for a lighter replacement to swap in.`,
+      message: `No suggested course in ${slotLabel(slot)} can move to another quarter before graduation without breaking offerings, prerequisites, the 20-unit limit or the hours target${names.length ? ` (tried ${names.join(", ")})` : " (it has no suggested courses; the rest were placed by the student, so only change one they name)"}. Use find_courses to look for a lighter replacement to swap in.`,
     };
   }
   const r = moveCourse(state, best.code, best.to, "assistant", best.id);
@@ -206,8 +222,15 @@ export function removeCourse(state: PlanState, codeIn: string, itemId?: string):
 export function clearCourses(state: PlanState, year: number, quarter?: Quarter, except: string[] = [], onlySuggested = false): OpResult {
   const keep = new Set(except.map(normalizeCode));
   const gone = state.items.filter(
-    (i) => i.status !== "taken" && (!onlySuggested || i.status === "planned") && i.year === year && (!quarter || i.quarter === quarter) && !keep.has(i.courseCode),
+    (i) =>
+      i.status !== "taken" &&
+      !lockedReason(state, i) && // completed / in-progress quarters stay as they are
+      (!onlySuggested || i.status === "planned") &&
+      i.year === year &&
+      (!quarter || i.quarter === quarter) &&
+      !keep.has(i.courseCode),
   );
+  if (!gone.length && quarter && lockedReason(state, { year, quarter })) return { ok: false, message: `${lockedReason(state, { year, quarter })}.` };
   if (!gone.length) return { ok: false, message: `Nothing to remove in ${quarter ? slotLabel({ year, quarter }) : `year ${year}`}${onlySuggested ? " (no suggested courses there)" : ""}.` };
   const ids = new Set(gone.map((i) => i.id));
   state.items = state.items.filter((i) => !ids.has(i.id));

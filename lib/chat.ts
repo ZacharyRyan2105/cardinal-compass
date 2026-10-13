@@ -4,7 +4,7 @@ import { COURSES, getCourse, normalizeCode, searchCourses } from "./catalog";
 import { AiLimitError, startAiAction } from "./aiBudget";
 import { geminiEnabled } from "./gemini";
 import { cleanReply } from "./replyClean";
-import { addCourse, clearCourses, describeDiff, lightenQuarter, moveCourse, removeCourse, setTargetHours, similarCourses, swapCourse, type OpResult, type PlanState } from "./planTools";
+import { addCourse, clearCourses, describeDiff, lightenQuarter, lockedReason, moveCourse, removeCourse, setTargetHours, similarCourses, swapCourse, type OpResult, type PlanState } from "./planTools";
 import type { PlanSnapshot } from "./db";
 import { currentQuarter, gradYear, slotLoad } from "./planner";
 import { courseStates, degreeProgress } from "./progress";
@@ -159,6 +159,16 @@ function guardEarlyOnly(state: PlanState, code: string, year: number | undefined
   return { ok: false, message: `Not added: ${name} courses are for frosh and sophomore year, and this student's ${name} requirement is already met. Don't try another ${name} course; explain this and offer a non-${name} course that covers the same WAYS (use find_courses).` };
 }
 
+/** The assistant may not change a course in a completed or in-progress quarter: say so on the first request. */
+function guardLocked(state: PlanState, code: string): OpResult | null {
+  const c = normalizeCode(code);
+  const items = state.items.filter((i) => i.courseCode === c);
+  if (!items.length) return null;
+  const reasons = items.map((i) => lockedReason(state, i));
+  if (reasons.some((r) => !r)) return null; // a planned copy (repeatable course) can still change
+  return { ok: false, message: `${c} can't be changed: ${reasons[0]}. Don't offer replacements for it; offer to adjust an upcoming quarter instead.` };
+}
+
 /** New units and hours of every quarter whose courses changed, so replies never reuse stale numbers. */
 function loadsNote(before: PlanItem[], after: PlanItem[]): string {
   const where = (i: PlanItem) => `${i.year}-${i.quarter}`;
@@ -181,7 +191,7 @@ async function runTool(state: PlanState, name: string, args: any, ctx: ToolCtx):
   const before = state.items.map((i) => ({ ...i }));
   switch (name) {
     case "move_course":
-      op = guardPinned(state, args.code, ctx, "moved") ?? (slot ? moveCourse(state, args.code, slot) : { ok: false, message: "move_course needs year and quarter" });
+      op = guardLocked(state, args.code) ?? guardPinned(state, args.code, ctx, "moved") ?? (slot ? moveCourse(state, args.code, slot) : { ok: false, message: "move_course needs year and quarter" });
       break;
     case "lighten_quarter":
       op = slot ? lightenQuarter(state, slot) : { ok: false, message: "lighten_quarter needs year and quarter" };
@@ -190,10 +200,11 @@ async function runTool(state: PlanState, name: string, args: any, ctx: ToolCtx):
       op = guardEarlyOnly(state, args.code, slot?.year) ?? addCourse(state, args.code, slot, args.rationale);
       break;
     case "remove_course":
-      op = guardPinned(state, args.code, ctx, "removed") ?? guardRequirements(state, args.code, ctx) ?? removeCourse(state, args.code);
+      op = guardLocked(state, args.code) ?? guardPinned(state, args.code, ctx, "removed") ?? guardRequirements(state, args.code, ctx) ?? removeCourse(state, args.code);
       break;
     case "swap_course":
       op =
+        guardLocked(state, args.old_code) ??
         guardPinned(state, args.old_code, ctx, "swapped") ??
         guardEarlyOnly(state, args.new_code, state.items.find((i) => i.courseCode === normalizeCode(String(args.old_code)))?.year) ??
         swapCourse(state, args.old_code, args.new_code, args.rationale);
@@ -305,7 +316,9 @@ export function chatContext(state: PlanState): string {
       const here = items.filter((i) => i.year === y && i.quarter === q);
       if (!here.length) continue;
       const load = slotLoad(items, { year: y, quarter: q });
-      quarters.push(`  Y${y} ${q} (${YEAR_NAMES[y - 1]} ${q}) [${load.units}u, ${load.hours}h/wk]: ${here.map((i) => `${i.courseCode} [${tag(i.courseCode)}]`).join(", ")}`);
+      const lock = lockedReason(state, { year: y, quarter: q });
+      const phase = !lock ? "upcoming" : lock.includes("in progress") ? "IN PROGRESS, can't change" : "COMPLETED, can't change";
+      quarters.push(`  Y${y} ${q} (${YEAR_NAMES[y - 1]} ${q}, ${phase}) [${load.units}u, ${load.hours}h/wk]: ${here.map((i) => `${i.courseCode} [${tag(i.courseCode)}]`).join(", ")}`);
     }
   const reqLine = (s: (typeof report.major)[number]) => {
     const done = prog.doneReqIds.includes(s.requirement.id);
@@ -316,7 +329,8 @@ export function chatContext(state: PlanState): string {
   const prereqOf = prereqStatusFor(state);
   const titles = items.map((i) => {
     const c = getCourse(i.courseCode);
-    return c ? courseLine(c, prereqOf) : `${i.courseCode} | custom course (not in the catalog) | ${i.units ?? "?"}u`;
+    const where = `in your plan: ${YEAR_NAMES[i.year - 1]} ${i.quarter} (${tag(i.courseCode)})`;
+    return c ? `${courseLine(c, prereqOf)} | ${where}` : `${i.courseCode} | custom course (not in the catalog) | ${i.units ?? "?"}u | ${where}`;
   });
   return [
     "STUDENT PROFILE:",
