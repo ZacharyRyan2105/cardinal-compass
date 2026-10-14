@@ -1,5 +1,5 @@
 {
- "_about": "Major-to-career mapping in the style of the NCES CIP-SOC crosswalk (majors -> SOC occupations) with O*NET/Lightcast-style key skills. Static, hand-curated for the prototype; a production version would query the O*NET Web Services and Lightcast Skills APIs.",
+ "_about": "Major-to-career mapping modeled on the NCES CIP 2020 to O*NET-SOC 2019 crosswalk (majors -> occupations), with key skills drawn from O*NET skill/technology profiles and expressed in the course catalog's skill vocabulary (Lightcast-style names). Hand-curated for the prototype; a production version would query the O*NET Web Services and Lightcast Skills APIs.",
  "cip": {
   "cs": "11.0701 Computer Science",
   "mse": "14.3701 Operations Research",
@@ -21,13 +21,18 @@
   "math": "27.0101 Mathematics, General"
  },
  "industries": [
-  "Entrepreneurship",
-  "Finance & Consulting",
-  "Hardware & Robotics",
-  "Healthcare & Biotech",
-  "Policy & Research",
+  "Tech & Software",
   "Product & Design",
-  "Tech & Software"
+  "Finance & Consulting",
+  "Healthcare & Biotech",
+  "Hardware & Robotics",
+  "Entrepreneurship",
+  "Policy & Research",
+  "Law & Government",
+  "Education & Nonprofit",
+  "Media & Communications",
+  "Energy & Environment",
+  "Science & Academia"
  ],
  "careers": [
   {
@@ -45,7 +50,6 @@
     "math"
    ],
    "skills": [
-    "Data structures",
     "Algorithms",
     "Systems programming",
     "Software engineering",
@@ -201,9 +205,9 @@
     "ee"
    ],
    "skills": [
-    "Problem structuring",
+    "Problem solving",
     "Data analysis",
-    "Spreadsheets",
+    "Case analysis",
     "Communication",
     "Presentation",
     "Finance",
@@ -238,7 +242,7 @@
     "Financial modeling",
     "Accounting",
     "Valuation",
-    "Spreadsheets",
+    "Negotiation",
     "Finance",
     "Communication"
    ],
@@ -299,7 +303,7 @@
     "Optimization",
     "Stochastic modeling",
     "Python",
-    "Spreadsheets",
+    "Mathematical modeling",
     "Data analysis",
     "Queueing"
    ],
@@ -326,7 +330,7 @@
     "Econometrics",
     "Causal inference",
     "Stata/R",
-    "Economic reasoning",
+    "Microeconomics",
     "Writing",
     "Research methods"
    ],
@@ -357,7 +361,7 @@
     "Policy analysis",
     "Writing",
     "Statistics",
-    "Economic reasoning",
+    "Microeconomics",
     "Public speaking"
    ],
    "courses": [
@@ -415,7 +419,7 @@
    ],
    "skills": [
     "Dynamic systems",
-    "Controls",
+    "Control",
     "C++",
     "Python",
     "Embedded systems",
@@ -620,7 +624,7 @@
    "id": "labsci",
    "title": "Research Scientist (Lab)",
    "soc": "19-1042",
-   "industry": "Healthcare & Biotech",
+   "industry": "Science & Academia",
    "majors": [
     "bio",
     "bioe",
@@ -648,7 +652,7 @@
    "id": "law",
    "title": "Lawyer (pre-law)",
    "soc": "23-1011",
-   "industry": "Policy & Research",
+   "industry": "Law & Government",
    "majors": [
     "polisci",
     "ir",
@@ -677,7 +681,7 @@
    "id": "writer",
    "title": "Journalist / Writer",
    "soc": "27-3023",
-   "industry": "Product & Design",
+   "industry": "Media & Communications",
    "majors": [
     "english",
     "polisci",
@@ -730,7 +734,7 @@
    "id": "marketing",
    "title": "Marketing / Communications Specialist",
    "soc": "13-1161",
-   "industry": "Product & Design",
+   "industry": "Media & Communications",
    "majors": [
     "english",
     "psych",
@@ -750,7 +754,7 @@
    ],
    "courses": [
     "COMM 1",
-    "PSYCH 70",
+    "PSYCH 1",
     "ENGLISH 90",
     "STATS 60",
     "DESIGN 1"
@@ -761,7 +765,7 @@
    "id": "teacher",
    "title": "Teacher / Educator",
    "soc": "25-2031",
-   "industry": "Policy & Research",
+   "industry": "Education & Nonprofit",
    "majors": [
     "english",
     "math",
@@ -790,7 +794,7 @@
    "id": "diplomat",
    "title": "Foreign Service Officer / Diplomat",
    "soc": "11-9199",
-   "industry": "Policy & Research",
+   "industry": "Law & Government",
    "majors": [
     "ir",
     "polisci",
@@ -845,7 +849,7 @@
    "id": "envsci",
    "title": "Environmental Scientist",
    "soc": "19-2041",
-   "industry": "Policy & Research",
+   "industry": "Energy & Environment",
    "majors": [
     "bio",
     "bioe",
@@ -920,6 +924,848 @@
     "ECON 102B"
    ],
    "timing": "Insurance and consulting actuarial internships recruit in fall; passing exam P (probability) by junior year makes you competitive."
+  },
+  {
+   "id": "dataeng",
+   "title": "Data Engineer",
+   "soc": "15-1243",
+   "industry": "Tech & Software",
+   "majors": [
+    "cs",
+    "datasci",
+    "mse",
+    "symsys",
+    "math",
+    "ee"
+   ],
+   "skills": [
+    "SQL",
+    "Python",
+    "Algorithms",
+    "Software engineering",
+    "Data analysis"
+   ],
+   "courses": [
+    "CS 106B",
+    "CS 145",
+    "CS 107",
+    "DATASCI 112",
+    "CS 111"
+   ],
+   "timing": "Data-engineering internships recruit with software roles, August to October. Have a databases course (CS 145) and systems programming done by junior fall."
+  },
+  {
+   "id": "security",
+   "title": "Cybersecurity Analyst",
+   "soc": "15-1212",
+   "industry": "Tech & Software",
+   "majors": [
+    "cs",
+    "ee",
+    "symsys",
+    "math",
+    "ir",
+    "polisci"
+   ],
+   "skills": [
+    "Cryptography",
+    "Networking",
+    "Systems programming",
+    "Algorithms",
+    "Policy analysis"
+   ],
+   "courses": [
+    "CS 106B",
+    "CS 107",
+    "CS 155",
+    "CS 144",
+    "INTNLREL 140A"
+   ],
+   "timing": "Security internships at tech firms and agencies recruit in early fall; government roles need about 9 months for clearances, so apply by junior fall."
+  },
+  {
+   "id": "airesearch",
+   "title": "AI Research Scientist",
+   "soc": "15-1221",
+   "industry": "Tech & Software",
+   "majors": [
+    "cs",
+    "symsys",
+    "math",
+    "datasci",
+    "ee"
+   ],
+   "skills": [
+    "Machine learning",
+    "Deep learning",
+    "Linear algebra",
+    "Probability",
+    "Research methods"
+   ],
+   "courses": [
+    "CS 229",
+    "CS 221",
+    "CS 224N",
+    "MATH 104",
+    "CS 109"
+   ],
+   "timing": "Research internships favor students with a published or in-progress project; join a lab by sophomore year and aim for a CURIS summer before junior year."
+  },
+  {
+   "id": "salesEng",
+   "title": "Sales / Solutions Engineer",
+   "soc": "41-9031",
+   "industry": "Tech & Software",
+   "majors": [
+    "cs",
+    "ee",
+    "mse",
+    "symsys",
+    "datasci",
+    "me",
+    "design"
+   ],
+   "skills": [
+    "Communication",
+    "Public speaking",
+    "Software engineering",
+    "Negotiation",
+    "Problem solving"
+   ],
+   "courses": [
+    "CS 106B",
+    "MS&E 178",
+    "CS 147",
+    "COMM 1"
+   ],
+   "timing": "Solutions and sales-engineering programs recruit in fall alongside product roles; a technical core plus a communication-heavy course makes a strong profile."
+  },
+  {
+   "id": "industrialdes",
+   "title": "Industrial Designer",
+   "soc": "27-1021",
+   "industry": "Product & Design",
+   "majors": [
+    "design",
+    "me",
+    "bioe",
+    "symsys"
+   ],
+   "skills": [
+    "Design",
+    "Prototyping",
+    "CAD",
+    "Sketching",
+    "User research"
+   ],
+   "courses": [
+    "DESIGN 1",
+    "ME 102",
+    "ME 103",
+    "DESIGN 11",
+    "DESIGN 121"
+   ],
+   "timing": "Design studios hire from portfolios; build two or three finished projects by junior winter and apply to internships in January to March."
+  },
+  {
+   "id": "tpm",
+   "title": "Technical Program Manager",
+   "soc": "11-3021",
+   "industry": "Product & Design",
+   "majors": [
+    "cs",
+    "mse",
+    "ee",
+    "me",
+    "symsys",
+    "datasci",
+    "bioe"
+   ],
+   "skills": [
+    "Project management",
+    "Leadership",
+    "Communication",
+    "Software engineering",
+    "Data analysis"
+   ],
+   "courses": [
+    "MS&E 180",
+    "CS 106B",
+    "MS&E 178",
+    "CS 147"
+   ],
+   "timing": "TPM roles usually follow an engineering or PM internship; rotational programs recruit in senior fall."
+  },
+  {
+   "id": "gamedes",
+   "title": "Game Designer",
+   "soc": "27-1029",
+   "industry": "Product & Design",
+   "majors": [
+    "cs",
+    "symsys",
+    "design",
+    "english"
+   ],
+   "skills": [
+    "Game design",
+    "Design",
+    "Prototyping",
+    "Writing",
+    "Software engineering"
+   ],
+   "courses": [
+    "CS 147",
+    "CS 106B",
+    "SYMSYS 195G",
+    "ENGLISH 90"
+   ],
+   "timing": "Studios hire from playable portfolios; ship small games in a class or game jam and apply to summer internships from October to January."
+  },
+  {
+   "id": "finanalyst",
+   "title": "Financial Analyst",
+   "soc": "13-2051",
+   "industry": "Finance & Consulting",
+   "majors": [
+    "econ",
+    "econbs",
+    "mse",
+    "math",
+    "datasci",
+    "publpol"
+   ],
+   "skills": [
+    "Finance",
+    "Financial modeling",
+    "Accounting",
+    "Statistics",
+    "Communication"
+   ],
+   "courses": [
+    "ECON 140",
+    "MS&E 140",
+    "ECON 102A",
+    "STATS 60"
+   ],
+   "timing": "Corporate-finance and asset-management internships recruit in junior fall, a little after banking; take accounting and a finance course first."
+  },
+  {
+   "id": "bme",
+   "title": "Biomedical Engineer",
+   "soc": "17-2031",
+   "industry": "Healthcare & Biotech",
+   "majors": [
+    "bioe",
+    "me",
+    "ee",
+    "bio",
+    "humbio"
+   ],
+   "skills": [
+    "Design",
+    "Prototyping",
+    "Physiology",
+    "MATLAB",
+    "Research methods"
+   ],
+   "courses": [
+    "BIOE 80",
+    "BIOE 101",
+    "BIOE 123",
+    "ME 102",
+    "BIO 84"
+   ],
+   "timing": "Medical-device internships recruit in winter for the summer; Biodesign and lab projects carry weight, so start one by sophomore year."
+  },
+  {
+   "id": "geneticcounsel",
+   "title": "Genetic Counselor",
+   "soc": "29-9092",
+   "industry": "Healthcare & Biotech",
+   "majors": [
+    "bio",
+    "humbio",
+    "psych",
+    "bioe"
+   ],
+   "skills": [
+    "Genetics",
+    "Communication",
+    "Ethics",
+    "Statistics",
+    "Psychology"
+   ],
+   "courses": [
+    "BIO 82",
+    "BIO 83",
+    "PSYCH 1",
+    "STATS 60",
+    "HUMBIO 2A"
+   ],
+   "timing": "Genetic counseling needs a master's degree; shadow counselors and volunteer on a crisis line during junior year, then apply in senior fall."
+  },
+  {
+   "id": "clinpsych",
+   "title": "Clinical Psychologist",
+   "soc": "19-3033",
+   "industry": "Healthcare & Biotech",
+   "majors": [
+    "psych",
+    "humbio",
+    "bio",
+    "symsys"
+   ],
+   "skills": [
+    "Clinical psychology",
+    "Research methods",
+    "Statistics",
+    "Ethics",
+    "Communication"
+   ],
+   "courses": [
+    "PSYCH 1",
+    "PSYCH 10",
+    "PSYCH 60",
+    "PSYCH 50"
+   ],
+   "timing": "Clinical PhD programs want 1 to 2 years of research; join a psychology lab by sophomore year and plan a research job before applying."
+  },
+  {
+   "id": "healthadmin",
+   "title": "Healthcare Administrator",
+   "soc": "11-9111",
+   "industry": "Healthcare & Biotech",
+   "majors": [
+    "humbio",
+    "publpol",
+    "econ",
+    "econbs",
+    "mse",
+    "bio",
+    "psych"
+   ],
+   "skills": [
+    "Health policy",
+    "Leadership",
+    "Finance",
+    "Data analysis",
+    "Public health"
+   ],
+   "courses": [
+    "HUMBIO 4B",
+    "ECON 1",
+    "PUBLPOL 101",
+    "STATS 60"
+   ],
+   "timing": "Hospital and health-system internships recruit in winter; a health-policy course and some clinical volunteering help."
+  },
+  {
+   "id": "electeng",
+   "title": "Electrical Engineer",
+   "soc": "17-2071",
+   "industry": "Hardware & Robotics",
+   "majors": [
+    "ee",
+    "me",
+    "cs",
+    "bioe"
+   ],
+   "skills": [
+    "Circuits",
+    "Signal processing",
+    "MATLAB",
+    "Embedded systems",
+    "Design"
+   ],
+   "courses": [
+    "EE 101A",
+    "EE 102A",
+    "EE 108",
+    "ENGR 40M",
+    "PHYSICS 43"
+   ],
+   "timing": "Hardware and power-systems internships recruit August to October; finish EE 101A and a lab course by junior fall."
+  },
+  {
+   "id": "aero",
+   "title": "Aerospace Engineer",
+   "soc": "17-2011",
+   "industry": "Hardware & Robotics",
+   "majors": [
+    "me",
+    "ee",
+    "math",
+    "bioe"
+   ],
+   "skills": [
+    "Fluid mechanics",
+    "Control",
+    "CAD",
+    "MATLAB",
+    "Thermodynamics"
+   ],
+   "courses": [
+    "AA 100",
+    "AA 102",
+    "ME 131",
+    "ME 70",
+    "MATH 53"
+   ],
+   "timing": "Aerospace firms recruit in early fall and many roles need US citizenship; a student project team (rockets, drones) is the strongest signal."
+  },
+  {
+   "id": "vc",
+   "title": "Venture Capital Analyst",
+   "soc": "13-2099",
+   "industry": "Entrepreneurship",
+   "majors": [
+    "econ",
+    "econbs",
+    "mse",
+    "cs",
+    "symsys",
+    "datasci",
+    "publpol"
+   ],
+   "skills": [
+    "Finance",
+    "Entrepreneurship",
+    "Market analysis",
+    "Communication",
+    "Data analysis"
+   ],
+   "courses": [
+    "MS&E 178",
+    "ECON 140",
+    "MS&E 140",
+    "MS&E 270"
+   ],
+   "timing": "VC roles recruit informally; most analysts come from banking, consulting or startups. Join a student venture fund and network from sophomore year."
+  },
+  {
+   "id": "urbanplanner",
+   "title": "Urban Planner",
+   "soc": "19-3051",
+   "industry": "Law & Government",
+   "majors": [
+    "publpol",
+    "polisci",
+    "econ",
+    "humbio",
+    "design"
+   ],
+   "skills": [
+    "Urban studies",
+    "Policy analysis",
+    "GIS",
+    "Data analysis",
+    "Writing"
+   ],
+   "courses": [
+    "URBANST 110",
+    "PUBLPOL 101",
+    "ECON 1",
+    "STATS 60"
+   ],
+   "timing": "City-government and planning-firm internships post in winter for the summer; most planners later earn a master's degree."
+  },
+  {
+   "id": "legislative",
+   "title": "Legislative Staffer",
+   "soc": "19-3094",
+   "industry": "Law & Government",
+   "majors": [
+    "polisci",
+    "publpol",
+    "ir",
+    "english",
+    "econ",
+    "psych"
+   ],
+   "skills": [
+    "Policy analysis",
+    "Writing",
+    "Public speaking",
+    "Research methods",
+    "Negotiation"
+   ],
+   "courses": [
+    "POLISCI 1",
+    "PUBLPOL 101",
+    "POLISCI 102",
+    "ENGLISH 160"
+   ],
+   "timing": "Congressional and state-legislature internships open in fall and winter; the Stanford in Government fellowships and the Washington program (BOSP) are the usual entry points."
+  },
+  {
+   "id": "intel",
+   "title": "Intelligence Analyst",
+   "soc": "13-1199",
+   "industry": "Law & Government",
+   "majors": [
+    "ir",
+    "polisci",
+    "publpol",
+    "cs",
+    "symsys",
+    "math"
+   ],
+   "skills": [
+    "International security",
+    "Data analysis",
+    "Writing",
+    "Research methods",
+    "Policy analysis"
+   ],
+   "courses": [
+    "INTNLREL 101",
+    "INTNLREL 140A",
+    "POLISCI 150A",
+    "STATS 60"
+   ],
+   "timing": "Agencies recruit in junior fall and clearances take 6 to 12 months; apply early and keep a foreign language past second year."
+  },
+  {
+   "id": "nonprofit",
+   "title": "Nonprofit Program Manager",
+   "soc": "11-9151",
+   "industry": "Education & Nonprofit",
+   "majors": [
+    "publpol",
+    "humbio",
+    "psych",
+    "polisci",
+    "english",
+    "ir",
+    "bio"
+   ],
+   "skills": [
+    "Project management",
+    "Leadership",
+    "Writing",
+    "Data analysis",
+    "Public speaking"
+   ],
+   "courses": [
+    "PUBLPOL 101",
+    "PSYCH 1",
+    "STATS 60",
+    "ENGLISH 160"
+   ],
+   "timing": "Nonprofits hire year-round; the Haas Center's summer fellowships (applications in winter) are the most common way in."
+  },
+  {
+   "id": "instructional",
+   "title": "Instructional Designer",
+   "soc": "25-9031",
+   "industry": "Education & Nonprofit",
+   "majors": [
+    "psych",
+    "symsys",
+    "english",
+    "design",
+    "cs"
+   ],
+   "skills": [
+    "Curriculum design",
+    "Teaching",
+    "Design",
+    "Writing",
+    "User research"
+   ],
+   "courses": [
+    "EDUC 101",
+    "PSYCH 60",
+    "CS 147",
+    "DESIGN 1"
+   ],
+   "timing": "Edtech and learning-design roles recruit in spring; build a portfolio with one course module or learning tool you designed."
+  },
+  {
+   "id": "editor",
+   "title": "Editor / Publishing",
+   "soc": "27-3041",
+   "industry": "Media & Communications",
+   "majors": [
+    "english",
+    "polisci",
+    "ir",
+    "psych",
+    "publpol"
+   ],
+   "skills": [
+    "Editing",
+    "Writing",
+    "Research methods",
+    "Communication"
+   ],
+   "courses": [
+    "ENGLISH 90",
+    "ENGLISH 160",
+    "ENGLISH 11A",
+    "COMM 104W"
+   ],
+   "timing": "Publishing houses and magazines run summer internships that post in winter; editing a campus publication is the strongest credential."
+  },
+  {
+   "id": "pr",
+   "title": "Public Relations Specialist",
+   "soc": "27-3031",
+   "industry": "Media & Communications",
+   "majors": [
+    "english",
+    "polisci",
+    "psych",
+    "publpol",
+    "ir",
+    "design"
+   ],
+   "skills": [
+    "Communication",
+    "Public speaking",
+    "Writing",
+    "Media analysis",
+    "Negotiation"
+   ],
+   "courses": [
+    "COMM 1",
+    "ENGLISH 90",
+    "PSYCH 1",
+    "COMM 104W"
+   ],
+   "timing": "Agency and in-house comms internships recruit in winter and spring; collect writing samples from a campus outlet or a press office."
+  },
+  {
+   "id": "producer",
+   "title": "Film / Media Producer",
+   "soc": "27-2012",
+   "industry": "Media & Communications",
+   "majors": [
+    "english",
+    "design",
+    "symsys",
+    "polisci"
+   ],
+   "skills": [
+    "Video editing",
+    "Film analysis",
+    "Project management",
+    "Writing",
+    "Communication"
+   ],
+   "courses": [
+    "ENGLISH 90",
+    "COMM 1",
+    "DESIGN 1",
+    "FILMEDIA 4"
+   ],
+   "timing": "Studios and networks recruit summer interns from January to March; a short film or podcast you produced matters more than coursework."
+  },
+  {
+   "id": "sustainconsult",
+   "title": "Sustainability Consultant",
+   "soc": "13-1199",
+   "industry": "Energy & Environment",
+   "majors": [
+    "publpol",
+    "econ",
+    "econbs",
+    "mse",
+    "bio",
+    "humbio",
+    "ee",
+    "me"
+   ],
+   "skills": [
+    "Sustainability",
+    "Energy policy",
+    "Data analysis",
+    "Communication",
+    "Finance"
+   ],
+   "courses": [
+    "EARTHSYS 10",
+    "ECON 1",
+    "CEE 70",
+    "STATS 60"
+   ],
+   "timing": "Sustainability practices at consulting firms recruit with general consulting in junior fall; climate startups hire in spring."
+  },
+  {
+   "id": "energyeng",
+   "title": "Energy Engineer",
+   "soc": "17-2199",
+   "industry": "Energy & Environment",
+   "majors": [
+    "ee",
+    "me",
+    "bioe",
+    "mse"
+   ],
+   "skills": [
+    "Energy systems",
+    "Thermodynamics",
+    "MATLAB",
+    "Circuits",
+    "Data analysis"
+   ],
+   "courses": [
+    "EE 101A",
+    "ME 70",
+    "CEE 176A",
+    "PHYSICS 43"
+   ],
+   "timing": "Utilities, national labs and clean-energy firms recruit in fall; a power-systems or energy course and a project team help."
+  },
+  {
+   "id": "climatedata",
+   "title": "Climate Data Analyst",
+   "soc": "19-2099",
+   "industry": "Energy & Environment",
+   "majors": [
+    "datasci",
+    "math",
+    "bio",
+    "publpol",
+    "econbs",
+    "cs",
+    "ee"
+   ],
+   "skills": [
+    "Climate science",
+    "Python",
+    "Statistics",
+    "Data analysis",
+    "GIS"
+   ],
+   "courses": [
+    "DATASCI 112",
+    "STATS 60",
+    "EARTHSYS 10",
+    "CS 106A"
+   ],
+   "timing": "Climate-tech and research-group internships post in winter; a data project on climate or energy data makes a strong portfolio piece."
+  },
+  {
+   "id": "professor",
+   "title": "Professor / Academic Researcher",
+   "soc": "25-1199",
+   "industry": "Science & Academia",
+   "majors": [
+    "math",
+    "english",
+    "psych",
+    "bio",
+    "econ",
+    "econbs",
+    "polisci",
+    "ir",
+    "symsys",
+    "cs",
+    "ee",
+    "bioe"
+   ],
+   "skills": [
+    "Research methods",
+    "Writing",
+    "Teaching",
+    "Public speaking",
+    "Statistics"
+   ],
+   "courses": [
+    "PSYCH 10",
+    "ENGLISH 160",
+    "STATS 60",
+    "MATH 56"
+   ],
+   "timing": "PhD programs want a senior thesis or substantial research; start with a faculty mentor by junior year and apply in senior fall."
+  },
+  {
+   "id": "statistician",
+   "title": "Statistician",
+   "soc": "15-2041",
+   "industry": "Science & Academia",
+   "majors": [
+    "math",
+    "datasci",
+    "econbs",
+    "psych",
+    "bio",
+    "mse",
+    "cs"
+   ],
+   "skills": [
+    "Statistics",
+    "Probability",
+    "Regression",
+    "Python",
+    "Research methods"
+   ],
+   "courses": [
+    "STATS 117",
+    "STATS 118",
+    "STATS 203",
+    "DATASCI 112"
+   ],
+   "timing": "Statistician roles at agencies, pharma and tech recruit in fall; many need a master's, so consider the Statistics coterm or MS."
+  },
+  {
+   "id": "researchpsych",
+   "title": "Research Psychologist",
+   "soc": "19-3039",
+   "industry": "Science & Academia",
+   "majors": [
+    "psych",
+    "symsys",
+    "humbio",
+    "bio"
+   ],
+   "skills": [
+    "Research methods",
+    "Statistics",
+    "Cognitive psychology",
+    "Writing",
+    "Data analysis"
+   ],
+   "courses": [
+    "PSYCH 1",
+    "PSYCH 10",
+    "PSYCH 50",
+    "PSYCH 60"
+   ],
+   "timing": "Research-assistant jobs and PhD applications hinge on lab experience; join a lab by sophomore year and present a poster before senior fall."
+  },
+  {
+   "id": "opsmgr",
+   "title": "Business Operations Manager",
+   "soc": "11-1021",
+   "industry": "Entrepreneurship",
+   "majors": [
+    "mse",
+    "econ",
+    "econbs",
+    "publpol",
+    "psych",
+    "humbio",
+    "design",
+    "english",
+    "polisci"
+   ],
+   "skills": [
+    "Project management",
+    "Leadership",
+    "Data analysis",
+    "Negotiation",
+    "Communication"
+   ],
+   "courses": [
+    "MS&E 180",
+    "MS&E 178",
+    "ECON 1",
+    "STATS 60"
+   ],
+   "timing": "Startup operations and chief-of-staff roles hire year-round, often from consulting or an early-stage internship; Stanford's startup career fairs run in fall and winter."
   }
  ]
 }

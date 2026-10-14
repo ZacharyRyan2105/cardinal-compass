@@ -73,3 +73,29 @@ export function careerPageData(profile: Profile, items: PlanItem[]) {
     others,
   };
 }
+
+let majorFitCache: Map<string, number> | null = null;
+/**
+ * How well a career fits a major, 0-1: half the share of the career's key skills taught by the major's required
+ * courses, half the share of its signature courses in the major's departments. Sorts careers in onboarding (cached).
+ */
+export function majorCareerFit(careerId: string, majorId: string): number {
+  if (!majorFitCache) {
+    majorFitCache = new Map();
+    for (const m of MAJOR_MAP.values()) {
+      const skills = m.requirements.flatMap((r) => (r.options ?? []).map((o) => getCourse(o)?.skills ?? []).flat());
+      const subjects = new Set(m.requirements.flatMap((r) => [...(r.subjects ?? []), ...(r.options ?? []).map((o) => o.slice(0, o.lastIndexOf(" ")))]));
+      for (const c of CAREERS) {
+        const skillShare = c.skills.length ? c.skills.filter((sk) => skills.some((s) => skillMatches(s, sk))).length / c.skills.length : 0;
+        // generic skills (writing, research methods) match almost any major, so also weigh how many of the
+        // career's signature courses come from the major's own departments
+        const courseShare = c.courses.length ? c.courses.filter((code) => subjects.has(code.slice(0, code.lastIndexOf(" ")))).length / c.courses.length : 0;
+        // careers list their main majors first, so earlier in the list counts a little more
+        const idx = c.majors.indexOf(m.id);
+        const listed = idx < 0 ? 0 : 1 - idx / c.majors.length;
+        majorFitCache.set(`${c.id}|${m.id}`, 0.4 * skillShare + 0.4 * courseShare + 0.2 * listed);
+      }
+    }
+  }
+  return majorFitCache.get(`${careerId}|${majorId}`) ?? 0;
+}

@@ -66,6 +66,7 @@ const CASES: Case[] = [
   { id: "E5", msg: "Can you help me make my fall of year 2 lighter" },
   { id: "E6", msg: "Swap GERMAN 97 for CS 7" },
   { id: "E7", msg: "Move ECON 101 to senior winter" },
+  { id: "E8", msg: "What careers could I go into with my major, and which classes should I take for them?", student: { major: "english", classYear: 2, career: "editor", fiveYear: false } },
   { id: "E3", msg: "What are the core courses for my major, and when should I take PSYCH 1?", student: { major: "psych", classYear: 1, career: "uxr", fiveYear: false } },
 ];
 

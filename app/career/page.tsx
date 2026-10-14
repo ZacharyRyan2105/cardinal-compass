@@ -151,7 +151,7 @@ export default async function CareerPage() {
                     <h2 className="font-semibold">Fit With Other Careers</h2>
                     <p className="text-xs text-muted">Share of each career&apos;s key skills your plan covers.</p>
                     <div className="mt-3 space-y-2.5">
-                      {d.others.map((o) => (
+                      {d.others.slice(0, 10).map((o) => (
                         <div key={o.id}>
                           <div className="flex justify-between text-sm">
                             <span>{o.title}</span>
@@ -162,6 +162,27 @@ export default async function CareerPage() {
                           </div>
                         </div>
                       ))}
+                      {d.others.length > 10 && (
+                        <details className="group">
+                          <summary className="cursor-pointer list-none text-xs font-medium text-accent-text hover:underline">
+                            <span className="group-open:hidden">Show all {d.others.length}</span>
+                            <span className="hidden group-open:inline">Show fewer</span>
+                          </summary>
+                          <div className="mt-2.5 space-y-2.5">
+                            {d.others.slice(10).map((o) => (
+                        <div key={o.id}>
+                          <div className="flex justify-between text-sm">
+                            <span>{o.title}</span>
+                            <span className="text-muted">{Math.round(o.coverage * 100)}%</span>
+                          </div>
+                          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-2">
+                            <div className="h-full rounded-full bg-foreground/40" style={{ width: `${o.coverage * 100}%` }} />
+                          </div>
+                        </div>
+                            ))}
+                          </div>
+                        </details>
+                      )}
                     </div>
                   </section>
                 )}

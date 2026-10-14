@@ -1,6 +1,7 @@
 import "server-only";
 import { FunctionCallingConfigMode, type Content, type FunctionCall, type FunctionDeclaration, type Part } from "@google/genai";
-import { COURSES, getCourse, normalizeCode, searchCourses } from "./catalog";
+import { CAREERS, COURSES, getCourse, normalizeCode, searchCourses } from "./catalog";
+import { majorCareerFit } from "./careerFit";
 import { AiLimitError, startAiAction } from "./aiBudget";
 import { geminiEnabled } from "./gemini";
 import { cleanReply } from "./replyClean";
@@ -296,6 +297,18 @@ function prereqStatusFor(state: PlanState): (code: string) => string {
   };
 }
 
+/** Careers that fit the student's major (best first), each with its signature courses and their real titles. */
+function careersBlock(profile: PlanState["profile"]): string {
+  const list = CAREERS.filter((c) => c.majors.includes(profile.major))
+    .sort((a, b) => majorCareerFit(b.id, profile.major) - majorCareerFit(a.id, profile.major))
+    .slice(0, 8);
+  if (!list.length) return "";
+  return [
+    "CAREERS FOR THIS MAJOR (best fit first; when asked about career options, name several of these, and only recommend the courses listed, with these exact titles):",
+    ...list.map((c) => `  ${c.title} [${c.industry}]: ${c.courses.map((code) => `${code} (${getCourse(code)?.title ?? "?"})`).join("; ")}`),
+  ].join("\n");
+}
+
 export function chatContext(state: PlanState): string {
   const { profile, items } = state;
   const states = courseStates(profile, items);
@@ -363,6 +376,8 @@ export function chatContext(state: PlanState): string {
       const left = [...report.major, ...report.general].filter((s) => !prog.doneReqIds.includes(s.requirement.id));
       return `NOT YET DONE (${left.length}; this is the full list when asked what's left): ${left.map((s) => s.requirement.label).join("; ") || "none"}`;
     })(),
+    "",
+    careersBlock(profile),
     "",
     "COURSES IN THE PLAN (use these exact titles and facts; don't describe a course beyond this data):",
     ...titles,

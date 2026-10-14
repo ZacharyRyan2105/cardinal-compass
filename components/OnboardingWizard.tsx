@@ -10,6 +10,8 @@ import { QUARTER_NAMES, YEAR_NAMES, type Quarter } from "@/lib/types";
 interface CareerOpt {
   id: string;
   title: string;
+  /** major id -> how well the career fits that major's courses (0-1), for sorting */
+  fit?: Record<string, number>;
   industry: string;
   majors: string[];
   skills: string[];
@@ -83,7 +85,10 @@ export default function OnboardingWizard({ initial, taken: initialTaken, importe
   const [majorQuery, setMajorQuery] = useState("");
 
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }));
-  const careerOptions = careers.filter((c) => (!f.industry || c.industry === f.industry) && (!f.major || c.majors.includes(f.major)));
+  // careers for this major (and field, if picked), best fit with the major's courses first
+  const careerOptions = careers
+    .filter((c) => (!f.industry || c.industry === f.industry) && (!f.major || c.majors.includes(f.major)))
+    .sort((a, b) => (b.fit?.[f.major] ?? 0) - (a.fit?.[f.major] ?? 0) || a.title.localeCompare(b.title));
   const canNext = [Boolean(f.name && f.major), Boolean(f.career), true, true, true][step];
 
   async function handleFile(file: File) {

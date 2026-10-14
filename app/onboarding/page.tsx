@@ -2,6 +2,7 @@ import AppNav from "@/components/AppNav";
 import OnboardingWizard from "@/components/OnboardingWizard";
 import { getDisplayName, requireUserId } from "@/lib/auth";
 import { CAREERS, INDUSTRIES, MAJORS, getCourse } from "@/lib/catalog";
+import { majorCareerFit } from "@/lib/careerFit";
 import { getPlan, getProfile } from "@/lib/db";
 
 export default async function OnboardingPage() {
@@ -28,7 +29,7 @@ export default async function OnboardingPage() {
         taken={plan.filter((i) => i.status === "taken").map((i) => ({ code: i.courseCode, title: title(i.courseCode), year: i.year, quarter: i.quarter, units: i.units }))}
         imported={plan.filter((i) => i.status === "pinned").map((i) => ({ code: i.courseCode, title: title(i.courseCode), year: i.year, quarter: i.quarter, units: i.units }))}
         majors={MAJORS.map((m) => ({ id: m.id, name: m.name, degree: m.degree, description: m.description }))}
-        careers={CAREERS.map(({ id, title, industry, majors, skills }) => ({ id, title, industry, majors, skills }))}
+        careers={CAREERS.map(({ id, title, industry, majors, skills }) => ({ id, title, industry, majors, skills, fit: Object.fromEntries(majors.map((m) => [m, majorCareerFit(id, m)])) }))}
         industries={INDUSTRIES}
       />
     </div>

@@ -14,7 +14,8 @@
     "data": "npm run scrape && npm run enrich",
     "add-courses": "tsx scripts/add-courses.ts",
     "eval:chat": "tsx --conditions=react-server scripts/chat-eval.ts",
-    "check:plans": "env -u STANFORD_AI_API_KEY -u GEMINI_API_KEY -u SUPABASE_URL -u SUPABASE_SERVICE_ROLE_KEY tsx --conditions=react-server scripts/check-plans.ts"
+    "check:plans": "env -u STANFORD_AI_API_KEY -u GEMINI_API_KEY -u SUPABASE_URL -u SUPABASE_SERVICE_ROLE_KEY tsx --conditions=react-server scripts/check-plans.ts",
+    "check:careers": "tsx --conditions=react-server scripts/check-careers.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.9.14",
