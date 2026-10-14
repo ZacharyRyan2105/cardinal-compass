@@ -1,22 +1,36 @@
-# 🌲 Cardinal Compass: AI Degree Planner for Stanford Undergrads
+# Cardinal Compass: AI Degree Planner for Stanford Undergrads
 
-🔗 **Live app:** https://cardinal-compass.vercel.app · **Repo:** https://github.com/ZacharyRyan2105/cardinal-compass (private; shared with `henryrobbins`)
+**Live app:** https://cardinal-compass.vercel.app · **Repo:** https://github.com/ZacharyRyan2105/cardinal-compass (private; shared with `henryrobbins`)
 
-An AI degree planner built as an **MS&E 203 individual prototype**. A student creates a profile, uploads the courses they've taken, and lists their must-take classes. **Google Gemini** then builds a quarter-by-quarter 4- or 5-year plan that:
+An AI degree planner built as an **MS&E 203 individual prototype**. A student picks a major and a target career, adds the courses they've taken (or uploads their planning spreadsheet), and saves the classes they want. The app then builds a quarter-by-quarter 4- or 5-year plan that:
 
-- satisfies major, WAYS, PWR, COLLEGE, and Language requirements,
-- keeps every quarter under the student's hours/week budget,
-- respects prerequisites and the quarters each course is offered, and
-- is organized around their target career and its internship recruiting timeline.
+- satisfies every major, WAYS, PWR, COLLEGE, and Language requirement,
+- keeps every quarter under the student's weekly-hours limit, using real OnCourse workload data where it exists,
+- respects prerequisites, the quarters each course is offered, and frosh/sophomore timing for COLLEGE and PWR, and
+- is organized around the target career and its internship recruiting timeline.
 
-The dashboard shows the plan as a colorful grid. Hover any class to see hours/week, key skills, prerequisites, and professors; swap it for a similar course; or drag it to another quarter. A chat sidebar lets the student make changes in plain English ("make sophomore winter lighter"), and Gemini edits the plan live through function calling.
+Students then refine the plan by dragging classes, browsing the catalog, or asking the assistant in plain English ("make my winter lighter"). The assistant edits the plan through validated tools, so every change is checked.
+
+![The Plan page: progress figures, how-to, and the quarter grid with suggested courses marked](docs/images/plan.png)
+
+| Browse courses by department | Requirements board |
+|---|---|
+| ![Browse Courses: saved courses and the Economics department list](docs/images/browse-courses.png) | ![Requirements: each requirement with the courses that fill it](docs/images/requirements.png) |
+| **Career fit** | **Landing page** |
+| ![Career Fit: skill coverage, internship timing, and core courses](docs/images/career.png) | ![Landing page with a sample plan preview](docs/images/landing.png) |
+
+## At a glance
 
 | | |
 |---|---|
-| **Design** | Stanford warm neutrals with Cardinal red (#8C1515) accents, Inter, muted per-department course tints, light and dark themes (tokens in `app/globals.css`) |
-| **Stack** | Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · Clerk (auth) · Supabase Postgres (database) · Google Gemini via `@google/genai`, or any model on the **Stanford AI API Gateway** (OpenAI-compatible) · Vercel (hosting) |
-| **Data** | Stanford ExploreCourses (2,616 courses scraped from 35 departments) · reference courseload table (74 popular courses) · O\*NET / NCES CIP–SOC / Lightcast-style career and skills mapping |
-| **AI** | Live (Gemini): plan generation (structured JSON), chat with 8 plan-editing tools (function calling), fallback spreadsheet → course mapping. One-time prep (offline): hours/difficulty/skills estimates for 2,542 courses |
+| **Courses** | **5,405** from **150 departments** (Stanford ExploreCourses, 2026-27), taught by **2,291** instructors; 1,709 carry a WAYS tag |
+| **Majors** | **18** (11 BS, 7 BA) with **213** major requirements, plus 12 general-education requirements |
+| **Workload data** | **122** courses with OnCourse-verified hours/week; 2,618 estimated from similar courses; 2,665 from a calibrated formula |
+| **Careers** | **59** careers in **12** industries (48 SOC occupation codes, 87 key skills, 116 signature courses); every major has 15–27 |
+| **AI** | `gemini-2.5-flash` via the Stanford AI API Gateway: plan building, a chat assistant with **12 plan-editing tools**, and spreadsheet reading. About $0.003 per plan build or chat message |
+| **Quality checks** | `check:plans` (a complete no-AI plan for all 18 majors), `check:careers` (career data rules), and a **43-case** chat evaluation |
+| **Stack** | Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · Clerk (auth) · Supabase Postgres · Vercel |
+| **Design** | Stanford warm neutrals with Cardinal red (#8C1515), Inter, per-department course tints, light and dark themes, phone layout |
 
 ---
 
@@ -37,23 +51,21 @@ The dashboard shows the plan as a colorful grid. Hover any class to see hours/we
 
 | Feature | Where |
 |---|---|
-| Required sign-up/login (Clerk). Onboarding is forced on first login | `proxy.ts`, `lib/auth.ts`, `app/onboarding` |
-| 5-step onboarding: year, major, 4/5-year and summer toggles, industry → career, hours/week budget, courses taken, must-take courses | `components/OnboardingWizard.tsx` |
-| **Upload `.xlsx` / `.xls` / `.csv`**: four-year grid planners (quarter columns × year blocks, e.g. the common "Graduation Plan – 4 Year Course Planner" sheet) are read instantly by a layout parser; transcript/list exports by a regex parser; any other layout by the **AI table reader**, which sees the sheet cell by cell (`r12c3: ECON 50`) so it can follow 2-D layouts. The review step sorts courses into completed / in progress / planned from your current year, imports planned courses as fixed parts of your plan, applies the sheet's WAYS choices, optionally adds a "classes to take" wishlist as priority courses, and keeps off-catalog courses as custom courses | `lib/uploadGrid.ts`, `lib/upload.ts`, `OnboardingWizard.tsx` |
-| AI-generated 4/5-year plan with a per-course **"why this quarter"** rationale (requirement, prerequisite chain, internship timing) | `lib/planGen.ts`, `app/api/plan/generate` |
-| **Completed / in progress / planned** states on every page (completed courses muted with a check; current-quarter courses outlined; `lib/progress.ts`), plus a **progress tracker**: completed units and % of the degree, in-progress units, planned total and planned % of the degree, and requirements done vs. planned | `lib/progress.ts`, `components/Progress.tsx` |
-| Dashboard grid (year rows × Aut/Win/Spr/[Sum] columns) with pastel department colors, **workload bars** (green → red by hrs/week vs. target), units per quarter and year | `components/dashboard/*` |
-| **Hover card** per course: hrs/week (with range and data source), difficulty, units, quarters offered, key skills, prerequisites, professors (star them), WAYS, rationale | `CourseHoverCard.tsx` |
-| **Find similar → Swap** suggestions (same requirement slot / WAYS / skills, ranked by workload closeness, career fit, favorite professors) | `lib/similar.ts` |
-| Drag-and-drop between quarters with validation (offered? prereqs in order? units ≤ 20?) | `Dashboard.tsx`, `lib/planTools.ts` |
-| **Chatbot** that edits the plan in real time through Gemini function calling | `lib/chat.ts`, `app/api/chat`, `ChatPanel.tsx` |
-| **Requirements page**: every major + general-ed requirement as a drop target; drag courses between requirements, **General electives** (units only) and **Not yet applied** (excluded), and choose which WAYS a course counts toward (eligible targets only, max 2 WAYS); manual choices are marked and can be reset; "ask the assistant" for unmet ones | `app/requirements`, `components/RequirementsBoard.tsx`, `lib/requirements.ts`, `app/api/requirements` |
-| **Career-fit page**: skill coverage %, which courses build each employer skill, gap-filling suggestions, internship recruiting timeline, fit against other careers | `app/career`, `lib/careerFit.ts` |
-| **Saved professors**: search and star professors; the planner and chat favor their courses | `app/professors`, `lib/professors.ts` |
-| **Export** the plan as CSV or PDF | `app/api/export` |
-| Profile and plan persisted in Supabase, so you see your info whenever you log in | `lib/db.ts`, `supabase/migrations/001_init.sql` |
+| Sign-up and login (Clerk); onboarding is required on first login | `proxy.ts`, `lib/auth.ts`, `app/onboarding` |
+| **5-step onboarding**: About You (name, year, searchable A–Z major list, 5-year and summer options), Career Goals (12 fields, careers sorted by fit with the major, weekly-hours slider), Courses So Far, Saved Courses, Review | `components/OnboardingWizard.tsx` |
+| **Spreadsheet upload** (`.xlsx`, `.xls`, `.csv`): a layout parser reads four-year grid planners instantly, a regex parser reads transcript-style lists, and an **AI table reader** handles anything else by seeing the sheet cell by cell. A review step sorts courses into completed / in progress / planned and keeps off-catalog courses as custom courses | `lib/uploadGrid.ts`, `lib/upload.ts` |
+| **Plan page**: progress figures (units completed, in progress, plan total, requirements), a year × quarter grid with workload bars, completed / in-progress / planned states, and dashed **Suggested** cards for the planner's picks | `components/dashboard/*`, `components/Progress.tsx` |
+| **Course details card**: hours/week with its source (OnCourse, estimate, or formula), difficulty, units, quarters offered, skills, prerequisites, instructors, WAYS, "why this quarter", and similar courses to swap in | `CourseHoverCard.tsx`, `lib/similar.ts` |
+| Drag and drop between quarters, validated (offered? prerequisites in order? 20-unit cap? COLLEGE/PWR timing?) | `Dashboard.tsx`, `lib/planTools.ts` |
+| **Chat assistant** that edits the plan through 12 tools, with free Undo | `lib/chat.ts`, `app/api/chat`, `ChatPanel.tsx` |
+| **Browse Courses / Browse Professors**: search, saved items, and all 150 departments A–Z with a filter; each department lists its courses and professors alphabetically. A back arrow and the browser's back button step through views | `components/BrowseClient.tsx`, `lib/browse.ts`, `app/api/browse` |
+| **Saved courses** (the same list as onboarding's saved courses): the planner always schedules them. **Saved professors**: the planner favors their classes | `app/api/courses/saved`, `app/api/professors` |
+| **Requirements page**: drag courses between requirements, General Electives, and Not Yet Applied; choose WAYS (max 2 per course); manual choices can be undone | `components/RequirementsBoard.tsx`, `lib/requirements.ts` |
+| **Career Fit page**: skill coverage, which classes build each skill, suggestions for gaps, an internship timeline with "You are here", and fit with other careers | `app/career`, `lib/careerFit.ts` |
+| **Repeatable courses**: ATHLETIC 10 can be taken once per quarter, up to 8 units | `lib/repeatable.ts` |
+| **Export** as CSV or PDF; everything is saved per user in Supabase | `app/api/export`, `lib/db.ts` |
 
-**Supported majors (6):** Computer Science (BS, AI track), Management Science & Engineering (BS), Economics (BA), Economics (BS), Mechanical Engineering (BS), Human Biology (BA).
+**Majors (18):** Bioengineering, Biology, Computer Science, Data Science, Design, Economics (BA and BS), Electrical Engineering, English, Human Biology, International Relations, Management Science & Engineering, Mathematics, Mechanical Engineering, Political Science, Psychology, Public Policy, Symbolic Systems.
 
 ---
 
@@ -61,54 +73,59 @@ The dashboard shows the plan as a colorful grid. Hover any class to see hours/we
 
 ```
  Browser (React client components)
-   │  onboarding wizard · plan grid (dnd-kit) · hover cards · chat · SheetJS (xlsx parsing)
+   │  onboarding · plan grid (dnd-kit) · course details · chat · browse · SheetJS (xlsx parsing)
    ▼
- Next.js 16 on Vercel ── proxy.ts (Clerk session) ──────────────────────────┐
-   │  Server components: /dashboard /career /professors /onboarding           │
-   │  Route handlers:                                                         │
-   │   /api/profile        save onboarding answers + taken courses            │
-   │   /api/upload         spreadsheet rows ──► Gemini ──► course codes       │
-   │   /api/plan/generate  profile + gaps + candidates ──► Gemini ──► plan    │
-   │   /api/plan           manual edits (move/add/remove/swap)                │
-   │   /api/chat           Gemini + function-calling tools ──► plan edits     │
-   │   /api/courses/...    catalog search, similar courses                    │
-   │   /api/professors     search / star                                      │
-   │   /api/export         CSV / PDF                                          │
-   ▼                                                                          ▼
- lib/ (shared, server-side)                                            Clerk (auth)
-   catalog.ts      bundled course catalog + majors + careers
+ Next.js 16 on Vercel ── proxy.ts (Clerk session) ──────────────────────────────┐
+   │  Pages: / /onboarding /dashboard /courses /professors /requirements /career │
+   │  API routes:                                                                 │
+   │   /api/profile          save onboarding answers + courses                    │
+   │   /api/upload           spreadsheet ──► parsers / AI table reader            │
+   │   /api/plan/generate    profile + gaps + candidates ──► AI ──► scheduler     │
+   │   /api/plan             manual edits (move / add / remove / swap / limit)    │
+   │   /api/chat (+ /undo)   AI with 12 tools ──► validated plan edits            │
+   │   /api/requirements     manual requirement / WAYS assignments                │
+   │   /api/browse           a department's courses and professors                │
+   │   /api/courses/...      search, similar courses, saved courses               │
+   │   /api/professors       search / star                                        │
+   │   /api/export, /usage   CSV / PDF, AI availability                           │
+   ▼                                                                              ▼
+ lib/ (server-side)                                                         Clerk (auth)
+   catalog.ts      bundled catalog + majors + careers
    requirements.ts deterministic requirement checker
-   planner.ts      scheduling engine (offered terms, prereqs, units/hours caps)
-   planGen.ts      Gemini plan generation + deterministic gap-fill
-   planTools.ts    edit operations shared by UI and chat tools
-   chat.ts         Gemini tool declarations + tool-call loop
-   hours.ts        hours/week formula + calibration
-   prompts.ts      every Gemini system prompt and JSON schema
-   db.ts           Supabase (or local JSON fallback)
+   planner.ts      scheduler (offerings, prerequisites, units/hours caps, COLLEGE/PWR timing)
+   planGen.ts      AI plan generation + deterministic gap-fill and pacing
+   planTools.ts    edit operations shared by the UI and chat tools
+   chat.ts         chat context, tool definitions, tool-call loop, guards
+   careerFit.ts    skill coverage, suggestions, career–major fit
+   stanfordGateway.ts  adapter to the Stanford AI API Gateway (OpenAI-compatible)
+   aiBudget.ts     per-call cost metering and the all-time cap
+   db.ts           Supabase (or a local JSON file in demo mode)
    ▼
- Supabase Postgres: profiles · plan_items · chat_messages · courses
+ Supabase Postgres: profiles · plan_items · chat_messages · ai_usage
 ```
 
-**Division of labor between the AI and the code.** Gemini decides *what* to take, *when* it would ideally go, and *why*. Deterministic code (`lib/planner.ts`, `lib/requirements.ts`) enforces the hard constraints: a course must be offered that quarter, in-plan prerequisites must come earlier, a quarter holds at most 20 units and 5 courses, and the hours/week budget applies. After Gemini's plan is placed, any requirement still unmet is filled automatically. This makes the AI's output reliable: it can't invent courses, double-book, or silently miss a requirement.
+**Division of labor.** The AI decides *what* to take, *when* it would ideally go, and *why*. Deterministic code enforces the hard rules: offered quarters, prerequisite order, at most 20 units and 5 courses per quarter, the hours limit, COLLEGE/PWR timing, and graduation by the final plan year. Requirements still unmet after the AI's plan are filled automatically, so the AI can't invent courses, double-book, or miss a requirement.
 
 ### Folder map
 ```
 app/                    pages + API route handlers (see above)
-components/             OnboardingWizard, RequirementsBoard, CourseSearch, NavBar, AuthBits, ProfessorsClient, AddCourseButton
+components/             OnboardingWizard, RequirementsBoard, BrowseClient, CourseSearch, NavBar, Progress, ...
 components/dashboard/   Dashboard, PlanGrid, CourseCard, CourseHoverCard, ChatPanel, WorkloadBar
 lib/                    all business logic (see diagram)
 data/
   raw-courses.json      scraped ExploreCourses catalog (npm run scrape)
   courses.json          enriched catalog used by the app (npm run enrich)
-  ai-estimates.json     offline AI estimates (hrs/week, difficulty, skills) for the 2,542 non-reference courses
-  course-hours.json     ★ reference courseload table: hrs/week for 74 popular courses
+  departments.json      department names (150)
+  course-hours.json     ★ OnCourse-verified hours/week for 122 courses
+  ai-estimates.json     offline estimates (hours, difficulty, skills) for the other courses
+  catalog-additions.json courses added by hand, and view-only requirement alternatives
   prereq-overrides.json prerequisite chains that descriptions don't state parseably
-  majors/*.json         6 major requirement specs
+  majors/*.json         18 major requirement specs
   ways.json             WAYS / PWR / COLLEGE / Language requirements
-  careers.json          major → career (SOC) → key skills, signature courses, internship timing
-scripts/                scrape, enrich, seed, eval:hours, make-sample
-supabase/migrations/    SQL schema
-samples/                sample-coursework.xlsx (messy Axess-style export to test upload)
+  careers.json          59 careers: SOC code, industry, majors, skills, courses, timing
+scripts/                scrape, enrich, add-courses, check-plans, check-careers, chat-eval, eval-hours, seed
+supabase/migrations/    SQL schema (001–003)
+docs/                   chat test plan and grades, new-majors review, README images
 ```
 
 ---
@@ -116,142 +133,108 @@ samples/                sample-coursework.xlsx (messy Axess-style export to test
 ## 3. Data sources & methodology
 
 ### 3.1 Course catalog: Stanford ExploreCourses
-`scripts/scrape-explorecourses.ts` pulls the public ExploreCourses XML feed (`explorecourses.stanford.edu/search?view=xml-20200810`) for **146 departments**: every department in Humanities & Sciences, Engineering, Sustainability and Education, plus undergraduate programs (COLLEGE, PWR, Oral Communication, SLE, ...), athletics/kinesiology, BUSGEN, and six undergraduate-friendly Medicine departments. The department list is read from ExploreCourses itself (`fetchSubjects()`), so new departments appear on the next `npm run scrape`. That gives about 5,400 courses. For each course it keeps the title, description, units, WAYS/GER tags, quarters offered **this academic year**, instructors (PI role), and prerequisites (regex-parsed from the description). Filters:
-- courses numbered 300 and above (grad-only) are dropped,
+`scripts/scrape-explorecourses.ts` pulls the public ExploreCourses XML feed for **150 departments**: every department in Humanities & Sciences, Engineering, Sustainability and Education, plus undergraduate programs (COLLEGE, PWR, Oral Communication, SLE, …), athletics, BUSGEN, and six undergraduate-friendly Medicine departments. The department list is read from ExploreCourses itself, so new departments appear on the next `npm run scrape`.
+
+**Result: 5,405 courses**: 1,039 numbered below 100, 2,204 in the 100s, 2,129 in the 200s, and 33 at 300+ (hand-added). There are 2,037 Autumn, 2,313 Winter and 2,250 Spring offerings. For each course the scraper keeps the title, description, units, WAYS tags, quarters offered **this academic year**, instructors, and prerequisites (parsed from the description). Filters:
+- courses numbered 300+ (graduate) are dropped,
 - courses with no sections this year are dropped,
 - independent study and research courses are dropped,
-- the dozens of themed PWR sections are collapsed into generic **PWR 1** and **PWR 2**.
-- `npm run add-courses -- "CODE" ...` adds courses the filters drop (e.g. a capstone titled "Research..."); `--alternatives` adds requirement options that aren't offered this year or are graduate-level. Those carry an `offeredNote`, are shown with that note, and are never scheduled by the planner or assistant (a student can still place one by hand, with a warning).
+- the dozens of themed PWR sections are collapsed into **PWR 1** and **PWR 2**.
 
-**Prerequisites** combine three sources:
-- codes parsed from course descriptions,
-- `data/prereq-overrides.json`, a curated file for chains that descriptions don't state parseably (e.g. PHYSICS 41 → 43). An entry can be a group of alternatives (ECON 102B needs ECON 102A *or* STATS 117), and a missing prerequisite is auto-added only when no alternative is planned,
-- automatic sequence rules (ME 170A → 170B → 170C; SPANLANG 1 → 2 → 3).
+`npm run add-courses -- "CODE" …` adds courses the filters drop (34 so far, e.g. capstones and courses from a student's sheet). `--alternatives` adds requirement options that aren't offered this year or are graduate-level (166). Those are shown with a note and never scheduled automatically.
 
-Prerequisites only constrain order when both courses are in the plan.
+**Prerequisites** combine codes parsed from descriptions (608 courses), 53 hand-checked entries in `data/prereq-overrides.json` (including "any one of" groups), and sequence rules (ME 170A → 170B; SPANLANG 1 → 2 → 3). They only constrain order when both courses are in the plan.
 
-> OnCourse and Stanford Navigator have no public API (they require SUNet login), so they're not scraped. The prototype covers what they provide with ExploreCourses (descriptions, offerings, instructors) plus the reference courseload table below (workload).
+> OnCourse and Stanford Navigator have no public API, so they aren't scraped. OnCourse workload figures were read by hand (§3.2).
 
 ### 3.2 ★ How hours/week is calculated
-"Hours/week" means **total weekly time: lecture + section + homework + studying**, the way students report it on course-review sites.
+"Hours/week" means **total weekly time: lecture + section + homework + studying**, the way students report it on OnCourse.
 
-**Step 1: Reference courseload table** (`data/course-hours.json`). This holds projected hours/week for **122 popular Stanford courses** (74 from 2026-10-10 plus 48 core courses of the new majors from 2026-10-12/13) across all five majors plus common WAYS and intro courses (CS 106A/B, 107, 161, 229; MATH 51/52/53; ECON 1/50/51/102B; MS&E 120/121; ME 80/102/104; HUMBIO 2A–4B; CHEM 31A/33; PHYSICS 41/43; PWR 1/2; …). Each row has hours/week, a typical low–high range, a difficulty (1–5), key skills, and a `source`. **All 122 rows are verified against OnCourse course evaluations** (`oncourse.college`, retrieved 2026-10-10 and 2026-10-12). Each row uses OnCourse's *mean* weekly hours, rounded, and also stores `oncourseMedian` and `oncourseMean`. OnCourse's medians are 5-hour bin midpoints (2.5, 7.5, 12.5, …), so the mean is more precise. PWR 1 and PWR 2 have no single OnCourse page, so they average three themed sections each. Low/high ranges are scaled from the earlier estimates, not taken from OnCourse. **Edit or extend this file**; it is the single source of truth. These courses display their values directly with a green **"Reference data"** badge.
+| Source | Courses | How |
+|---|---|---|
+| **OnCourse course evaluations** | **122** (27 departments) | The mean weekly hours students reported, read from oncourse.college on 2026-10-10 (74 courses) and 2026-10-12/13 (48 core courses of the new majors). Stored in `data/course-hours.json` with OnCourse's median and mean. Shown with a green **"From OnCourse reviews"** badge |
+| **Estimated from similar courses** | **2,618** | Prepared offline with Claude (no live AI credits), by analogy to the 1–3 closest OnCourse courses, which are listed on the course card |
+| **Calibrated formula** | **2,665** | `lib/hours.ts`, below |
 
-**Step 2: Calibrated formula** (`lib/hours.ts`):
 ```
 hrs/week ≈ units × rate
-rate = 2.9  base (fit to 31 OnCourse-verified courses)
-     + 0.8  programming assignments
-     + 0.7  lab / design / build / project
-     + 0.3  proofs / theory
-     + 0.2  100-level   (+0.4 for 200-level)
-     − 0.3  intro (< 50)
-     − 0.6  seminar / discussion / reading
-     + per-department offset learned from the reference table
-       (mean residual, shrunk toward 0 when a department has few anchors)
+rate = 2.9  base (fit to OnCourse data)
+     + 0.8  programming   + 0.7 lab / design / project   + 0.3 proofs / theory
+     + 0.2  100-level (+0.4 200-level)   − 0.3 intro   − 0.6 seminar / discussion
+     + a per-department offset learned from the OnCourse courses (shrunk toward 0 with few anchors)
 ```
-The base rate (2.9) was fit to the OnCourse data; my original unverified guesses had been about **2.5 hrs/week too low on average**. On 10 held-out courses, the formula alone is off by **2.2 hrs/week on average** (`npm run eval:hours`). Its largest misses are courses that are harder than their units and description suggest (CS 103, ME 103, ECON 51), which is what the Gemini step below is for.
-
-**Step 3: Offline AI estimate** (`data/ai-estimates.json`, consumed by `scripts/enrich-courses.ts`). Every non-reference course was estimated **once, offline, with Claude** while building the prototype, so no Gemini credits are spent on catalog enrichment. For each course the estimator saw:
-- the whole OnCourse-verified reference table as calibration anchors,
-- the formula as a prior,
-- the course's units, level, and description.
-
-It estimated hrs/week (with a range), difficulty, and 3–5 employer-recognizable skills by analogy to the 1–3 closest anchors, and recorded which anchors it used (shown in the hover card). These courses show a purple **"AI estimate"** badge. Courses without an offline estimate fall back to the formula, labeled **"Formula estimate"**. `npm run enrich -- --use-gemini` can fill gaps with Gemini instead (cached in `data/.enrich-cache.json`), but that spends credits.
-
-**Step 4: In planning and chat.** The same method text (`HOURS_METHOD_PROMPT`) goes into the planner and chat prompts, so Gemini explains workload consistently ("CS 107 ≈ 18 h, similar to CS 111"). A quarter's load is compared to the student's target: under 55% is *light*, up to 92% *balanced*, up to 115% *heavy*, and above that *overloaded*. The planner may exceed the target by at most 20%, and only when a requirement can't fit anywhere else.
+The typical course is 10 hours/week (median). A quarter's load is compared to the student's limit: under 55% is *light*, up to 92% *balanced*, up to 115% *heavy*, and above that *overloaded*.
 
 ### 3.3 Degree requirements
-`data/majors/*.json` encodes **18 majors** as checkable rules, transcribed and simplified from the Stanford Bulletin (a `sourceUrl` is in each file): Computer Science, MS&E, Economics (BA and BS), Mechanical Engineering, Human Biology, Symbolic Systems, Data Science, Mathematics, Electrical Engineering, Biology, Bioengineering, Psychology, Design, Political Science, International Relations, Public Policy and English. Majors with tracks use one default track (listed in each description); [docs/new-majors-review.md](docs/new-majors-review.md) lists the 12 added on 2026-10-12. Math & Computational Science isn't offered: it stopped admitting majors in 2022. There are three rule types:
-- "N of these options",
-- "N courses in subject X numbered ≥ Y",
-- "N courses tagged WAYS-Z".
+`data/majors/*.json` encodes **18 majors** as checkable rules from the 2026-27 Stanford Bulletin and department pages (each file has a `sourceUrl`). There are **213 major requirements**, from 6 (Human Biology) to 22 (Symbolic Systems), and majors span 60 (Public Policy) to 116 (Mechanical Engineering) units. Majors with tracks use one default track. [docs/new-majors-review.md](docs/new-majors-review.md) documents the 12 majors added on 2026-10-12. Rules are "N of these courses", "N courses in department X numbered Y or higher", or "N courses tagged WAYS-Z".
 
-`data/ways.json` adds PWR 1/2, COLLEGE (2), the 11 WAYS, and one year of Language. The checker (`lib/requirements.ts`) works as follows:
-- Major requirements consume courses, so there's no double counting within the major. Specific option lists are matched before open electives.
-- A course can count toward at most 2 WAYS.
-- Major courses may also satisfy WAYS.
+`data/ways.json` adds 12 general requirements: PWR 1 and 2, COLLEGE (2 courses), 8 WAYS areas, and Language. The checker (`lib/requirements.ts`) never double-counts within the major, counts a course toward at most 2 WAYS, matches completed courses first, and honors the student's manual reassignments.
 
-AP/transfer credit is entered as taken courses.
+**COLLEGE and PWR timing.** COLLEGE courses and PWR 1/2 belong in frosh or sophomore year. The planner and assistant never place them later, unless a junior or older student still needs that requirement. A student's own drag-and-drop may override this, with a warning.
 
-**COLLEGE and PWR timing.** COLLEGE courses and PWR 1/2 belong in frosh or sophomore year (`earlyOnlyIssue()` in `lib/planner.ts`). The planner and assistant never place them later, except for a junior or older student who still needs that requirement. A student's own drag-and-drop may override it; the course then shows an "Outside frosh/soph year" warning on the plan and Requirements page. The planner places COLLEGE/PWR courses first so they always get early slots. `npm run check:plans` builds a no-AI frosh plan for every major and reports requirement coverage, units, hours, and any late COLLEGE/PWR.
+### 3.4 Careers: modeled on O\*NET, NCES CIP–SOC, and Lightcast
+`data/careers.json` is a **hand-curated** mapping modeled on the NCES CIP 2020 to O\*NET-SOC 2019 crosswalk (majors to occupations), O\*NET skill and technology profiles, and Lightcast-style skill names.
 
-### 3.4 Careers: O\*NET, NCES CIP–SOC crosswalk, Lightcast
-`data/careers.json` maps each major's CIP code (e.g. CS = 11.0701, Economics BS = 45.0603) to occupations using SOC codes in the style of the NCES CIP–SOC crosswalk (e.g. Software Engineer 15-1252, Management Analyst 13-1111, Mechanical Engineer 17-2141). Each occupation has employer key skills in the style of O\*NET and Lightcast, signature courses, and internship-timing guidance. There are **59 careers across 12 industries** (Tech & Software, Product & Design, Finance & Consulting, Healthcare & Biotech, Hardware & Robotics, Entrepreneurship, Policy & Research, Law & Government, Education & Nonprofit, Media & Communications, Energy & Environment, Science & Academia); every major has 15–27. Skills are written in the course catalog's own skill vocabulary, so coverage and suggestions work, and `npm run check:careers` enforces the rules (3+ careers per industry, 10+ per major, every skill taught by 3+ courses, every signature course real and schedulable). Onboarding sorts careers by fit with the major (`majorCareerFit()`), and the assistant sees the major's best-fit careers with their courses' real titles. This is a hand-curated static mapping for the prototype; a production version would call the O\*NET Web Services and Lightcast Skills APIs.
+| | |
+|---|---|
+| Careers | **59** (48 distinct SOC codes) |
+| Industries | **12**: Healthcare & Biotech 8 · Tech & Software 7 · Product & Design 6 · Finance & Consulting 6 · Hardware & Robotics 5 · Law & Government 5 · Media & Communications 5 · Energy & Environment 4 · Science & Academia 4 · Policy & Research 3 · Entrepreneurship 3 · Education & Nonprofit 3 |
+| Careers per major | 15 (Design) to 27 (Psychology, Public Policy); average 20.8 |
+| Skills / courses | 87 distinct key skills; 116 signature courses from 30 departments |
+
+Each career has key skills (written in the course catalog's skill vocabulary so coverage can be measured), 4–6 real courses, and recruiting timing. `npm run check:careers` enforces the rules: 3+ careers per industry, 10+ per major, every skill taught by 3+ courses, every course real and schedulable. Onboarding sorts careers by fit with the major (`majorCareerFit()`). A production version would call the O\*NET Web Services and Lightcast Skills APIs.
 
 ---
 
 ## 4. How the AI is used
 
-All prompts and JSON schemas live in **`lib/prompts.ts`**. The model is set by `GEMINI_MODEL` (default `gemini-flash-latest`). The client is in `lib/gemini.ts`.
+All prompts and JSON schemas are in **`lib/prompts.ts`**. Every AI feature runs on **`gemini-2.5-flash`** through the **Stanford AI API Gateway** (`lib/stanfordGateway.ts` adapts the app's Gemini-style calls to the gateway's OpenAI-compatible API). The direct Gemini API also works as a fallback (`lib/gemini.ts`).
 
 | # | Call | Input | Output | Code |
 |---|---|---|---|---|
-| 1 | **Catalog enrichment**: *done offline with Claude, not Gemini* (optional `--use-gemini`) | reference anchors + formula prior + course descriptions | hrs/week, range, difficulty, skills, anchors | `data/ai-estimates.json`, `scripts/enrich-courses.ts` |
-| 2 | **Plan generation** | profile, career skills and timing, taken courses, requirement gaps, plannable quarters, and a filtered pool of candidate courses (options for every unmet requirement, career courses, favorite professors' courses) with hours/prereqs/WAYS/skills/professors | `{summary, items:[{code, year, quarter, rationale}]}` (JSON schema) | `lib/planGen.ts` → `PLANNER_SYSTEM` |
-| 3 | **Chat with function calling** (up to 4 tool rounds per message) | system prompt + live plan + requirement status + last 8 messages | text reply + tool calls | `lib/chat.ts` → `CHAT_SYSTEM` |
-| 4 | **Upload mapping**, only when the free regex parser's result looks unreliable | raw spreadsheet rows | `{courses:[{code, term, academicYear, confident}]}` | `lib/upload.ts` → `UPLOAD_SYSTEM` |
+| 1 | **Plan generation** | profile, career skills and timing, completed courses, unmet requirements, plannable quarters, a filtered pool of candidate courses | `{summary, items: [{code, year, quarter, rationale}]}` (JSON schema) | `lib/planGen.ts` |
+| 2 | **Chat with tools** (up to 4 tool rounds per message) | system prompt + a structured view of the plan (quarter status, requirement status, every course with its quarter, best-fit careers with real course titles) + recent messages | reply + tool calls | `lib/chat.ts` |
+| 3 | **Spreadsheet reading**, only when the built-in parsers can't read a layout | the sheet cell by cell (`r12c3: ECON 50`) | courses with year/quarter/units, wishlist, WAYS | `lib/upload.ts` |
+| — | **Catalog estimates**: done offline with Claude, not live AI | OnCourse anchors + formula + descriptions | hours, difficulty, skills | `data/ai-estimates.json` |
 
-**Chat tools** (`lib/chat.ts`):
-- `clear_courses` (bulk: a year or quarter, with exceptions)
-- `undo_last_change` (restores the snapshot saved before the last change; also an **Undo last change** button that costs no AI)
-- `move_course`
-- `add_course`
-- `remove_course`
-- `swap_course`
-- `set_target_hours`
-- `search_courses`
-- `find_similar_courses`
-- `get_course_details`
+**Chat tools (12):** `lighten_quarter`, `move_course`, `add_course`, `remove_course`, `swap_course`, `clear_courses`, `undo_last_change`, `set_target_hours`, `find_courses`, `search_courses`, `find_similar_courses`, `get_course_details`.
 
-Every edit tool runs through the same validated operations as drag-and-drop (`lib/planTools.ts`). The tool result returns the new quarter load and any unmet requirements, so Gemini can self-correct. Edits are saved, and the grid updates live.
+Every edit tool runs through the same validated operations as drag-and-drop (`lib/planTools.ts`), and returns the new loads of the quarters it touched. Code-level guards also refuse three kinds of change:
+- changes to completed or in-progress quarters,
+- removing a course that a requirement needs, unless the student named it,
+- moving or removing the student's own courses without being asked.
 
-**Why AI rather than a rules-only planner?** The hard constraints are deterministic, but the valuable judgment calls aren't:
-- picking *which* of 100+ eligible electives best builds the skills a target career wants,
-- timing classes so interview-relevant material lands before recruiting season,
-- balancing a hard theory course with a lighter WAYS course,
-- explaining all of this in plain language,
-- turning free-form requests ("lighter winter", "something more fun") into concrete edits,
-- reading messy spreadsheets,
-- estimating workload for 2,500+ courses without review data.
+The assistant declines out-of-scope requests (coursework, visa or financial-aid advice, falsified records, prompt injection). A crisis message gets a fixed reply with 988, 911 and CAPS, without calling the AI.
 
-### 4.1 Gemini budget: making $10 last
-The live app is the only thing that spends Gemini credits; all one-time prep (scraping, catalog estimates, calibration) was done offline. Cost controls:
+**Why AI rather than a rules-only planner?** The hard constraints are deterministic, but the valuable judgment calls aren't: picking *which* electives build a career's skills, timing courses before recruiting season, balancing heavy and light courses, explaining the plan, turning free-form requests into concrete edits, and reading messy spreadsheets.
 
-| Control | Where | Default |
-|---|---|---|
-| Thinking minimized (thinking tokens bill as output) | `lib/gemini.ts`, `GEMINI_THINKING` | `minimal` |
-| Output caps per call | plan 6,000 / chat 1,024 / upload 4,000 tokens | |
-| Prompt trimming | plan: at most 120 candidate courses, one-sentence rationales; chat: last 8 messages, details only for planned courses, at most 4 tool rounds | |
-| Upload: regex first | Gemini only if the regex finds < 3 courses, > 20% unknown codes, or > 30% guessed terms | |
-| Per-user / daily limits | none (removed 2026-10-12 so nobody runs out mid-session) | |
-| All-time $ cap | `GEMINI_TOTAL_BUDGET_USD` | $9 (keeps $1 of headroom) |
-| Fallback when the all-time cap is hit | plan → built-in scheduler; upload → regex parser; chat → friendly pause message | |
+### 4.1 AI cost controls
+| Control | Setting |
+|---|---|
+| Thinking turned off on the gateway (`reasoning_effort: none`) | saves ~150 billed tokens per answer |
+| Output caps | plan 6,000 / chat 600 / upload 6,000 tokens |
+| Prompt trimming | at most 120 candidate courses per plan; last 8 chat messages; at most 4 tool rounds |
+| Parsers first | the AI reads a spreadsheet only when the built-in parsers fail |
+| Per-user or daily limits | none, so nobody is cut off mid-session |
+| All-time cap | `GEMINI_TOTAL_BUDGET_USD`, default $9 |
+| When the cap is hit | plans use the built-in scheduler; uploads use the parsers; chat shows a notice |
 
-Every AI action is logged to the `ai_usage` table (`supabase/migrations/002_ai_usage.sql`) with input/output tokens and cost, computed from `GEMINI_PRICE_INPUT_PER_M` / `GEMINI_PRICE_OUTPUT_PER_M`. The defaults ($0.50 / $3.00 per 1M) are deliberately conservative, so **set them to your model's current list price**. Check spending in Supabase with `select sum(cost_usd) from ai_usage;`. Every action is still logged; the chat box only shows a notice if the all-time budget runs out.
-
-**Rough cost per action**, from measured prompt sizes at the default prices:
-- **Plan build:** about 5.5k input + 2–3k output tokens, roughly $0.01.
-- **Chat message:** 1–3 rounds of about 4k input + 300 output tokens each, roughly $0.003–0.01.
-
-So $9 covers on the order of 700+ plan builds or 1,000+ chat messages. These are estimates; the `ai_usage` table has the real numbers.
-
-**Graceful degradation:** with no `GEMINI_API_KEY`, the app still works. A deterministic scheduler builds the plan, a regex parser reads uploads, and formula estimates supply hours; the chat explains that it needs a key.
+Every AI call is logged to `ai_usage` with tokens and cost (`MODEL_PRICES` in `lib/aiBudget.ts`). Measured on gemini-2.5-flash: about **$0.002–0.007 per plan build** and **$0.002–0.004 per chat message**. Without any AI key the app still works: the scheduler builds plans, parsers read uploads, and the chat explains that it needs a key.
 
 ---
 
 ## 5. Database schema
-`supabase/migrations/001_init.sql`
+`supabase/migrations/001_init.sql`, `002_ai_usage.sql`, `003_assignments.sql`
 
 | Table | Purpose |
 |---|---|
-| `profiles` | Clerk `user_id` (PK), `assignments` (manual requirement/WAYS choices, jsonb), name, class year, major, industry, career, `target_hours`, 5-year and summer flags, `priority_courses[]`, `starred_professors[]`, `onboarded`, AI `plan_summary` |
-| `plan_items` | one row per course in a student's plan: `course_code`, `year` (1–5), `quarter`, `status` (`taken` or `planned`), Gemini `rationale` |
-| `chat_messages` | chat history per user |
-| `ai_usage` | one row per Gemini action (user, kind, day, input/output tokens, cost), used for cost tracking and the all-time $ cap |
-| `courses` | mirror of the enriched catalog for SQL analysis (`npm run seed`). The app reads the bundled `data/courses.json` for speed |
+| `profiles` | Clerk `user_id` (PK), name, class year, major, industry, career, `target_hours`, 5-year and summer flags, `priority_courses[]` (saved courses), `starred_professors[]`, `assignments` (manual requirement/WAYS choices, jsonb), `onboarded`, `plan_summary` |
+| `plan_items` | one row per course in a plan: `course_code`, `year` (1–5), `quarter`, `status` (`taken` / `pinned` = placed by the student / `planned` = suggestion), `units`, `rationale` |
+| `chat_messages` | chat history per user, plus undo snapshots (`role = snapshot`) |
+| `ai_usage` | one row per AI action: user, kind, day, input/output tokens, cost |
+| `courses` | optional mirror of the catalog for SQL analysis (`npm run seed`); the app reads the bundled `data/courses.json` |
 
-Security: all database access happens on the server with the service-role key, scoped to the Clerk user id from `auth()`. RLS is enabled with no public policies, so the anon key can't read anything.
+All database access is server-side with the service-role key, scoped to the Clerk user id. Row-level security is on with no public policies.
 
 ---
 
@@ -265,37 +248,31 @@ npm install
 cp .env.example .env.local
 npm run dev           # http://localhost:3000
 ```
-**It runs with zero keys** in demo mode: a single local "Demo Student" user, data in `.data/db.json`, the built-in scheduler instead of Gemini, and chat disabled. Add keys one at a time.
+**It runs with zero keys** in demo mode: one local "Demo Student", data in `.data/db.json`, the built-in scheduler instead of the AI, and chat disabled. Add keys one at a time.
 
 ### 6.2 AI backend: Stanford AI API Gateway or Google Gemini
-Set **one** of these. If both are set, the Stanford gateway is used. Either way, the rest of the app is unchanged: `lib/gemini.ts` routes every call, and `lib/stanfordGateway.ts` translates the Gemini-style requests (system prompt, JSON schema output, function-calling tools, token usage) to and from the gateway's OpenAI-compatible `/chat/completions` format.
+Set **one**; if both are set, the gateway is used.
 
 **Option A: Stanford AI API Gateway** (https://uit.stanford.edu/service/ai-api-gateway)
-1. In `.env.local`, set `STANFORD_AI_API_KEY=...`. The base URL defaults to `https://aiapi-prod.stanford.edu/v1`.
-2. Set `STANFORD_AI_MODEL` to a model ID your key is approved for, exactly as the gateway names it. A fast, inexpensive model with tool-calling support (e.g. a Gemini Flash model) is the right choice. To list the IDs your key can use (free, no tokens spent), run:
+1. Set `STANFORD_AI_API_KEY=...` (base URL defaults to `https://aiapi-prod.stanford.edu/v1`).
+2. Set `STANFORD_AI_MODEL` and `STANFORD_AI_CHAT_MODEL` to a model your key can use. This deployment uses **`gemini-2.5-flash`** for both. Flash-Lite was cheaper but unreliable at multi-step tool use.
+3. List the models your key can use (free):
    ```bash
    source .env.local && curl -s "$STANFORD_AI_BASE_URL/models" -H "Authorization: Bearer $STANFORD_AI_API_KEY"
    ```
-   If that endpoint isn't available, use the model list from your gateway key request or UIT's AI API Gateway rates page.
-3. **Model in use: `gemini-2.5-flash` for every AI feature** (`STANFORD_AI_MODEL` and `STANFORD_AI_CHAT_MODEL`). Flash-Lite was cheaper but unreliable at multi-step tool use (empty replies, tool calls written as text). Measured cost on 2.5 Flash: about $0.002–0.007 per plan build (more for a first-time plan with ~40 courses to schedule) and $0.002–0.004 per chat message. Thinking is turned off through the gateway (`reasoning_effort: none`), since it otherwise adds ~150 billed output tokens even to one-line answers. The cost log uses each model's list price (`MODEL_PRICES` in `lib/aiBudget.ts`).
-4. Keys have their own monthly budget on the gateway side. The app's guardrails (§4.1) apply on top. Set `GEMINI_PRICE_*` to the gateway's rates for your model so the `ai_usage` cost log is accurate.
 
-**Option B: Google Gemini API directly**
-1. Go to https://aistudio.google.com/apikey → **Create API key**.
-2. Set `GEMINI_API_KEY=...` (and optionally `GEMINI_MODEL`, default `gemini-flash-latest`).
+**Option B: Google Gemini API directly.** Create a key at https://aistudio.google.com/apikey and set `GEMINI_API_KEY` (optionally `GEMINI_MODEL`).
 
-For either option, run `supabase/migrations/002_ai_usage.sql` too (budget logging), and review the budget variables in `.env.example` (§4.1). Catalog estimates are already committed, so there's **no need to spend credits on `npm run enrich`**.
+Catalog estimates are already committed, so there's no need to spend credits on `npm run enrich`.
 
 ### 6.3 Clerk (login)
-1. Go to https://dashboard.clerk.com → **Create application** (enable Email and/or Google).
-2. Under **API Keys**, copy `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` into `.env.local`.
-3. Restart `npm run dev`. The app now requires sign-up, and new users are sent to onboarding.
+1. Go to https://dashboard.clerk.com → **Create application** (Email and/or Google).
+2. Copy `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` into `.env.local`, then restart.
 
 ### 6.4 Supabase (database)
-1. Go to https://supabase.com → **New project**.
-2. Open the **SQL Editor**, paste in `supabase/migrations/001_init.sql`, click **Run**, then do the same for `002_ai_usage.sql` and `003_assignments.sql`.
-3. Under **Project Settings → API**, copy the **Project URL** into `SUPABASE_URL` and the **service_role** key into `SUPABASE_SERVICE_ROLE_KEY`. The service-role key is server-only and must never be committed or used in client code.
-4. Optional: `npm run seed` uploads the catalog to the `courses` table.
+1. Create a project at https://supabase.com.
+2. In the **SQL Editor**, run `supabase/migrations/001_init.sql`, `002_ai_usage.sql`, and `003_assignments.sql`.
+3. Under **Project Settings → API**, copy the **Project URL** into `SUPABASE_URL` and the **service_role** key into `SUPABASE_SERVICE_ROLE_KEY` (server-only; never commit it).
 
 ### 6.5 GitHub (private repo, shared with the TA)
 ```bash
@@ -304,59 +281,47 @@ gh api -X PUT repos/<your-username>/cardinal-compass/collaborators/henryrobbins 
 ```
 
 ### 6.6 Vercel (public deployment)
-1. Go to https://vercel.com/new → import the GitHub repo (framework: Next.js, defaults are fine).
-2. Under **Settings → Environment Variables**, add every variable from `.env.local`.
-3. Click **Deploy**. In Clerk, add the Vercel domain under **Domains**, or use Clerk's production instance keys.
-4. Without Supabase keys on Vercel, demo data lives in ephemeral `/tmp`, so **set the Supabase keys for the public deployment**.
+1. Import the GitHub repo at https://vercel.com/new (Next.js defaults).
+2. Add every variable from `.env.local` under **Settings → Environment Variables**, then deploy. Pushing to `main` redeploys automatically.
+3. Add the Vercel domain in Clerk under **Domains**.
 
 ### 6.7 Scripts
 | Command | What it does |
 |---|---|
 | `npm run dev` / `build` / `start` / `lint` | Next.js |
-| `npm run scrape` | ExploreCourses → `data/raw-courses.json` (≈2 min) |
-| `npm run enrich` | raw → `data/courses.json` (OnCourse reference data, then offline AI estimates, then formula). No API calls unless `-- --use-gemini` |
-| `npm run data` | scrape + enrich |
-| `npm run eval:hours` | hold-out calibration check (formula; `-- --use-gemini` also scores Gemini with one call) |
+| `npm run scrape` | ExploreCourses → `data/raw-courses.json` and `data/departments.json` (a few minutes) |
+| `npm run enrich` | raw → `data/courses.json` (OnCourse data, then offline estimates, then formula); no API calls |
+| `npm run add-courses -- "SUBJ NUM" …` | add specific courses; `--alternatives` adds view-only requirement options |
+| `npm run check:plans` | build a no-AI frosh plan for every major and report coverage, units, hours, and COLLEGE/PWR timing |
+| `npm run check:careers` | validate `data/careers.json` |
+| `npm run eval:chat [-- A1 B6 …]` | run the chat evaluation (43 cases) on a copy of a plan; writes `docs/chat-eval-results.md` |
+| `npm run eval:hours` | hold-out check of the hours formula |
 | `npm run seed` | upload the catalog to Supabase |
-| `npm run add-courses -- "SUBJ NUM" …` | add specific courses (grad-level, not offered this year, other departments) from ExploreCourses; recorded in `data/catalog-additions.json` so re-scrapes keep them |
-| `npx tsx scripts/make-sample.ts` | regenerate the sample upload spreadsheet |
 
 ---
 
 ## 7. Usage walkthrough
-1. **Sign up**, then complete the 5 onboarding steps:
-   - About you: your year and major.
-   - Career goals: industry, career, and an hours/week slider.
-   - Courses so far: upload `samples/sample-coursework.xlsx` (also downloadable in-app). It's a deliberately messy Axess-style export with term header rows, `CS106B`, `math 20`, and so on. Review the parsed rows, then add them.
-   - Must-takes: e.g. CS 147.
-   - Build my plan.
-2. On the **dashboard**:
-   - Hover a course for details, and click a card to pin its hover card. From there, **Find similar → Swap**, or ⭐ a professor.
-   - Drag a card to another quarter. Invalid moves (not offered, prerequisite order) are rejected with a reason.
-   - Open **Requirements** and use **✨ Ask AI to fill this** on anything unmet.
-3. **Chat** examples:
-   - "move CS 161 to junior autumn"
-   - "make my heaviest quarter lighter"
-   - "swap ECON 102B for something similar"
-   - "which classes should I take before internship recruiting?"
-   - "set my max to 40 hours"
-4. **Career fit**: see skill coverage, add gap-filling courses with **+ Add**, and check the recruiting timeline.
-5. **Export** the plan as CSV or PDF. Log out and back in, and everything is still there.
+1. **Sign up** and complete onboarding: pick your year and major, a field and career, your weekly-hours limit, add courses you've taken (or upload `samples/sample-coursework.xlsx`), save classes you want, then **Build My Plan**.
+2. On the **Plan** page, drag a class to another quarter, click one for details and similar courses, or use **Rebuild plan**. Dashed cards are suggestions; solid ones are yours.
+3. Ask the **assistant**, for example:
+   - "Make my heaviest quarter lighter"
+   - "Swap COLLEGE 103 for a spring course that covers EDP"
+   - "Which classes should I take before internship recruiting?"
+   - "Set my max to 40 hours"
+   - "Undo that"
+4. **Browse Courses / Browse Professors**: search, open a department, star courses or professors, and **Add to plan**.
+5. **Requirements**: see what each class counts for and drag to reassign. **Career Fit**: see skill coverage and add suggested classes.
+6. **Export** as CSV or PDF. Everything is still there when you log back in.
 
 ---
 
 ## 8. Weaknesses & future work
-- **Catalog drift.** Courses change every year: CS 110 became CS 111, STATS 116 became 116X, and ME 101/112/113 aren't offered this year. The scraper reflects the *current* year only. Re-run `npm run data` each year; a cron job could automate it.
-- **Workload accuracy.** The 74 reference courses are verified against OnCourse, but the other ~2,500 courses are estimates. Each value's source is always labeled, and the calibration eval measures the error. Live Carta/OnCourse integration would need Stanford's cooperation.
-- **Requirements are simplified.** Tracks, petitions, AP rules, and cross-listing equivalences aren't fully modeled. Each major links to the official Bulletin, and the planner is a starting point to bring to an advisor, not a replacement for one.
-- **Prerequisites are parsed heuristically** and treated as "must come first if planned"; OR-logic and corequisites aren't modeled.
-- **Switching cost from OnCourse.** This is mitigated by spreadsheet upload with AI column mapping and a review step.
-- **Future work:**
-  - streaming chat responses,
-  - multiple saved plan versions to compare,
-  - live O\*NET and Lightcast APIs,
-  - more majors via AI-assisted Bulletin parsing,
-  - schedule-conflict checks using section times (already in the ExploreCourses feed).
+- **Catalog drift.** Only the current year's offerings are scraped. Re-run `npm run data` each year.
+- **Workload accuracy.** 122 courses use OnCourse data; the other ~5,300 are estimates, always labeled with their source.
+- **Requirements are simplified.** One default track per major. Petitions, AP rules, and cross-listing equivalences aren't fully modeled. The plan is a starting point to bring to an advisor.
+- **Skill tags are partly automatic.** Course skill tags come from descriptions, so career-skill matching can include a loosely related course.
+- **Careers are hand-curated**, with no live O\*NET/Lightcast data or labor-market statistics (pay, growth).
+- **Future work:** streaming chat responses, saved plan versions to compare, live O\*NET and Lightcast APIs, schedule-conflict checks using section times, and per-student track selection.
 
 ---
 
@@ -400,3 +365,4 @@ Updated after each build step.
 | 2026-10-13 | 32. Usability pass + Browse tabs | Reviewed every page as a student. Fixed: workload slider said "per quarter"; rebuild dialog mentioned removed daily limits; "Done · 1/2 done" requirement status; duplicate Policy Analyst career; loose career-skill suggestions (now exact matches + synonyms). Plain-language rewrite of landing, onboarding, Plan, Requirements, Career fit and assistant copy (no CIP/SOC/O*NET jargon); landing plan preview; one-line progress summary; legend and how-to at the top of the plan plus a first-visit tip; dashed "Suggested" cards for planner/assistant picks; alphabetical, searchable major picker; table headers; "You are here" recruiting timeline; phone layout (scrolling nav, stacked quarters). New tabs: Plan, Browse courses, Browse professors, Requirements, Career fit, Profile. Browse pages: search, saved items, and all 150 departments A–Z with a filter, each opening alphabetical course and professor lists (`lib/browse.ts`, `/api/browse`). Saved courses and onboarding's must-take courses are one list (`priorityCourses`, `/api/courses/saved`) that the planner always schedules. 7 new careers (29 total) so every major has 7+ |
 | 2026-10-13 | 33. Polish | Title Case for every title and heading (`lib/text.ts` `titleCase()` for requirement and skill names from data); the plan's progress line split into four labeled figures (Units Completed, In Progress, Plan Total, Requirements); the how-to box rewritten as labeled instructions (Move / Details / Edit); Browse pages: subtitle fixed, and each step (department list, a department, its courses or professors) is a browser history entry with a Back arrow, so Back works and reloads keep your place (`?dept=ECON&view=professors`) |
 | 2026-10-14 | 34. More careers and industries | 29 → 59 careers and 7 → 12 industries (new: Law & Government, Education & Nonprofit, Media & Communications, Energy & Environment, Science & Academia; 7 existing careers moved). New careers include Data Engineer, Cybersecurity Analyst, AI Research Scientist, Industrial Designer, Financial Analyst, Biomedical Engineer, Genetic Counselor, Clinical Psychologist, Electrical and Aerospace Engineer, VC Analyst, Urban Planner, Legislative Staffer, Editor, PR Specialist, Sustainability Consultant, Statistician and Research Psychologist, each with an O*NET-SOC code, skills in the catalog's vocabulary, real courses and recruiting timing. Fixed 8 weak skills on existing careers (e.g. "Problem structuring" matched no course). `npm run check:careers`; careers sorted by fit in onboarding; top 10 + Show all on Career Fit; the assistant names several careers with real course titles |
+| 2026-10-14 | 35. README refresh | Rewrote sections 1–8 with current figures (5,405 courses, 150 departments, 18 majors, 122 OnCourse courses, 59 careers / 12 industries, 12 chat tools, 43 eval cases) and added screenshots of the Plan, Browse Courses, Requirements, Career Fit and landing pages (`docs/images/`) |
